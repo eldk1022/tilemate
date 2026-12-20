@@ -4,6 +4,10 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
   <title>타일메이트 | 타일·메지 조합 시뮬레이터</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="타일메이트 | 타일·메지 조합 시뮬레이터" />
+  <meta property="og:description" content="타일 색상·질감(트래버틴·카라라·테라조)과 실제 메지 컬러·간격(1~5mm)·배열(헤링본·브릭)을 실시간으로 맞춰보세요." />
+  <meta name="description" content="타일 색상·질감과 실제 메지 컬러·간격(1~5mm)·배열을 실시간으로 매칭해보는 타일메이트 시뮬레이터" />
   <style>
     :root {
       --bg: #121211;
@@ -49,7 +53,7 @@
       position: sticky;
       top: 0;
       z-index: 40;
-      background: rgba(18, 18, 17, 0.9);
+      background: rgba(18, 18, 17, 0.92);
       backdrop-filter: blur(12px);
       border-bottom: 1px solid var(--line);
     }
@@ -93,7 +97,7 @@
 
     /* Intro */
     .head {
-      padding: 24px 0 16px;
+      padding: 22px 0 14px;
     }
 
     .head-num {
@@ -104,14 +108,14 @@
     }
 
     .head-title {
-      font-size: clamp(1.38rem, 4vw, 1.9rem);
+      font-size: clamp(1.36rem, 4vw, 1.88rem);
       font-weight: 700;
       margin: 6px 0 6px;
       letter-spacing: -0.02em;
     }
 
     .head-sub {
-      font-size: 0.9rem;
+      font-size: 0.88rem;
       color: var(--text-muted);
       margin: 0;
     }
@@ -138,7 +142,7 @@
       border-radius: 6px;
       overflow: hidden;
       position: sticky;
-      top: 70px;
+      top: 68px;
       z-index: 20;
     }
 
@@ -155,7 +159,7 @@
 
     .preview-badge {
       font-family: var(--font-mono);
-      font-size: 0.75rem;
+      font-size: 0.74rem;
       color: var(--text-muted);
     }
 
@@ -209,14 +213,13 @@
       transform: scale(1.75);
     }
 
-    /* Indirect lighting overlay */
     .wall-light {
       position: absolute;
       inset: 0;
       pointer-events: none;
       background:
-        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(255, 245, 224, 0.26) 0%, rgba(255, 245, 224, 0) 70%),
-        linear-gradient(180deg, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.22) 100%);
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(255, 245, 224, 0.25) 0%, rgba(255, 245, 224, 0) 70%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0) 62%, rgba(0, 0, 0, 0.22) 100%);
       opacity: 1;
       transition: opacity 0.2s;
     }
@@ -229,14 +232,14 @@
     .controls {
       display: flex;
       flex-direction: column;
-      gap: 16px;
+      gap: 14px;
     }
 
     .panel {
       background: var(--surface);
       border: 1px solid var(--line);
       border-radius: 6px;
-      padding: 16px;
+      padding: 15px;
     }
 
     .panel-head {
@@ -244,6 +247,7 @@
       justify-content: space-between;
       align-items: center;
       margin-bottom: 12px;
+      gap: 8px;
     }
 
     .panel-title {
@@ -254,8 +258,9 @@
 
     .panel-val {
       font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-size: 0.76rem;
       color: var(--accent);
+      text-align: right;
     }
 
     /* Presets */
@@ -272,7 +277,7 @@
       border-radius: 4px;
       background: var(--surface-2);
       color: var(--text);
-      font-size: 0.82rem;
+      font-size: 0.8rem;
       font-weight: 500;
       cursor: pointer;
       display: flex;
@@ -291,7 +296,7 @@
       width: 14px;
       height: 14px;
       border-radius: 50%;
-      border: 1px solid rgba(255,255,255,0.25);
+      border: 1px solid rgba(255,255,255,0.28);
     }
 
     .preset-dot + .preset-dot {
@@ -301,8 +306,14 @@
     /* Swatches */
     .swatch-grid {
       display: grid;
-      grid-template-columns: repeat(5, 1fr);
+      grid-template-columns: repeat(4, 1fr);
       gap: 8px;
+    }
+
+    @media (min-width: 480px) {
+      .swatch-grid.tiles {
+        grid-template-columns: repeat(5, 1fr);
+      }
     }
 
     .swatch {
@@ -352,7 +363,7 @@
       display: flex;
       align-items: center;
       justify-content: space-between;
-      font-size: 0.8rem;
+      font-size: 0.78rem;
       color: var(--text-muted);
     }
 
@@ -370,7 +381,7 @@
     .chip-row {
       display: flex;
       flex-wrap: wrap;
-      gap: 8px;
+      gap: 7px;
     }
 
     .chip {
@@ -380,7 +391,7 @@
       border-radius: 4px;
       background: var(--surface-2);
       color: var(--text-muted);
-      font-size: 0.82rem;
+      font-size: 0.81rem;
       cursor: pointer;
     }
 
@@ -419,7 +430,7 @@
       border: 1px solid var(--line-strong);
       border-radius: 4px;
       padding: 13px;
-      font-size: 0.84rem;
+      font-size: 0.83rem;
       color: var(--text);
       white-space: pre-line;
       user-select: text;
@@ -487,15 +498,15 @@
         <span>TILEMATE</span>
         <span class="brand-tag">COLOR LAB</span>
       </div>
-      <a class="top-link" href="../">포트폴리오 보기</a>
+      <a class="top-link" href="https://eldk1022.github.io/tilemate/">포트폴리오 보기</a>
     </div>
   </header>
 
   <main class="container">
     <div class="head">
       <div class="head-num">TILE × GROUT SIMULATOR</div>
-      <h1 class="head-title">타일 · 메지 컬러 &amp; 간격 매칭</h1>
-      <p class="head-sub">타일 색상과 메지(줄눈) 색상, 간격(1~5mm), 배열 방식을 바꿔가며 실제 시공 느낌을 미리 맞춰보세요.</p>
+      <h1 class="head-title">타일 · 메지 조합 시뮬레이터</h1>
+      <p class="head-sub">트래버틴·카라라·테라조 질감부터 실제 시공 가능한 메지 색상·간격(1~5mm)·헤링본/브릭 배열까지 맞춰보세요.</p>
     </div>
 
     <div class="lab-grid">
@@ -525,35 +536,50 @@
             <span class="panel-val">PRESET</span>
           </div>
           <div class="preset-row">
-            <button class="preset-btn" type="button" data-tile="#ddd6ca" data-tname="웜 베이지" data-grout="#cfc7b9" data-gname="웜 베이지" data-gap="1.5" data-size="600x600" data-pattern="grid">
-              <span class="preset-dots"><span class="preset-dot" style="background:#ddd6ca"></span><span class="preset-dot" style="background:#cfc7b9"></span></span>
-              <span>호텔형 톤온톤</span>
+            <button class="preset-btn" type="button" data-tile="#ded5c5" data-tname="트래버틴 베이지" data-texture="travertine" data-grout="#d5c6ae" data-gname="베이지 (샌드)" data-gap="1.5" data-size="600x1200" data-pattern="grid">
+              <span class="preset-dots"><span class="preset-dot" style="background:#ded5c5"></span><span class="preset-dot" style="background:#d5c6ae"></span></span>
+              <span>트래버틴 톤온톤</span>
             </button>
-            <button class="preset-btn" type="button" data-tile="#b9bab5" data-tname="애쉬 그레이" data-grout="#9fa19d" data-gname="실버 그레이" data-gap="1.0" data-size="600x1200" data-pattern="grid">
-              <span class="preset-dots"><span class="preset-dot" style="background:#b9bab5"></span><span class="preset-dot" style="background:#9fa19d"></span></span>
-              <span>모던 미니멀</span>
+            <button class="preset-btn" type="button" data-tile="#f0eee9" data-tname="카라라 화이트" data-texture="carrara" data-grout="#c9cbc8" data-gname="연회색 (실버)" data-gap="1.5" data-size="600x1200" data-pattern="grid">
+              <span class="preset-dots"><span class="preset-dot" style="background:#f0eee9"></span><span class="preset-dot" style="background:#c9cbc8"></span></span>
+              <span>카라라 호텔 욕실</span>
             </button>
-            <button class="preset-btn" type="button" data-tile="#484947" data-tname="차콜 슬레이트" data-grout="#2c2d2b" data-gname="다크 차콜" data-gap="1.5" data-size="800x800" data-pattern="grid">
-              <span class="preset-dots"><span class="preset-dot" style="background:#484947"></span><span class="preset-dot" style="background:#2c2d2b"></span></span>
-              <span>하이엔드 다크</span>
+            <button class="preset-btn" type="button" data-tile="#b9bab5" data-tname="애쉬 그레이" data-texture="porcelain" data-grout="#939693" data-gname="시멘트 그레이" data-gap="2.0" data-size="300x600" data-pattern="herringbone">
+              <span class="preset-dots"><span class="preset-dot" style="background:#b9bab5"></span><span class="preset-dot" style="background:#939693"></span></span>
+              <span>모던 헤링본</span>
             </button>
-            <button class="preset-btn" type="button" data-tile="#8fa093" data-tname="세이지 그린" data-grout="#edeae1" data-gname="아이보리" data-gap="2.5" data-size="300x600" data-pattern="half">
-              <span class="preset-dots"><span class="preset-dot" style="background:#8fa093"></span><span class="preset-dot" style="background:#edeae1"></span></span>
-              <span>포인트 대비</span>
+            <button class="preset-btn" type="button" data-tile="#8fa093" data-tname="세이지 그린" data-texture="porcelain" data-grout="#ede6d6" data-gname="아이보리" data-gap="2.5" data-size="300x600" data-pattern="half">
+              <span class="preset-dots"><span class="preset-dot" style="background:#8fa093"></span><span class="preset-dot" style="background:#ede6d6"></span></span>
+              <span>브릭 포인트 대비</span>
             </button>
+          </div>
+        </div>
+
+        <!-- Tile Texture -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">1. 타일 표면 질감 · 패턴</span>
+            <span class="panel-val" id="textureLabel">포세린 기본</span>
+          </div>
+          <div class="chip-row" id="textureChips">
+            <button class="chip active" type="button" data-texture="porcelain" data-texname="포세린 기본">포세린 기본</button>
+            <button class="chip" type="button" data-texture="carrara" data-texname="카라라 마블">카라라 마블</button>
+            <button class="chip" type="button" data-texture="travertine" data-texname="트래버틴">트래버틴</button>
+            <button class="chip" type="button" data-texture="terrazzo" data-texname="테라조">테라조</button>
+            <button class="chip" type="button" data-texture="concrete" data-texname="콘크리트">콘크리트</button>
           </div>
         </div>
 
         <!-- Tile Color -->
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">1. 타일 색상</span>
+            <span class="panel-title">2. 타일 색상</span>
             <span class="panel-val" id="tileColorLabel">웜 베이지</span>
           </div>
-          <div class="swatch-grid" id="tileSwatches">
-            <button class="swatch" type="button" data-color="#f2efe9" data-name="화이트 스톤"><span class="swatch-color" style="background:#f2efe9"></span><span class="swatch-name">화이트</span></button>
-            <button class="swatch active" type="button" data-color="#ddd6ca" data-name="웜 베이지"><span class="swatch-color" style="background:#ddd6ca"></span><span class="swatch-name">웜 베이지</span></button>
-            <button class="swatch" type="button" data-color="#ccc3b3" data-name="샌드 스톤"><span class="swatch-color" style="background:#ccc3b3"></span><span class="swatch-name">샌드</span></button>
+          <div class="swatch-grid tiles" id="tileSwatches">
+            <button class="swatch" type="button" data-color="#f0eee9" data-name="화이트"><span class="swatch-color" style="background:#f0eee9"></span><span class="swatch-name">화이트</span></button>
+            <button class="swatch active" type="button" data-color="#ded5c5" data-name="웜 베이지"><span class="swatch-color" style="background:#ded5c5"></span><span class="swatch-name">웜 베이지</span></button>
+            <button class="swatch" type="button" data-color="#ccc0ad" data-name="샌드 스톤"><span class="swatch-color" style="background:#ccc0ad"></span><span class="swatch-name">샌드</span></button>
             <button class="swatch" type="button" data-color="#c9c7c0" data-name="그레이지"><span class="swatch-color" style="background:#c9c7c0"></span><span class="swatch-name">그레이지</span></button>
             <button class="swatch" type="button" data-color="#b9bab5" data-name="애쉬 그레이"><span class="swatch-color" style="background:#b9bab5"></span><span class="swatch-name">애쉬</span></button>
             <button class="swatch" type="button" data-color="#8b8d89" data-name="콘크리트"><span class="swatch-color" style="background:#8b8d89"></span><span class="swatch-name">콘크리트</span></button>
@@ -563,37 +589,37 @@
             <button class="swatch" type="button" data-color="#6e7c89" data-name="스틸 블루"><span class="swatch-color" style="background:#6e7c89"></span><span class="swatch-name">블루</span></button>
           </div>
           <div class="custom-color-wrap">
-            <span>원하는 타일 톤 직접 고르기</span>
-            <input type="color" id="tilePicker" value="#ddd6ca" />
+            <span>타일 색상 직접 고르기</span>
+            <input type="color" id="tilePicker" value="#ded5c5" />
           </div>
         </div>
 
-        <!-- Grout Color -->
+        <!-- Grout Color (Realistic) -->
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">2. 메지(줄눈) 색상</span>
-            <span class="panel-val" id="groutColorLabel">웜 베이지</span>
+            <span class="panel-title">3. 메지(줄눈) 색상 · 실제 시공 가능 컬러</span>
+            <span class="panel-val" id="groutColorLabel">베이지 (샌드)</span>
           </div>
           <div class="swatch-grid" id="groutSwatches">
-            <button class="swatch" type="button" data-color="#ffffff" data-name="스노우 화이트"><span class="swatch-color" style="background:#ffffff"></span><span class="swatch-name">화이트</span></button>
-            <button class="swatch" type="button" data-color="#edeae1" data-name="아이보리"><span class="swatch-color" style="background:#edeae1"></span><span class="swatch-name">아이보리</span></button>
-            <button class="swatch active" type="button" data-color="#cfc7b9" data-name="웜 베이지"><span class="swatch-color" style="background:#cfc7b9"></span><span class="swatch-name">웜 베이지</span></button>
-            <button class="swatch" type="button" data-color="#b2b3ae" data-name="실버 그레이"><span class="swatch-color" style="background:#b2b3ae"></span><span class="swatch-name">실버</span></button>
-            <button class="swatch" type="button" data-color="#7c7d79" data-name="아스팔트 그레이"><span class="swatch-color" style="background:#7c7d79"></span><span class="swatch-name">아스팔트</span></button>
-            <button class="swatch" type="button" data-color="#2c2d2b" data-name="다크 차콜"><span class="swatch-color" style="background:#2c2d2b"></span><span class="swatch-name">다크 차콜</span></button>
-            <button class="swatch" type="button" data-color="#141413" data-name="딥 블랙"><span class="swatch-color" style="background:#141413"></span><span class="swatch-name">블랙</span></button>
-            <button class="swatch" type="button" data-color="#b8945e" data-name="브론즈 에폭시"><span class="swatch-color" style="background:#b8945e"></span><span class="swatch-name">브론즈</span></button>
+            <button class="swatch" type="button" data-color="#f4f4f0" data-name="백색 (화이트)"><span class="swatch-color" style="background:#f4f4f0"></span><span class="swatch-name">백색</span></button>
+            <button class="swatch" type="button" data-color="#ede6d6" data-name="아이보리 (자스민)"><span class="swatch-color" style="background:#ede6d6"></span><span class="swatch-name">아이보리</span></button>
+            <button class="swatch active" type="button" data-color="#d5c6ae" data-name="베이지 (샌드)"><span class="swatch-color" style="background:#d5c6ae"></span><span class="swatch-name">베이지</span></button>
+            <button class="swatch" type="button" data-color="#8d7560" data-name="모카 브라운"><span class="swatch-color" style="background:#8d7560"></span><span class="swatch-name">모카</span></button>
+            <button class="swatch" type="button" data-color="#c9cbc8" data-name="연회색 (실버)"><span class="swatch-color" style="background:#c9cbc8"></span><span class="swatch-name">연회색</span></button>
+            <button class="swatch" type="button" data-color="#939693" data-name="시멘트 그레이"><span class="swatch-color" style="background:#939693"></span><span class="swatch-name">시멘트</span></button>
+            <button class="swatch" type="button" data-color="#5a5d5b" data-name="먹회색 (다크그레이)"><span class="swatch-color" style="background:#5a5d5b"></span><span class="swatch-name">먹회색</span></button>
+            <button class="swatch" type="button" data-color="#262726" data-name="블랙 (안트라사이트)"><span class="swatch-color" style="background:#262726"></span><span class="swatch-name">블랙</span></button>
           </div>
           <div class="custom-color-wrap">
-            <span>원하는 메지 톤 직접 고르기</span>
-            <input type="color" id="groutPicker" value="#cfc7b9" />
+            <span>조색·특수 메지 직접 고르기</span>
+            <input type="color" id="groutPicker" value="#d5c6ae" />
           </div>
         </div>
 
         <!-- Size & Pattern -->
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">3. 타일 규격 &amp; 배열 방식</span>
+            <span class="panel-title">4. 타일 규격 &amp; 배열 패턴</span>
             <span class="panel-val" id="layoutLabel">600×600 · 격자 일자</span>
           </div>
           <div class="chip-row" id="sizeChips" style="margin-bottom:10px;">
@@ -602,19 +628,21 @@
             <button class="chip" type="button" data-size="600x1200">600×1200</button>
             <button class="chip" type="button" data-size="1200x1200">1200×1200</button>
             <button class="chip" type="button" data-size="300x600">300×600</button>
+            <button class="chip" type="button" data-size="150x600">150×600</button>
           </div>
           <div class="chip-row" id="patternChips">
             <button class="chip active" type="button" data-pattern="grid" data-pname="격자 일자">격자 일자</button>
-            <button class="chip" type="button" data-pattern="half" data-pname="1/2 엇갈림">1/2 엇갈림</button>
+            <button class="chip" type="button" data-pattern="half" data-pname="브릭 (1/2 엇갈림)">브릭 (1/2)</button>
             <button class="chip" type="button" data-pattern="third" data-pname="1/3 엇갈림">1/3 엇갈림</button>
             <button class="chip" type="button" data-pattern="vertical" data-pname="세로 직사각">세로 직사각</button>
+            <button class="chip" type="button" data-pattern="herringbone" data-pname="헤링본">헤링본</button>
           </div>
         </div>
 
         <!-- Grout Width -->
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">4. 메지(줄눈) 간격</span>
+            <span class="panel-title">5. 메지(줄눈) 간격</span>
             <span class="panel-val" id="gapLabel">1.5mm</span>
           </div>
           <div class="range-wrap">
@@ -654,10 +682,12 @@
 
   <script>
     const state = {
-      tileColor: '#ddd6ca',
+      tileColor: '#ded5c5',
       tileName: '웜 베이지',
-      groutColor: '#cfc7b9',
-      groutName: '웜 베이지',
+      texture: 'porcelain',
+      textureName: '포세린 기본',
+      groutColor: '#d5c6ae',
+      groutName: '베이지 (샌드)',
       size: '600x600',
       pattern: 'grid',
       patternName: '격자 일자',
@@ -680,15 +710,116 @@
       };
     }
 
-    // Subtle procedural stone grain texture tile
-    let grainSeed = [];
-    for (let i = 0; i < 400; i++) {
-      grainSeed.push({
-        x: Math.random(),
-        y: Math.random(),
-        r: 0.6 + Math.random() * 1.8,
-        a: (Math.random() - 0.5) * 0.07
-      });
+    // Deterministic pseudo-random generator per tile
+    function rand(seed) {
+      const x = Math.sin(seed * 12.9898 + 78.233) * 43758.5453;
+      return x - Math.floor(x);
+    }
+
+    function drawTileSurface(x, y, drawW, drawH, seed, base, dpr) {
+      // Base fill with subtle batch variation
+      const delta = (rand(seed) - 0.5) * 9;
+      const r = Math.max(0, Math.min(255, Math.round(base.r + delta)));
+      const g = Math.max(0, Math.min(255, Math.round(base.g + delta)));
+      const b = Math.max(0, Math.min(255, Math.round(base.b + delta)));
+
+      ctx.fillStyle = `rgb(${r},${g},${b})`;
+      ctx.fillRect(x, y, drawW, drawH);
+
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(x, y, drawW, drawH);
+      ctx.clip();
+
+      if (state.texture === 'porcelain') {
+        for (let i = 0; i < 60; i++) {
+          const rx = x + rand(seed + i * 3.1) * drawW;
+          const ry = y + rand(seed + i * 7.3) * drawH;
+          const rad = (0.5 + rand(seed + i) * 1.4) * dpr;
+          const light = rand(seed + i * 11) > 0.5;
+          ctx.fillStyle = light ? 'rgba(255,255,255,0.035)' : 'rgba(0,0,0,0.035)';
+          ctx.beginPath();
+          ctx.arc(rx, ry, rad, 0, Math.PI * 2);
+          ctx.fill();
+        }
+      } else if (state.texture === 'carrara') {
+        // Soft cloud patches + organic marble veins
+        for (let v = 0; v < 4; v++) {
+          const sx = x + rand(seed + v * 17) * drawW;
+          const sy = y + rand(seed + v * 23) * drawH * 0.4;
+          const ex = x + rand(seed + v * 31) * drawW;
+          const ey = y + drawH * (0.5 + rand(seed + v * 41) * 0.5);
+          const cx1 = x + rand(seed + v * 53) * drawW;
+          const cy1 = y + rand(seed + v * 61) * drawH;
+
+          ctx.strokeStyle = v % 2 === 0 ? 'rgba(90,92,95,0.22)' : 'rgba(130,132,135,0.14)';
+          ctx.lineWidth = (0.9 + rand(seed + v) * 2.2) * dpr;
+          ctx.beginPath();
+          ctx.moveTo(sx, sy);
+          ctx.quadraticCurveTo(cx1, cy1, ex, ey);
+          ctx.stroke();
+
+          // Secondary fine branch
+          ctx.strokeStyle = 'rgba(100,102,106,0.11)';
+          ctx.lineWidth = 0.8 * dpr;
+          ctx.beginPath();
+          ctx.moveTo(cx1, cy1);
+          ctx.lineTo(cx1 + (rand(seed + v * 71) - 0.5) * drawW * 0.5, cy1 + rand(seed + v * 83) * drawH * 0.35);
+          ctx.stroke();
+        }
+      } else if (state.texture === 'travertine') {
+        // Horizontal sedimentary strata bands & fine pores
+        const bands = 14;
+        for (let i = 0; i < bands; i++) {
+          const by = y + (i / bands) * drawH + (rand(seed + i * 5) - 0.5) * 6;
+          const bh = (2 + rand(seed + i * 9) * 8) * dpr;
+          const isDark = rand(seed + i * 13) > 0.48;
+          ctx.fillStyle = isDark ? 'rgba(85,72,54,0.08)' : 'rgba(255,250,240,0.09)';
+          ctx.fillRect(x, by, drawW, bh);
+        }
+        for (let p = 0; p < 24; p++) {
+          const px = x + rand(seed + p * 19) * drawW;
+          const py = y + rand(seed + p * 29) * drawH;
+          const pw = (4 + rand(seed + p * 37) * 14) * dpr;
+          const ph = (1.2 + rand(seed + p * 43) * 1.8) * dpr;
+          ctx.fillStyle = 'rgba(65,55,40,0.14)';
+          ctx.fillRect(px, py, pw, ph);
+        }
+      } else if (state.texture === 'terrazzo') {
+        const chipColors = ['rgba(60,60,58,0.34)', 'rgba(170,152,128,0.42)', 'rgba(255,255,255,0.45)', 'rgba(115,120,118,0.32)', 'rgba(194,158,108,0.35)'];
+        const count = Math.max(18, Math.round((drawW * drawH) / (1500 * dpr)));
+        for (let i = 0; i < Math.min(count, 55); i++) {
+          const cx = x + rand(seed + i * 11) * drawW;
+          const cy = y + rand(seed + i * 17) * drawH;
+          const size = (2.2 + rand(seed + i * 23) * 5.2) * dpr;
+          ctx.fillStyle = chipColors[i % chipColors.length];
+          ctx.beginPath();
+          ctx.moveTo(cx, cy);
+          ctx.lineTo(cx + size, cy + size * 0.3);
+          ctx.lineTo(cx + size * 0.5, cy + size);
+          ctx.lineTo(cx - size * 0.3, cy + size * 0.7);
+          ctx.closePath();
+          ctx.fill();
+        }
+      } else if (state.texture === 'concrete') {
+        for (let i = 0; i < 8; i++) {
+          const gx = x + rand(seed + i * 13) * drawW;
+          const gy = y + rand(seed + i * 19) * drawH;
+          const rad = (18 + rand(seed + i * 29) * 35) * dpr;
+          const grad = ctx.createRadialGradient(gx, gy, 1, gx, gy, rad);
+          const shade = rand(seed + i * 31) > 0.5 ? 'rgba(255,255,255,0.06)' : 'rgba(0,0,0,0.06)';
+          grad.addColorStop(0, shade);
+          grad.addColorStop(1, 'rgba(0,0,0,0)');
+          ctx.fillStyle = grad;
+          ctx.fillRect(x, y, drawW, drawH);
+        }
+      }
+
+      // Subtle bevel edge
+      ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+      ctx.lineWidth = Math.max(1, dpr * 0.8);
+      ctx.strokeRect(x + 0.5, y + 0.5, drawW - 1, drawH - 1);
+      ctx.restore();
     }
 
     function drawWall() {
@@ -701,12 +832,42 @@
         canvas.height = h;
       }
 
-      // Fill grout background
       ctx.fillStyle = state.groutColor;
       ctx.fillRect(0, 0, w, h);
 
-      // Determine tile pixel size based on real-world proportions (canvas width ~ 2400mm)
       const [rw, rh] = state.size.split('x').map(Number);
+      const scale = w / 2200;
+      const gapPx = Math.max(1.2 * dpr, state.gap * scale * 2.2);
+      const base = hexToRgb(state.tileColor);
+
+      if (state.pattern === 'herringbone') {
+        // Classic 90-degree herringbone using rectangular plank proportions
+        const longMm = Math.max(rw, rh);
+        const shortMm = rw === rh ? Math.round(rw * 0.36) : Math.min(rw, rh);
+        const L = longMm * scale * 0.85;
+        const S = shortMm * scale * 0.85;
+        const step = S;
+
+        const cols = Math.ceil((w + h) / step) + 4;
+        const rows = Math.ceil((w + h) / step) + 4;
+        let idx = 1;
+
+        for (let r = -rows; r < rows; r++) {
+          for (let c = -cols; c < cols; c++) {
+            const isHoriz = ((r + c) & 1) === 0;
+            const px = (c - r) * S * 0.707 + w * 0.5;
+            const py = (c + r) * S * 0.707 + h * 0.5;
+
+            ctx.save();
+            ctx.translate(px, py);
+            ctx.rotate(isHoriz ? Math.PI / 4 : -Math.PI / 4);
+            drawTileSurface(gapPx / 2, gapPx / 2, L - gapPx, S - gapPx, idx++, base, dpr);
+            ctx.restore();
+          }
+        }
+        return;
+      }
+
       let twMm = rw;
       let thMm = rh;
       if (state.pattern === 'vertical' && twMm > thMm) {
@@ -716,12 +877,8 @@
         thMm = rh * 1.2;
       }
 
-      const scale = w / 2200;
       const tw = twMm * scale;
       const th = thMm * scale;
-      const gapPx = Math.max(1.2 * dpr, state.gap * scale * 2.2);
-
-      const base = hexToRgb(state.tileColor);
       const cols = Math.ceil(w / tw) + 2;
       const rows = Math.ceil(h / th) + 2;
 
@@ -733,58 +890,44 @@
         for (let col = -1; col < cols; col++) {
           const x = col * tw + offset + gapPx / 2;
           const y = row * th + gapPx / 2;
-          const drawW = tw - gapPx;
-          const drawH = th - gapPx;
-
-          // Slight natural batch variation per tile
-          const hash = ((row * 37 + col * 17) & 7) - 3.5;
-          const vr = Math.max(0, Math.min(255, Math.round(base.r + hash)));
-          const vg = Math.max(0, Math.min(255, Math.round(base.g + hash)));
-          const vb = Math.max(0, Math.min(255, Math.round(base.b + hash)));
-
-          ctx.fillStyle = `rgb(${vr},${vg},${vb})`;
-          ctx.fillRect(x, y, drawW, drawH);
-
-          // Micro stone texture
-          ctx.save();
-          ctx.beginPath();
-          ctx.rect(x, y, drawW, drawH);
-          ctx.clip();
-          for (let i = 0; i < 65; i++) {
-            const g = grainSeed[(i + Math.abs(row * 13 + col * 7)) % grainSeed.length];
-            ctx.fillStyle = g.a > 0 ? `rgba(255,255,255,${g.a})` : `rgba(0,0,0,${-g.a})`;
-            ctx.beginPath();
-            ctx.arc(x + g.x * drawW, y + g.y * drawH, g.r * dpr, 0, Math.PI * 2);
-            ctx.fill();
-          }
-          // Subtle beveled edge highlight
-          ctx.strokeStyle = 'rgba(255,255,255,0.08)';
-          ctx.lineWidth = Math.max(1, dpr * 0.8);
-          ctx.strokeRect(x + 0.5, y + 0.5, drawW - 1, drawH - 1);
-          ctx.restore();
+          const seed = (row + 50) * 97 + (col + 50) * 31;
+          drawTileSurface(x, y, tw - gapPx, th - gapPx, seed, base, dpr);
         }
       }
     }
 
     function updateUI() {
       const sizeText = state.size.replace('x', '×');
+      document.getElementById('textureLabel').textContent = state.textureName;
       document.getElementById('tileColorLabel').textContent = state.tileName;
       document.getElementById('groutColorLabel').textContent = state.groutName;
       document.getElementById('layoutLabel').textContent = `${sizeText} · ${state.patternName}`;
       document.getElementById('gapLabel').textContent = `${state.gap.toFixed(1)}mm`;
-      document.getElementById('previewBadge').innerHTML = `<strong>${sizeText}</strong> · ${state.patternName} · 메지 <strong>${state.gap.toFixed(1)}mm</strong>`;
+      document.getElementById('previewBadge').innerHTML = `<strong>${state.textureName}</strong> · ${sizeText} · ${state.patternName} · <strong>${state.gap.toFixed(1)}mm</strong>`;
       document.getElementById('tilePicker').value = state.tileColor;
       document.getElementById('groutPicker').value = state.groutColor;
 
       document.getElementById('summaryBox').textContent =
         `안녕하세요, 타일메이트에 시뮬레이터 조합으로 시공 문의드립니다.\n` +
-        `• 타일 색상: ${state.tileName} (${state.tileColor})\n` +
+        `• 타일 질감 / 색상: ${state.textureName} / ${state.tileName} (${state.tileColor})\n` +
         `• 메지(줄눈) 색상: ${state.groutName} (${state.groutColor})\n` +
         `• 규격 / 배열: ${sizeText} / ${state.patternName}\n` +
         `• 메지 간격: ${state.gap.toFixed(1)}mm`;
 
       drawWall();
     }
+
+    // Texture chips
+    const textureChips = document.querySelectorAll('#textureChips .chip');
+    textureChips.forEach(btn => {
+      btn.addEventListener('click', () => {
+        textureChips.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.texture = btn.dataset.texture;
+        state.textureName = btn.dataset.texname;
+        updateUI();
+      });
+    });
 
     // Tile Swatches
     const tileSwatches = document.querySelectorAll('#tileSwatches .swatch');
@@ -857,6 +1000,7 @@
       btn.addEventListener('click', () => {
         state.tileColor = btn.dataset.tile;
         state.tileName = btn.dataset.tname;
+        state.texture = btn.dataset.texture;
         state.groutColor = btn.dataset.grout;
         state.groutName = btn.dataset.gname;
         state.gap = parseFloat(btn.dataset.gap);
@@ -864,6 +1008,11 @@
         state.pattern = btn.dataset.pattern;
         document.getElementById('gapRange').value = state.gap;
 
+        textureChips.forEach(b => {
+          const hit = b.dataset.texture === state.texture;
+          b.classList.toggle('active', hit);
+          if (hit) state.textureName = b.dataset.texname;
+        });
         tileSwatches.forEach(b => b.classList.toggle('active', b.dataset.color === state.tileColor));
         groutSwatches.forEach(b => b.classList.toggle('active', b.dataset.color === state.groutColor));
         sizeChips.forEach(b => b.classList.toggle('active', b.dataset.size === state.size));
