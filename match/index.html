@@ -1,0 +1,900 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>타일메이트 | 타일·메지 조합 시뮬레이터</title>
+  <style>
+    :root {
+      --bg: #121211;
+      --surface: #1b1b19;
+      --surface-2: #242421;
+      --line: rgba(255, 255, 255, 0.08);
+      --line-strong: rgba(255, 255, 255, 0.16);
+      --text: #f3f1ec;
+      --text-muted: #a19d94;
+      --accent: #c29e6c;
+      --accent-dark: #161411;
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    /* Topbar */
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(18, 18, 17, 0.9);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      font-weight: 700;
+      font-size: 1rem;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.68rem;
+      color: var(--accent);
+      border: 1px solid rgba(194, 158, 108, 0.4);
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+
+    .top-link {
+      font-size: 0.82rem;
+      color: var(--text-muted);
+      border: 1px solid var(--line-strong);
+      padding: 7px 12px;
+      border-radius: 4px;
+      min-height: 36px;
+      display: inline-flex;
+      align-items: center;
+    }
+
+    /* Intro */
+    .head {
+      padding: 24px 0 16px;
+    }
+
+    .head-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+    }
+
+    .head-title {
+      font-size: clamp(1.38rem, 4vw, 1.9rem);
+      font-weight: 700;
+      margin: 6px 0 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .head-sub {
+      font-size: 0.9rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    /* Layout */
+    .lab-grid {
+      display: grid;
+      grid-template-columns: 1fr;
+      gap: 20px;
+    }
+
+    @media (min-width: 860px) {
+      .lab-grid {
+        grid-template-columns: 1.15fr 0.85fr;
+        align-items: start;
+        gap: 24px;
+      }
+    }
+
+    /* Preview Canvas */
+    .preview-card {
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      overflow: hidden;
+      position: sticky;
+      top: 70px;
+      z-index: 20;
+    }
+
+    .preview-toolbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 10px 14px;
+      border-bottom: 1px solid var(--line);
+      background: var(--surface-2);
+      gap: 8px;
+      flex-wrap: wrap;
+    }
+
+    .preview-badge {
+      font-family: var(--font-mono);
+      font-size: 0.75rem;
+      color: var(--text-muted);
+    }
+
+    .preview-badge strong {
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .tool-btns {
+      display: flex;
+      gap: 6px;
+    }
+
+    .mini-btn {
+      min-height: 34px;
+      padding: 0 10px;
+      font-size: 0.78rem;
+      font-weight: 500;
+      border-radius: 4px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      cursor: pointer;
+    }
+
+    .mini-btn.active {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border-color: var(--accent);
+      font-weight: 600;
+    }
+
+    .wall-stage {
+      position: relative;
+      width: 100%;
+      aspect-ratio: 4 / 3;
+      max-height: 440px;
+      overflow: hidden;
+      background: #cfc9be;
+    }
+
+    .wall-canvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      transition: transform 0.22s ease;
+      transform-origin: center center;
+    }
+
+    .wall-stage.zoomed .wall-canvas {
+      transform: scale(1.75);
+    }
+
+    /* Indirect lighting overlay */
+    .wall-light {
+      position: absolute;
+      inset: 0;
+      pointer-events: none;
+      background:
+        radial-gradient(ellipse 75% 45% at 50% 0%, rgba(255, 245, 224, 0.26) 0%, rgba(255, 245, 224, 0) 70%),
+        linear-gradient(180deg, rgba(0, 0, 0, 0) 60%, rgba(0, 0, 0, 0.22) 100%);
+      opacity: 1;
+      transition: opacity 0.2s;
+    }
+
+    .wall-light.off {
+      opacity: 0;
+    }
+
+    /* Controls */
+    .controls {
+      display: flex;
+      flex-direction: column;
+      gap: 16px;
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 16px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+    }
+
+    .panel-title {
+      font-size: 0.92rem;
+      font-weight: 600;
+      color: var(--text);
+    }
+
+    .panel-val {
+      font-family: var(--font-mono);
+      font-size: 0.78rem;
+      color: var(--accent);
+    }
+
+    /* Presets */
+    .preset-row {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+
+    .preset-btn {
+      min-height: 44px;
+      padding: 8px 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.82rem;
+      font-weight: 500;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      text-align: left;
+    }
+
+    .preset-dots {
+      display: inline-flex;
+      align-items: center;
+      flex-shrink: 0;
+    }
+
+    .preset-dot {
+      width: 14px;
+      height: 14px;
+      border-radius: 50%;
+      border: 1px solid rgba(255,255,255,0.25);
+    }
+
+    .preset-dot + .preset-dot {
+      margin-left: -4px;
+    }
+
+    /* Swatches */
+    .swatch-grid {
+      display: grid;
+      grid-template-columns: repeat(5, 1fr);
+      gap: 8px;
+    }
+
+    .swatch {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 5px;
+      background: none;
+      border: none;
+      padding: 4px 0;
+      cursor: pointer;
+      color: var(--text-muted);
+      font-size: 0.72rem;
+    }
+
+    .swatch-color {
+      width: 38px;
+      height: 38px;
+      border-radius: 50%;
+      border: 2px solid rgba(255, 255, 255, 0.16);
+      transition: transform 0.15s, border-color 0.15s;
+    }
+
+    .swatch.active .swatch-color {
+      border-color: var(--accent);
+      transform: scale(1.1);
+      box-shadow: 0 0 0 2px rgba(194, 158, 108, 0.35);
+    }
+
+    .swatch.active {
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    .swatch-name {
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+      max-width: 100%;
+    }
+
+    .custom-color-wrap {
+      margin-top: 10px;
+      padding-top: 10px;
+      border-top: 1px solid var(--line);
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-size: 0.8rem;
+      color: var(--text-muted);
+    }
+
+    input[type="color"] {
+      width: 44px;
+      height: 32px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--surface-2);
+      padding: 2px;
+      cursor: pointer;
+    }
+
+    /* Chips */
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .chip {
+      min-height: 40px;
+      padding: 0 12px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 0.82rem;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: rgba(194, 158, 108, 0.18);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 600;
+    }
+
+    /* Slider */
+    .range-wrap {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    input[type="range"] {
+      flex: 1;
+      accent-color: var(--accent);
+      height: 6px;
+      cursor: pointer;
+    }
+
+    .range-labels {
+      display: flex;
+      justify-content: space-between;
+      font-size: 0.72rem;
+      color: var(--text-muted);
+      margin-top: 6px;
+    }
+
+    /* Summary & Inquiry */
+    .summary-box {
+      background: #10100f;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      padding: 13px;
+      font-size: 0.84rem;
+      color: var(--text);
+      white-space: pre-line;
+      user-select: text;
+      -webkit-user-select: text;
+      margin-bottom: 12px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-accent, .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-dark);
+    }
+
+    .btn-ghost {
+      background: transparent;
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+
+    /* Bottom Bar */
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(18, 18, 17, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line-strong);
+      padding: 10px 18px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-bar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span>TILEMATE</span>
+        <span class="brand-tag">COLOR LAB</span>
+      </div>
+      <a class="top-link" href="../">포트폴리오 보기</a>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="head">
+      <div class="head-num">TILE × GROUT SIMULATOR</div>
+      <h1 class="head-title">타일 · 메지 컬러 &amp; 간격 매칭</h1>
+      <p class="head-sub">타일 색상과 메지(줄눈) 색상, 간격(1~5mm), 배열 방식을 바꿔가며 실제 시공 느낌을 미리 맞춰보세요.</p>
+    </div>
+
+    <div class="lab-grid">
+      <!-- Live Preview -->
+      <div class="preview-card">
+        <div class="preview-toolbar">
+          <div class="preview-badge" id="previewBadge">
+            <strong>600×600</strong> · 격자 일자 · 메지 <strong>1.5mm</strong>
+          </div>
+          <div class="tool-btns">
+            <button class="mini-btn active" id="lightBtn" type="button">간접조명</button>
+            <button class="mini-btn" id="zoomBtn" type="button">확대</button>
+          </div>
+        </div>
+        <div class="wall-stage" id="wallStage">
+          <canvas class="wall-canvas" id="wallCanvas"></canvas>
+          <div class="wall-light" id="wallLight"></div>
+        </div>
+      </div>
+
+      <!-- Controls -->
+      <div class="controls">
+        <!-- Presets -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">인기 조합 바로 보기</span>
+            <span class="panel-val">PRESET</span>
+          </div>
+          <div class="preset-row">
+            <button class="preset-btn" type="button" data-tile="#ddd6ca" data-tname="웜 베이지" data-grout="#cfc7b9" data-gname="웜 베이지" data-gap="1.5" data-size="600x600" data-pattern="grid">
+              <span class="preset-dots"><span class="preset-dot" style="background:#ddd6ca"></span><span class="preset-dot" style="background:#cfc7b9"></span></span>
+              <span>호텔형 톤온톤</span>
+            </button>
+            <button class="preset-btn" type="button" data-tile="#b9bab5" data-tname="애쉬 그레이" data-grout="#9fa19d" data-gname="실버 그레이" data-gap="1.0" data-size="600x1200" data-pattern="grid">
+              <span class="preset-dots"><span class="preset-dot" style="background:#b9bab5"></span><span class="preset-dot" style="background:#9fa19d"></span></span>
+              <span>모던 미니멀</span>
+            </button>
+            <button class="preset-btn" type="button" data-tile="#484947" data-tname="차콜 슬레이트" data-grout="#2c2d2b" data-gname="다크 차콜" data-gap="1.5" data-size="800x800" data-pattern="grid">
+              <span class="preset-dots"><span class="preset-dot" style="background:#484947"></span><span class="preset-dot" style="background:#2c2d2b"></span></span>
+              <span>하이엔드 다크</span>
+            </button>
+            <button class="preset-btn" type="button" data-tile="#8fa093" data-tname="세이지 그린" data-grout="#edeae1" data-gname="아이보리" data-gap="2.5" data-size="300x600" data-pattern="half">
+              <span class="preset-dots"><span class="preset-dot" style="background:#8fa093"></span><span class="preset-dot" style="background:#edeae1"></span></span>
+              <span>포인트 대비</span>
+            </button>
+          </div>
+        </div>
+
+        <!-- Tile Color -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">1. 타일 색상</span>
+            <span class="panel-val" id="tileColorLabel">웜 베이지</span>
+          </div>
+          <div class="swatch-grid" id="tileSwatches">
+            <button class="swatch" type="button" data-color="#f2efe9" data-name="화이트 스톤"><span class="swatch-color" style="background:#f2efe9"></span><span class="swatch-name">화이트</span></button>
+            <button class="swatch active" type="button" data-color="#ddd6ca" data-name="웜 베이지"><span class="swatch-color" style="background:#ddd6ca"></span><span class="swatch-name">웜 베이지</span></button>
+            <button class="swatch" type="button" data-color="#ccc3b3" data-name="샌드 스톤"><span class="swatch-color" style="background:#ccc3b3"></span><span class="swatch-name">샌드</span></button>
+            <button class="swatch" type="button" data-color="#c9c7c0" data-name="그레이지"><span class="swatch-color" style="background:#c9c7c0"></span><span class="swatch-name">그레이지</span></button>
+            <button class="swatch" type="button" data-color="#b9bab5" data-name="애쉬 그레이"><span class="swatch-color" style="background:#b9bab5"></span><span class="swatch-name">애쉬</span></button>
+            <button class="swatch" type="button" data-color="#8b8d89" data-name="콘크리트"><span class="swatch-color" style="background:#8b8d89"></span><span class="swatch-name">콘크리트</span></button>
+            <button class="swatch" type="button" data-color="#484947" data-name="차콜 슬레이트"><span class="swatch-color" style="background:#484947"></span><span class="swatch-name">차콜</span></button>
+            <button class="swatch" type="button" data-color="#222322" data-name="딥 블랙"><span class="swatch-color" style="background:#222322"></span><span class="swatch-name">블랙</span></button>
+            <button class="swatch" type="button" data-color="#8fa093" data-name="세이지 그린"><span class="swatch-color" style="background:#8fa093"></span><span class="swatch-name">세이지</span></button>
+            <button class="swatch" type="button" data-color="#6e7c89" data-name="스틸 블루"><span class="swatch-color" style="background:#6e7c89"></span><span class="swatch-name">블루</span></button>
+          </div>
+          <div class="custom-color-wrap">
+            <span>원하는 타일 톤 직접 고르기</span>
+            <input type="color" id="tilePicker" value="#ddd6ca" />
+          </div>
+        </div>
+
+        <!-- Grout Color -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">2. 메지(줄눈) 색상</span>
+            <span class="panel-val" id="groutColorLabel">웜 베이지</span>
+          </div>
+          <div class="swatch-grid" id="groutSwatches">
+            <button class="swatch" type="button" data-color="#ffffff" data-name="스노우 화이트"><span class="swatch-color" style="background:#ffffff"></span><span class="swatch-name">화이트</span></button>
+            <button class="swatch" type="button" data-color="#edeae1" data-name="아이보리"><span class="swatch-color" style="background:#edeae1"></span><span class="swatch-name">아이보리</span></button>
+            <button class="swatch active" type="button" data-color="#cfc7b9" data-name="웜 베이지"><span class="swatch-color" style="background:#cfc7b9"></span><span class="swatch-name">웜 베이지</span></button>
+            <button class="swatch" type="button" data-color="#b2b3ae" data-name="실버 그레이"><span class="swatch-color" style="background:#b2b3ae"></span><span class="swatch-name">실버</span></button>
+            <button class="swatch" type="button" data-color="#7c7d79" data-name="아스팔트 그레이"><span class="swatch-color" style="background:#7c7d79"></span><span class="swatch-name">아스팔트</span></button>
+            <button class="swatch" type="button" data-color="#2c2d2b" data-name="다크 차콜"><span class="swatch-color" style="background:#2c2d2b"></span><span class="swatch-name">다크 차콜</span></button>
+            <button class="swatch" type="button" data-color="#141413" data-name="딥 블랙"><span class="swatch-color" style="background:#141413"></span><span class="swatch-name">블랙</span></button>
+            <button class="swatch" type="button" data-color="#b8945e" data-name="브론즈 에폭시"><span class="swatch-color" style="background:#b8945e"></span><span class="swatch-name">브론즈</span></button>
+          </div>
+          <div class="custom-color-wrap">
+            <span>원하는 메지 톤 직접 고르기</span>
+            <input type="color" id="groutPicker" value="#cfc7b9" />
+          </div>
+        </div>
+
+        <!-- Size & Pattern -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">3. 타일 규격 &amp; 배열 방식</span>
+            <span class="panel-val" id="layoutLabel">600×600 · 격자 일자</span>
+          </div>
+          <div class="chip-row" id="sizeChips" style="margin-bottom:10px;">
+            <button class="chip active" type="button" data-size="600x600">600×600</button>
+            <button class="chip" type="button" data-size="800x800">800×800</button>
+            <button class="chip" type="button" data-size="600x1200">600×1200</button>
+            <button class="chip" type="button" data-size="1200x1200">1200×1200</button>
+            <button class="chip" type="button" data-size="300x600">300×600</button>
+          </div>
+          <div class="chip-row" id="patternChips">
+            <button class="chip active" type="button" data-pattern="grid" data-pname="격자 일자">격자 일자</button>
+            <button class="chip" type="button" data-pattern="half" data-pname="1/2 엇갈림">1/2 엇갈림</button>
+            <button class="chip" type="button" data-pattern="third" data-pname="1/3 엇갈림">1/3 엇갈림</button>
+            <button class="chip" type="button" data-pattern="vertical" data-pname="세로 직사각">세로 직사각</button>
+          </div>
+        </div>
+
+        <!-- Grout Width -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">4. 메지(줄눈) 간격</span>
+            <span class="panel-val" id="gapLabel">1.5mm</span>
+          </div>
+          <div class="range-wrap">
+            <input type="range" id="gapRange" min="1.0" max="5.0" step="0.5" value="1.5" />
+          </div>
+          <div class="range-labels">
+            <span>1.0mm (초슬림)</span>
+            <span>2.0mm (표준)</span>
+            <span>3.0mm</span>
+            <span>5.0mm (넓은 줄눈)</span>
+          </div>
+        </div>
+
+        <!-- Inquiry -->
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">이 조합으로 시공 문의하기</span>
+            <span class="panel-val">SPEC</span>
+          </div>
+          <div class="summary-box" id="summaryBox"></div>
+          <p style="font-size:0.76rem; color:var(--text-muted); margin:-4px 0 12px;">위 스펙 문구를 길게 눌러 복사한 뒤 카톡이나 문자로 보내주세요.</p>
+          <div class="btn-row">
+            <a class="btn-accent" href="https://open.kakao.com/o/sz0rdg2i">카카오톡 문의</a>
+            <a class="btn-ghost" href="tel:01026137989">전화 문의</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <a class="btn-ghost" href="tel:01026137989" style="min-height:44px;">전화 문의</a>
+      <a class="btn-accent" href="https://open.kakao.com/o/sz0rdg2i" style="min-height:44px;">카톡 견적·협업 문의</a>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      tileColor: '#ddd6ca',
+      tileName: '웜 베이지',
+      groutColor: '#cfc7b9',
+      groutName: '웜 베이지',
+      size: '600x600',
+      pattern: 'grid',
+      patternName: '격자 일자',
+      gap: 1.5,
+      light: true,
+      zoom: false
+    };
+
+    const canvas = document.getElementById('wallCanvas');
+    const ctx = canvas.getContext('2d');
+    const wallStage = document.getElementById('wallStage');
+    const wallLight = document.getElementById('wallLight');
+
+    function hexToRgb(hex) {
+      const h = hex.replace('#', '');
+      return {
+        r: parseInt(h.substring(0, 2), 16),
+        g: parseInt(h.substring(2, 4), 16),
+        b: parseInt(h.substring(4, 6), 16)
+      };
+    }
+
+    // Subtle procedural stone grain texture tile
+    let grainSeed = [];
+    for (let i = 0; i < 400; i++) {
+      grainSeed.push({
+        x: Math.random(),
+        y: Math.random(),
+        r: 0.6 + Math.random() * 1.8,
+        a: (Math.random() - 0.5) * 0.07
+      });
+    }
+
+    function drawWall() {
+      const rect = wallStage.getBoundingClientRect();
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const w = Math.max(320, Math.round(rect.width * dpr));
+      const h = Math.max(240, Math.round(rect.height * dpr));
+      if (canvas.width !== w || canvas.height !== h) {
+        canvas.width = w;
+        canvas.height = h;
+      }
+
+      // Fill grout background
+      ctx.fillStyle = state.groutColor;
+      ctx.fillRect(0, 0, w, h);
+
+      // Determine tile pixel size based on real-world proportions (canvas width ~ 2400mm)
+      const [rw, rh] = state.size.split('x').map(Number);
+      let twMm = rw;
+      let thMm = rh;
+      if (state.pattern === 'vertical' && twMm > thMm) {
+        [twMm, thMm] = [thMm, twMm];
+      } else if (state.pattern === 'vertical' && twMm === thMm) {
+        twMm = rw * 0.6;
+        thMm = rh * 1.2;
+      }
+
+      const scale = w / 2200;
+      const tw = twMm * scale;
+      const th = thMm * scale;
+      const gapPx = Math.max(1.2 * dpr, state.gap * scale * 2.2);
+
+      const base = hexToRgb(state.tileColor);
+      const cols = Math.ceil(w / tw) + 2;
+      const rows = Math.ceil(h / th) + 2;
+
+      for (let row = -1; row < rows; row++) {
+        let offset = 0;
+        if (state.pattern === 'half' && (row % 2 !== 0)) offset = tw * 0.5;
+        if (state.pattern === 'third') offset = ((row % 3 + 3) % 3) * (tw / 3);
+
+        for (let col = -1; col < cols; col++) {
+          const x = col * tw + offset + gapPx / 2;
+          const y = row * th + gapPx / 2;
+          const drawW = tw - gapPx;
+          const drawH = th - gapPx;
+
+          // Slight natural batch variation per tile
+          const hash = ((row * 37 + col * 17) & 7) - 3.5;
+          const vr = Math.max(0, Math.min(255, Math.round(base.r + hash)));
+          const vg = Math.max(0, Math.min(255, Math.round(base.g + hash)));
+          const vb = Math.max(0, Math.min(255, Math.round(base.b + hash)));
+
+          ctx.fillStyle = `rgb(${vr},${vg},${vb})`;
+          ctx.fillRect(x, y, drawW, drawH);
+
+          // Micro stone texture
+          ctx.save();
+          ctx.beginPath();
+          ctx.rect(x, y, drawW, drawH);
+          ctx.clip();
+          for (let i = 0; i < 65; i++) {
+            const g = grainSeed[(i + Math.abs(row * 13 + col * 7)) % grainSeed.length];
+            ctx.fillStyle = g.a > 0 ? `rgba(255,255,255,${g.a})` : `rgba(0,0,0,${-g.a})`;
+            ctx.beginPath();
+            ctx.arc(x + g.x * drawW, y + g.y * drawH, g.r * dpr, 0, Math.PI * 2);
+            ctx.fill();
+          }
+          // Subtle beveled edge highlight
+          ctx.strokeStyle = 'rgba(255,255,255,0.08)';
+          ctx.lineWidth = Math.max(1, dpr * 0.8);
+          ctx.strokeRect(x + 0.5, y + 0.5, drawW - 1, drawH - 1);
+          ctx.restore();
+        }
+      }
+    }
+
+    function updateUI() {
+      const sizeText = state.size.replace('x', '×');
+      document.getElementById('tileColorLabel').textContent = state.tileName;
+      document.getElementById('groutColorLabel').textContent = state.groutName;
+      document.getElementById('layoutLabel').textContent = `${sizeText} · ${state.patternName}`;
+      document.getElementById('gapLabel').textContent = `${state.gap.toFixed(1)}mm`;
+      document.getElementById('previewBadge').innerHTML = `<strong>${sizeText}</strong> · ${state.patternName} · 메지 <strong>${state.gap.toFixed(1)}mm</strong>`;
+      document.getElementById('tilePicker').value = state.tileColor;
+      document.getElementById('groutPicker').value = state.groutColor;
+
+      document.getElementById('summaryBox').textContent =
+        `안녕하세요, 타일메이트에 시뮬레이터 조합으로 시공 문의드립니다.\n` +
+        `• 타일 색상: ${state.tileName} (${state.tileColor})\n` +
+        `• 메지(줄눈) 색상: ${state.groutName} (${state.groutColor})\n` +
+        `• 규격 / 배열: ${sizeText} / ${state.patternName}\n` +
+        `• 메지 간격: ${state.gap.toFixed(1)}mm`;
+
+      drawWall();
+    }
+
+    // Tile Swatches
+    const tileSwatches = document.querySelectorAll('#tileSwatches .swatch');
+    tileSwatches.forEach(btn => {
+      btn.addEventListener('click', () => {
+        tileSwatches.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.tileColor = btn.dataset.color;
+        state.tileName = btn.dataset.name;
+        updateUI();
+      });
+    });
+
+    document.getElementById('tilePicker').addEventListener('input', (e) => {
+      tileSwatches.forEach(b => b.classList.remove('active'));
+      state.tileColor = e.target.value;
+      state.tileName = '직접 선택 (' + e.target.value.toUpperCase() + ')';
+      updateUI();
+    });
+
+    // Grout Swatches
+    const groutSwatches = document.querySelectorAll('#groutSwatches .swatch');
+    groutSwatches.forEach(btn => {
+      btn.addEventListener('click', () => {
+        groutSwatches.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.groutColor = btn.dataset.color;
+        state.groutName = btn.dataset.name;
+        updateUI();
+      });
+    });
+
+    document.getElementById('groutPicker').addEventListener('input', (e) => {
+      groutSwatches.forEach(b => b.classList.remove('active'));
+      state.groutColor = e.target.value;
+      state.groutName = '직접 선택 (' + e.target.value.toUpperCase() + ')';
+      updateUI();
+    });
+
+    // Size & Pattern
+    const sizeChips = document.querySelectorAll('#sizeChips .chip');
+    sizeChips.forEach(btn => {
+      btn.addEventListener('click', () => {
+        sizeChips.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.size = btn.dataset.size;
+        updateUI();
+      });
+    });
+
+    const patternChips = document.querySelectorAll('#patternChips .chip');
+    patternChips.forEach(btn => {
+      btn.addEventListener('click', () => {
+        patternChips.forEach(b => b.classList.remove('active'));
+        btn.classList.add('active');
+        state.pattern = btn.dataset.pattern;
+        state.patternName = btn.dataset.pname;
+        updateUI();
+      });
+    });
+
+    // Gap Slider
+    document.getElementById('gapRange').addEventListener('input', (e) => {
+      state.gap = parseFloat(e.target.value);
+      updateUI();
+    });
+
+    // Presets
+    document.querySelectorAll('.preset-btn').forEach(btn => {
+      btn.addEventListener('click', () => {
+        state.tileColor = btn.dataset.tile;
+        state.tileName = btn.dataset.tname;
+        state.groutColor = btn.dataset.grout;
+        state.groutName = btn.dataset.gname;
+        state.gap = parseFloat(btn.dataset.gap);
+        state.size = btn.dataset.size;
+        state.pattern = btn.dataset.pattern;
+        document.getElementById('gapRange').value = state.gap;
+
+        tileSwatches.forEach(b => b.classList.toggle('active', b.dataset.color === state.tileColor));
+        groutSwatches.forEach(b => b.classList.toggle('active', b.dataset.color === state.groutColor));
+        sizeChips.forEach(b => b.classList.toggle('active', b.dataset.size === state.size));
+        patternChips.forEach(b => {
+          const hit = b.dataset.pattern === state.pattern;
+          b.classList.toggle('active', hit);
+          if (hit) state.patternName = b.dataset.pname;
+        });
+
+        updateUI();
+      });
+    });
+
+    // Toolbar
+    const lightBtn = document.getElementById('lightBtn');
+    lightBtn.addEventListener('click', () => {
+      state.light = !state.light;
+      lightBtn.classList.toggle('active', state.light);
+      wallLight.classList.toggle('off', !state.light);
+    });
+
+    const zoomBtn = document.getElementById('zoomBtn');
+    zoomBtn.addEventListener('click', () => {
+      state.zoom = !state.zoom;
+      zoomBtn.classList.toggle('active', state.zoom);
+      zoomBtn.textContent = state.zoom ? '1x 원본' : '확대';
+      wallStage.classList.toggle('zoomed', state.zoom);
+    });
+
+    window.addEventListener('resize', drawWall);
+    updateUI();
+  </script>
+</body>
+</html>
