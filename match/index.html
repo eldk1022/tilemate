@@ -145,10 +145,16 @@
       border: 1px solid var(--line-strong);
       border-radius: 8px;
       overflow: hidden;
-      position: sticky;
-      top: 66px;
+      position: relative;
       z-index: 20;
       box-shadow: 0 6px 24px rgba(24, 22, 19, 0.06);
+    }
+
+    @media (min-width: 860px) {
+      .preview-card {
+        position: sticky;
+        top: 66px;
+      }
     }
 
     .preview-toolbar {
@@ -1022,40 +1028,72 @@
       return 0.299 * r + 0.587 * g + 0.114 * b;
     }
 
+    function getColorFamily(hex) {
+      const h = hex.replace('#', '');
+      const r = parseInt(h.slice(0, 2), 16) || 0;
+      const g = parseInt(h.slice(2, 4), 16) || 0;
+      const b = parseInt(h.slice(4, 6), 16) || 0;
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      const warmDiff = r - b;
+      if (luma >= 228 && Math.abs(warmDiff) <= 14) return 'white';
+      if (luma >= 190 && warmDiff > 14) return 'warm_light';
+      if (luma <= 85) return 'dark';
+      if (warmDiff > 18) return 'brown_warm';
+      return 'grey';
+    }
+
     function generateAdvice() {
       const tileLuma = state.mode === 'solid'
         ? hexToLuma(state.solidColor)
         : (TILE_META[state.texKey]?.luma ?? 160);
       const groutLuma = hexToLuma(state.groutColor);
+      const groutFam = getColorFamily(state.groutColor);
       const diff = Math.abs(tileLuma - groutLuma);
+      const k = state.texKey;
       const parts = [];
 
-      // 1. Tone contrast insight
-      if (diff <= 32) {
-        parts.push('타일과 메지 명도 차가 적어 줄눈이 튀지 않고 한 면처럼 넓고 호텔식으로 정돈돼 보입니다.');
-      } else if (diff >= 95) {
-        parts.push('타일과 메지의 대비가 뚜렷해 격자·패턴 라인이 선명하게 살아납니다.');
-      } else {
-        parts.push('타일과 메지가 적당한 명도 차를 이루어 입체감이 살면서도 과하지 않고 균형이 좋습니다.');
+      // 1. Specific tile-color x grout-color knowledge
+      if (state.mode === 'photo') {
+        if ((k === 'carrara' || k === 'solid_white' || k === 'subway_white') && groutFam === 'grey') {
+          parts.push('화이트·비앙코 타일에 110·111 라이트그레이 계열 메지를 매치하면 대리석 베인과 자연스럽게 이어지면서 오염 부담도 줄여줍니다.');
+        } else if ((k === 'calacatta_gold' || k === 'travertine_beige' || k === 'solid_ivory' || k === 'solid_beige' || k === 'limestone') && (groutFam === 'warm_light' || groutFam === 'brown_warm')) {
+          parts.push('웜톤·골드 베인이 있는 타일에 차가운 회색 대신 자스민·실크·베이지 계열 메지를 쓰면 공간이 훨씬 부드럽고 고급스럽게 이어집니다.');
+        } else if ((k === 'solid_charcoal' || k === 'solid_black' || k === 'nero_marquina' || k === 'basaltina' || k === 'pietra_grey') && groutFam === 'dark') {
+          parts.push('다크·블랙 타일에 안트라사이트(114)·블랙(120) 메지를 맞추면 줄눈이 숨어들어 묵직한 통석 같은 하이엔드 무드가 살아납니다.');
+        } else if ((k === 'solid_charcoal' || k === 'solid_black' || k === 'nero_marquina' || k === 'basaltina') && groutFam === 'white') {
+          parts.push('어두운 타일에 화이트 메지는 격자 그래픽 효과가 강해 감각적이지만, 물때·변색이 잘 보일 수 있어 건조한 벽면 포인트에 더 잘 맞습니다.');
+        } else if ((k === 'solid_sage' || k === 'zellige_olive' || k === 'zellige_blue') && (groutFam === 'white' || groutFam === 'warm_light')) {
+          parts.push('그린·블루 계열 컬러 타일에는 화이트(100)나 자스민(130)처럼 깨끗한 밝은 메지를 써야 타일 고유의 색감이 탁해지지 않고 맑게 살아납니다.');
+        } else if ((k === 'terracotta' || k === 'zellige_terracotta') && (groutFam === 'warm_light' || groutFam === 'brown_warm')) {
+          parts.push('테라코타 질감에는 순백색보다 자스민·베이지·카라멜 같은 따뜻한 흙 톤 메지를 맞춰야 이질감 없이 내추럴하게 어울립니다.');
+        } else if (k.startsWith('wood_') && groutFam === 'brown_warm') {
+          parts.push('우드 포세린은 나뭇결과 톤이 이어지는 카라멜·브라운·초콜릿 계열 메지를 쓰면 원목 마루처럼 자연스럽게 연결됩니다.');
+        }
       }
 
-      // 2. Grout maintenance & material insight
-      if (groutLuma >= 225) {
-        parts.push('밝은 화이트 계열 메지는 화사하지만 욕실 바닥·주방 물때가 잦은 곳은 발수·에폭시 메지 시공을 권장해요.');
-      } else if (groutLuma <= 90) {
-        parts.push('짙은 메지는 물때·변색 티가 덜 나고 관리가 수월해 욕실 바닥이나 상업 공간에 실용적입니다.');
+      // 2. General contrast fallback if no specific pair triggered
+      if (parts.length === 0) {
+        if (diff <= 32) {
+          parts.push('타일과 메지 명도 차가 적어 줄눈이 도드라지지 않고, 한 면처럼 넓고 호텔식으로 정돈돼 보입니다.');
+        } else if (diff >= 95) {
+          parts.push('타일과 메지의 명도 대비가 뚜렷해 격자·패턴 라인이 선명하게 살아납니다.');
+        } else {
+          parts.push('타일과 메지가 적당한 명도 차를 이루어 입체감이 살면서도 과하지 않고 균형이 좋습니다.');
+        }
       }
 
-      // 3. Tile & gap practical insight
+      // 3. Maintenance & size practical tip
       const [rw, rh] = state.size.split('x').map(Number);
       if (state.isZellige) {
-        parts.push('수제 유약 질감의 100각 젤리지는 약간의 모서리 굴곡이 있어 2.0mm 내외 줄눈이 가장 자연스럽게 맞습니다.');
-      } else if (state.texKey.startsWith('wood_')) {
-        parts.push('우드 포세린은 나뭇결과 톤이 이어지는 카라멜·브라운 계열 메지를 쓰면 마루처럼 연결감이 좋아집니다.');
+        parts.push('수제 유약 질감의 100각 젤리지는 모서리에 미세한 굴곡이 있어 2.0mm 내외 줄눈이 가장 자연스럽게 맞습니다.');
+      } else if (groutFam === 'white' && Math.max(rw, rh) >= 600) {
+        parts.push('밝은 화이트 메지를 욕실 바닥·주방에 쓰실 때는 발수·에폭시(케라폭시 등) 메지로 시공하시면 물때·변색 관리가 훨씬 편해요.');
       } else if (Math.max(rw, rh) >= 600 && state.gap <= 1.5) {
         parts.push('대형 포세린 1.0~1.5mm 초슬림 줄눈은 일체감이 뛰어나지만 바탕면 평활도와 정밀 단차 시공이 필수입니다.');
       } else if (state.gap >= 3.5) {
-        parts.push('3.5mm 이상 넓은 줄눈은 시공 허용오차에 유리해 테라코타·자연석 느낌의 빈티지 연출에 잘 어울립니다.');
+        parts.push('3.5mm 이상 넓은 줄눈은 시공 허용오차에 유리해 빈티지·자연석 연출에 잘 어울립니다.');
+      } else if (groutFam === 'dark') {
+        parts.push('짙은 메지는 물때·변색 티가 덜 나고 관리가 수월해 욕실 바닥이나 상업 공간에 실용적입니다.');
       }
 
       return parts.slice(0, 2).join(' ');
