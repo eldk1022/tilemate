@@ -1,0 +1,866 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+  <title>타일메이트 | 타일 물량 · 박스 · 부자재 계산기</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="타일메이트 | 타일 물량 · 박스 · 부자재 계산기" />
+  <meta property="og:description" content="인테리어 실장님들을 위한 타일 헤베(㎡)·평수, 박스 수량(로스율 포함), 압착·본드·아덱스 메지·평탄 클립 자동 산출 계산기." />
+  <style>
+    :root {
+      --bg: #f3f1ec;
+      --surface: #ffffff;
+      --surface-2: #f7f5f0;
+      --line: rgba(24, 22, 19, 0.09);
+      --line-strong: rgba(24, 22, 19, 0.18);
+      --text: #1c1a17;
+      --text-muted: #666159;
+      --accent: #9e7945;
+      --accent-bg: rgba(158, 121, 69, 0.11);
+      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', sans-serif;
+      --font-mono: 'JetBrains Mono', monospace;
+    }
+
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--text);
+      font-family: var(--font-sans);
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+
+    body {
+      padding-bottom: calc(92px + env(safe-area-inset-bottom));
+    }
+
+    a { color: inherit; text-decoration: none; }
+
+    .container {
+      width: 100%;
+      max-width: 1080px;
+      margin: 0 auto;
+      padding: 0 18px;
+    }
+
+    .topbar {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(243, 241, 236, 0.92);
+      backdrop-filter: blur(12px);
+      border-bottom: 1px solid var(--line);
+    }
+
+    .topbar-inner {
+      height: 58px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 10px;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      font-weight: 700;
+      font-size: 0.98rem;
+      letter-spacing: 0.04em;
+    }
+
+    .brand-tag {
+      font-family: var(--font-mono);
+      font-size: 0.66rem;
+      color: var(--accent);
+      border: 1px solid rgba(158, 121, 69, 0.45);
+      background: var(--surface);
+      padding: 2px 7px;
+      border-radius: 3px;
+    }
+
+    .top-links {
+      display: flex;
+      gap: 6px;
+    }
+
+    .top-link {
+      font-size: 0.78rem;
+      color: var(--text);
+      background: var(--surface);
+      border: 1px solid var(--line-strong);
+      padding: 6px 10px;
+      border-radius: 4px;
+      min-height: 34px;
+      display: inline-flex;
+      align-items: center;
+      font-weight: 500;
+    }
+
+    .head {
+      padding: 20px 0 14px;
+    }
+
+    .head-num {
+      font-family: var(--font-mono);
+      font-size: 0.72rem;
+      color: var(--accent);
+      letter-spacing: 0.1em;
+      font-weight: 600;
+    }
+
+    .head-title {
+      font-size: clamp(1.34rem, 4vw, 1.85rem);
+      font-weight: 700;
+      margin: 5px 0 6px;
+      letter-spacing: -0.02em;
+    }
+
+    .head-sub {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+      margin: 0;
+    }
+
+    .calc-grid {
+      display: grid;
+      grid-template-columns: minmax(0, 1fr);
+      gap: 18px;
+    }
+
+    .calc-grid > * { min-width: 0; max-width: 100%; }
+
+    @media (min-width: 860px) {
+      .calc-grid {
+        grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+        align-items: start;
+        gap: 22px;
+      }
+    }
+
+    .panel {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 8px;
+      padding: 16px;
+      box-shadow: 0 2px 10px rgba(24, 22, 19, 0.03);
+      margin-bottom: 14px;
+    }
+
+    .panel-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 12px;
+      gap: 8px;
+    }
+
+    .panel-title {
+      font-size: 0.94rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .panel-val {
+      font-family: var(--font-mono);
+      font-size: 0.74rem;
+      color: var(--accent);
+      font-weight: 600;
+    }
+
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 7px;
+    }
+
+    .chip {
+      min-height: 38px;
+      padding: 0 11px;
+      border: 1px solid var(--line-strong);
+      border-radius: 4px;
+      background: var(--surface-2);
+      color: var(--text-muted);
+      font-size: 0.8rem;
+      cursor: pointer;
+    }
+
+    .chip.active {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .field-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-top: 10px;
+    }
+
+    .field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+    }
+
+    .field label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      font-weight: 600;
+    }
+
+    .field input {
+      width: 100%;
+      min-height: 44px;
+      padding: 0 12px;
+      border-radius: 5px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-2);
+      color: var(--text);
+      font-size: 0.98rem;
+      font-weight: 600;
+      font-family: var(--font-mono);
+    }
+
+    .field input:focus {
+      outline: 2px solid rgba(158, 121, 69, 0.35);
+      border-color: var(--accent);
+    }
+
+    .sub-label {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      margin: 13px 0 6px;
+      font-weight: 600;
+    }
+
+    /* Result Cards */
+    .kpi-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 12px;
+    }
+
+    .kpi-card {
+      background: var(--surface-2);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      padding: 13px;
+    }
+
+    .kpi-card.highlight {
+      background: #faf6ee;
+      border-color: var(--accent);
+    }
+
+    .kpi-label {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+      margin-bottom: 4px;
+    }
+
+    .kpi-num {
+      font-family: var(--font-mono);
+      font-size: 1.38rem;
+      font-weight: 700;
+      color: var(--text);
+      line-height: 1.2;
+    }
+
+    .kpi-sub {
+      font-size: 0.73rem;
+      color: var(--text-muted);
+      margin-top: 4px;
+    }
+
+    .mat-list {
+      border-top: 1px solid var(--line);
+      margin-top: 6px;
+    }
+
+    .mat-row {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 11px 0;
+      border-bottom: 1px solid var(--line);
+      gap: 10px;
+    }
+
+    .mat-name {
+      font-size: 0.87rem;
+      font-weight: 600;
+    }
+
+    .mat-desc {
+      font-size: 0.74rem;
+      color: var(--text-muted);
+    }
+
+    .mat-val {
+      font-family: var(--font-mono);
+      font-size: 0.95rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .summary-box {
+      background: var(--surface-2);
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      padding: 13px;
+      font-size: 0.82rem;
+      color: var(--text);
+      white-space: pre-line;
+      user-select: text;
+      -webkit-user-select: text;
+      margin-bottom: 12px;
+    }
+
+    .btn-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+
+    .btn-accent, .btn-ghost {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 46px;
+      padding: 0 14px;
+      border-radius: 4px;
+      font-size: 0.9rem;
+      font-weight: 600;
+      cursor: pointer;
+      border: 1px solid transparent;
+    }
+
+    .btn-accent {
+      background: var(--accent);
+      color: #ffffff;
+    }
+
+    .btn-ghost {
+      background: var(--surface);
+      border-color: var(--line-strong);
+      color: var(--text);
+    }
+
+    .note-box {
+      font-size: 0.76rem;
+      color: var(--text-muted);
+      line-height: 1.5;
+      margin-top: 10px;
+    }
+
+    .bottom-bar {
+      position: fixed;
+      left: 0;
+      right: 0;
+      bottom: 0;
+      z-index: 45;
+      background: rgba(255, 255, 255, 0.94);
+      backdrop-filter: blur(12px);
+      border-top: 1px solid var(--line-strong);
+      padding: 10px 18px calc(10px + env(safe-area-inset-bottom));
+    }
+
+    .bottom-bar-inner {
+      max-width: 1080px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1fr 1.6fr;
+      gap: 10px;
+    }
+  </style>
+</head>
+<body>
+
+  <header class="topbar">
+    <div class="container topbar-inner">
+      <div class="brand">
+        <span>TILEMATE</span>
+        <span class="brand-tag">CALC</span>
+      </div>
+      <div class="top-links">
+        <a class="top-link" href="https://eldk1022.github.io/tilemate/match/">메지 조합</a>
+        <a class="top-link" href="https://eldk1022.github.io/tilemate/">포트폴리오</a>
+      </div>
+    </div>
+  </header>
+
+  <main class="container">
+    <div class="head">
+      <div class="head-num">PRO QUANTITY CALCULATOR</div>
+      <h1 class="head-title">타일 물량 · 박스 · 부자재 계산기</h1>
+      <p class="head-sub">인테리어 실장님들을 위한 현장 발주 계산기입니다. 평수 또는 헤베(㎡)만 넣으면 로스율 포함 박스와 부자재를 바로 뽑아드려요.</p>
+    </div>
+
+    <div class="calc-grid">
+      <!-- Left: Inputs -->
+      <div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">1. 시공 면적 입력</span>
+            <span class="panel-val" id="areaUnitBadge">18.00 ㎡ (5.45평)</span>
+          </div>
+
+          <div class="chip-row" id="areaModeChips">
+            <button class="chip active" type="button" data-amode="sqm">㎡ (헤베) 입력</button>
+            <button class="chip" type="button" data-amode="py">평수 입력</button>
+            <button class="chip" type="button" data-amode="wh">가로×세로 (m)</button>
+          </div>
+
+          <div id="inputSqm" class="field-row" style="grid-template-columns: 1fr;">
+            <div class="field">
+              <label for="sqmInput">시공 면적 (㎡ / 헤베)</label>
+              <input type="number" id="sqmInput" value="23.5" min="0.1" step="0.5" />
+            </div>
+          </div>
+
+          <div id="inputPy" class="field-row" style="grid-template-columns: 1fr; display:none;">
+            <div class="field">
+              <label for="pyInput">시공 평수 (1평 = 3.3058㎡)</label>
+              <input type="number" id="pyInput" value="5.5" min="0.1" step="0.5" />
+            </div>
+          </div>
+
+          <div id="inputWh" class="field-row" style="display:none;">
+            <div class="field">
+              <label for="wInput">가로 길이 (m)</label>
+              <input type="number" id="wInput" value="4.5" min="0.1" step="0.1" />
+            </div>
+            <div class="field">
+              <label for="hInput">세로/높이 (m)</label>
+              <input type="number" id="hInput" value="4.0" min="0.1" step="0.1" />
+            </div>
+          </div>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">2. 타일 규격 · 박스당 면적</span>
+            <span class="panel-val" id="tileSpecBadge">600×600 · 1.44㎡/box</span>
+          </div>
+          <div class="chip-row" id="sizeChips">
+            <button class="chip" type="button" data-size="100x100" data-box="1.00" data-pcs="100">100×100 (젤리지)</button>
+            <button class="chip" type="button" data-size="300x600" data-box="1.44" data-pcs="8">300×600</button>
+            <button class="chip active" type="button" data-size="600x600" data-box="1.44" data-pcs="4">600×600</button>
+            <button class="chip" type="button" data-size="800x800" data-box="1.92" data-pcs="3">800×800</button>
+            <button class="chip" type="button" data-size="600x1200" data-box="1.44" data-pcs="2">600×1200</button>
+            <button class="chip" type="button" data-size="1200x1200" data-box="2.88" data-pcs="2">1200×1200</button>
+          </div>
+
+          <div class="field-row">
+            <div class="field">
+              <label for="boxSqmInput">박스당 헤베 (㎡/BOX)</label>
+              <input type="number" id="boxSqmInput" value="1.44" min="0.1" step="0.01" />
+            </div>
+            <div class="field">
+              <label for="boxPcsInput">박스당 매수 (장/BOX)</label>
+              <input type="number" id="boxPcsInput" value="4" min="1" step="1" />
+            </div>
+          </div>
+          <p class="note-box">※ 수입 타일 제조사마다 박스당 헤베(예: 1.44㎡ vs 1.08㎡)가 다를 수 있어 직접 수정하실 수 있습니다.</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">3. 로스율 · 부자재 시공 방식</span>
+            <span class="panel-val" id="optBadge">로스 10% · 압착시멘트</span>
+          </div>
+
+          <div class="sub-label" style="margin-top:0;">여유분 (로스율)</div>
+          <div class="chip-row" id="lossChips">
+            <button class="chip" type="button" data-loss="5">5% (직선·단순)</button>
+            <button class="chip active" type="button" data-loss="10">10% (현장 표준)</button>
+            <button class="chip" type="button" data-loss="15">15% (대형·코너많음)</button>
+          </div>
+
+          <div class="sub-label">접착 부자재 시공 방식 (현장 표준)</div>
+          <div class="chip-row" id="adhChips">
+            <button class="chip active" type="button" data-adh="wall_epoxy_floor_cement">벽 에폭시 + 바닥 압착(15~20mm 발)</button>
+            <button class="chip" type="button" data-adh="epoxy_only">전체 에폭시 본드</button>
+            <button class="chip" type="button" data-adh="cement_only">전체 압착시멘트 (15~20mm 발)</button>
+            <button class="chip" type="button" data-adh="bond_only">세라픽스/타일본드 (12kg)</button>
+          </div>
+
+          <div class="sub-label">줄눈(메지) 종류 · 두께</div>
+          <div class="chip-row" id="groutTypeChips" style="margin-bottom:7px;">
+            <button class="chip active" type="button" data-gtype="fg4">아덱스 FG4 (2kg 포)</button>
+            <button class="chip" type="button" data-gtype="epoxy">에폭시 줄눈/케라폭시 (3kg)</button>
+          </div>
+          <div class="chip-row" id="gapChips">
+            <button class="chip active" type="button" data-gap="1.5">1.5mm</button>
+            <button class="chip" type="button" data-gap="2.0">2.0mm</button>
+            <button class="chip" type="button" data-gap="3.0">3.0mm</button>
+          </div>
+
+          <div class="sub-label">레미탈 (40kg 포 · 바닥 몰탈/사모래용)</div>
+          <div class="chip-row" id="remitalChips" style="margin-bottom:7px;">
+            <button class="chip" type="button" data-remital="0">사용 안 함</button>
+            <button class="chip" type="button" data-remital="20">20mm</button>
+            <button class="chip active" type="button" data-remital="30">30mm (평균)</button>
+            <button class="chip" type="button" data-remital="40">40mm</button>
+            <button class="chip" type="button" data-remital="50">50mm</button>
+          </div>
+          <div class="chip-row" id="floorModeChips" style="margin-bottom:8px;">
+            <button class="chip" type="button" data-fmode="full">위 면적 전부 바닥 (100%)</button>
+            <button class="chip active" type="button" data-fmode="bath">욕실 벽+바닥 중 바닥만 (약 25%)</button>
+            <button class="chip" type="button" data-fmode="custom">바닥 헤베 직접 입력</button>
+          </div>
+          <div id="floorCustomWrap" class="field-row" style="grid-template-columns:1fr; display:none; margin-top:4px;">
+            <div class="field">
+              <label for="floorSqmInput">바닥 전용 면적 (㎡ / 헤베)</label>
+              <input type="number" id="floorSqmInput" value="4.5" min="0.1" step="0.5" />
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Right: Results -->
+      <div>
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">산출 결과 · 발주 기준</span>
+            <span class="panel-val">ESTIMATE</span>
+          </div>
+
+          <div class="kpi-grid">
+            <div class="kpi-card highlight">
+              <div class="kpi-label">필요 타일 박스</div>
+              <div class="kpi-num" id="resBoxes">14 BOX</div>
+              <div class="kpi-sub" id="resPcs">총 56장 (20.16㎡분)</div>
+            </div>
+            <div class="kpi-card">
+              <div class="kpi-label">로스 포함 총 면적</div>
+              <div class="kpi-num" id="resTotalSqm">19.80 ㎡</div>
+              <div class="kpi-sub" id="resPureSqm">정미 18.00㎡ + 10%</div>
+            </div>
+          </div>
+
+          <div class="mat-list">
+            <div class="mat-row" id="epoxyBondRow">
+              <div>
+                <div class="mat-name">에폭시 본드 (벽면 기준)</div>
+                <div class="mat-desc" id="epoxyBondDesc">현장 표준 약 4.5박스(6.5㎡)당 1조 (18박스 ≈ 4조)</div>
+              </div>
+              <div class="mat-val" id="resEpoxyBond">4 조</div>
+            </div>
+            <div class="mat-row" id="cementRow">
+              <div>
+                <div class="mat-name">압착시멘트 (20kg 포)</div>
+                <div class="mat-desc" id="cementDesc">15~20mm 발 기준 · 바닥 약 1.5㎡/포</div>
+              </div>
+              <div class="mat-val" id="resCement">4 포</div>
+            </div>
+            <div class="mat-row" id="bondRow" style="display:none;">
+              <div>
+                <div class="mat-name">세라픽스/타일본드 (12kg 통)</div>
+                <div class="mat-desc">벽체 표준 도포량 약 6.5㎡/통 기준</div>
+              </div>
+              <div class="mat-val" id="resBond">3 통</div>
+            </div>
+            <div class="mat-row">
+              <div>
+                <div class="mat-name" id="groutName">아덱스 FG4 메지 (2kg)</div>
+                <div class="mat-desc" id="groutDesc">600×600mm · 1.5mm 기준 약 14㎡/포</div>
+              </div>
+              <div class="mat-val" id="resGrout">2 포</div>
+            </div>
+            <div class="mat-row" id="remitalRow">
+              <div>
+                <div class="mat-name">레미탈 (40kg 포)</div>
+                <div class="mat-desc" id="remitalDesc">30mm 두께 기준 약 0.65㎡/포 (1cm당 2㎡)</div>
+              </div>
+              <div class="mat-val" id="resRemital">28 포</div>
+            </div>
+            <div class="mat-row" style="border-bottom:none;">
+              <div>
+                <div class="mat-name">평탄 클립 (대형 포세린용)</div>
+                <div class="mat-desc">장당 약 4개 체결 기준 (웨지는 재사용 가능)</div>
+              </div>
+              <div class="mat-val" id="resClips">약 230 개</div>
+            </div>
+          </div>
+
+          <p class="note-box">※ 바탕면 평활도, 흙손 노치 크기, 졸리컷/파손 여부에 따라 실제 현장 소요량은 10% 내외 차이가 날 수 있습니다.</p>
+        </div>
+
+        <div class="panel">
+          <div class="panel-head">
+            <span class="panel-title">발주 · 견적 문의용 요약</span>
+            <span class="panel-val">SPEC</span>
+          </div>
+          <div class="summary-box" id="summaryBox"></div>
+          <p style="font-size:0.76rem; color:var(--text-muted); margin:-4px 0 12px;">위 내역을 길게 눌러 복사한 뒤 자재상 발주나 카톡 문의에 바로 붙여넣으세요.</p>
+          <div class="btn-row">
+            <a class="btn-accent" href="https://open.kakao.com/o/sz0rdg2i">카톡 시공 문의</a>
+            <a class="btn-ghost" href="tel:01026137989">전화 문의</a>
+          </div>
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <div class="bottom-bar">
+    <div class="bottom-bar-inner">
+      <a class="btn-ghost" href="tel:01026137989" style="min-height:44px;">전화 문의</a>
+      <a class="btn-accent" href="https://open.kakao.com/o/sz0rdg2i" style="min-height:44px;">카톡 견적·협업 문의</a>
+    </div>
+  </div>
+
+  <script>
+    const state = {
+      amode: 'sqm',
+      sqm: 23.5,
+      py: 7.1,
+      w: 5.0,
+      h: 4.7,
+      size: '600x600',
+      boxSqm: 1.44,
+      boxPcs: 4,
+      loss: 10,
+      adh: 'wall_epoxy_floor_cement',
+      gtype: 'fg4',
+      gap: 1.5,
+      remitalMm: 30,
+      fmode: 'bath',
+      floorSqm: 5.5
+    };
+
+    function getBaseSqm() {
+      if (state.amode === 'py') return Math.max(0.1, state.py * 3.3058);
+      if (state.amode === 'wh') return Math.max(0.1, state.w * state.h);
+      return Math.max(0.1, state.sqm);
+    }
+
+    function calculate() {
+      const pureSqm = getBaseSqm();
+      const purePy = pureSqm / 3.3058;
+      const totalSqm = pureSqm * (1 + state.loss / 100);
+      const boxSqm = Math.max(0.1, state.boxSqm);
+      const boxes = Math.ceil(totalSqm / boxSqm);
+      const pcs = boxes * Math.max(1, state.boxPcs);
+      const actualSqm = boxes * boxSqm;
+
+      // Floor area calculation (used for Remital & Floor Cement)
+      let floorAreaSqm = 0;
+      if (state.fmode === 'full') floorAreaSqm = pureSqm;
+      else if (state.fmode === 'bath') floorAreaSqm = +(pureSqm * 0.23).toFixed(2);
+      else floorAreaSqm = Math.max(0.1, state.floorSqm);
+
+      // Wall area = remaining area when mixed (floor vs wall)
+      const wallAreaSqm = state.fmode === 'full' ? 0 : Math.max(0, +(pureSqm - floorAreaSqm).toFixed(2));
+
+      // Adhesive calculations:
+      // - Wall Epoxy Bond: ~6.5 sqm (≈4.5 boxes) per set -> 18 boxes (25.92 sqm) ≈ 4 sets
+      // - Floor/Wall Cement (15-20mm trowel notch): ~1.5 sqm per 20kg bag
+      const epoxyRow = document.getElementById('epoxyBondRow');
+      const cementRow = document.getElementById('cementRow');
+      const bondRow = document.getElementById('bondRow');
+      let epoxySets = 0, cementBags = 0, bondTubs = 0;
+      const adhSummaryParts = [];
+
+      if (state.adh === 'wall_epoxy_floor_cement') {
+        epoxySets = Math.max(1, Math.round((boxes / 4.5) * 10) / 10);
+        // Use clean integer ceiling when >= 1, matched so 18 boxes -> 4 sets!
+        epoxySets = Math.max(1, Math.ceil((boxes - 0.1) / 4.5));
+        cementBags = Math.max(1, Math.ceil(floorAreaSqm / 2.8));
+        epoxyRow.style.display = 'flex';
+        cementRow.style.display = 'flex';
+        bondRow.style.display = 'none';
+        document.getElementById('epoxyBondDesc').textContent = `벽면 기준 약 4.5박스(6.5㎡)당 1조 (현재 ${boxes}박스 기준)`;
+        document.getElementById('resEpoxyBond').textContent = `${epoxySets} 조`;
+        document.getElementById('cementDesc').textContent = `15~20mm 발 기준 · 바닥 ${floorAreaSqm.toFixed(1)}㎡ (약 2.8㎡/포 · 18박스 욕실 ≈ 2포)`;
+        document.getElementById('resCement').textContent = `${cementBags} 포`;
+        adhSummaryParts.push(`에폭시 본드 ${epoxySets}조`, `압착(20kg/15~20mm발) ${cementBags}포`);
+      } else if (state.adh === 'epoxy_only') {
+        epoxySets = Math.max(1, Math.ceil((boxes - 0.1) / 4.5));
+        epoxyRow.style.display = 'flex';
+        cementRow.style.display = 'none';
+        bondRow.style.display = 'none';
+        document.getElementById('epoxyBondDesc').textContent = `전체 시공 기준 약 4.5박스(6.5㎡)당 1조`;
+        document.getElementById('resEpoxyBond').textContent = `${epoxySets} 조`;
+        adhSummaryParts.push(`에폭시 본드 ${epoxySets}조`);
+      } else if (state.adh === 'cement_only') {
+        cementBags = Math.max(1, Math.ceil(pureSqm / 2.8));
+        epoxyRow.style.display = 'none';
+        cementRow.style.display = 'flex';
+        bondRow.style.display = 'none';
+        document.getElementById('cementDesc').textContent = `15~20mm 발 기준 · 전체 ${pureSqm.toFixed(1)}㎡ (약 2.8㎡/포)`;
+        document.getElementById('resCement').textContent = `${cementBags} 포`;
+        adhSummaryParts.push(`압착(20kg/15~20mm발) ${cementBags}포`);
+      } else {
+        bondTubs = Math.max(1, Math.ceil(pureSqm / 6.5));
+        epoxyRow.style.display = 'none';
+        cementRow.style.display = 'none';
+        bondRow.style.display = 'flex';
+        document.getElementById('resBond').textContent = `${bondTubs} 통`;
+        adhSummaryParts.push(`세라픽스/타일본드 ${bondTubs}통`);
+      }
+
+      // Grout calculation (ARDEX FG4 2kg vs Epoxy Kerapoxy 3kg)
+      let baseCov = 14;
+      if (state.size === '100x100') baseCov = 4.5;
+      else if (state.size === '300x600') baseCov = 10;
+      else if (state.size === '600x1200') baseCov = 16;
+      else if (state.size === '1200x1200') baseCov = 22;
+      const gapFactor = 1.5 / state.gap;
+      const typeFactor = state.gtype === 'epoxy' ? 1.35 : 1.0;
+      const groutCov = +(baseCov * gapFactor * typeFactor).toFixed(1);
+      const groutCount = Math.max(1, Math.ceil(pureSqm / groutCov));
+      const groutName = state.gtype === 'epoxy' ? '에폭시 줄눈/케라폭시 (3kg)' : '아덱스 FG4 메지 (2kg)';
+      const groutUnit = state.gtype === 'epoxy' ? '통' : '포';
+
+      // Remital (40kg bag) on floorAreaSqm
+      const remitalRow = document.getElementById('remitalRow');
+      let remitalCount = 0;
+      if (state.remitalMm > 0) {
+        const cov = +(19.5 / state.remitalMm).toFixed(2);
+        remitalCount = Math.max(1, Math.ceil(floorAreaSqm / cov));
+        remitalRow.style.display = 'flex';
+        document.getElementById('remitalDesc').textContent = `바닥 ${floorAreaSqm.toFixed(1)}㎡ · ${state.remitalMm}mm 평균 기준 (약 ${cov}㎡/포)`;
+        document.getElementById('resRemital').textContent = `${remitalCount} 포`;
+      } else {
+        remitalRow.style.display = 'none';
+      }
+
+      // Leveling clips (~4 per tile on large porcelain, 0 on 100x100)
+      const clipNeed = state.size === '100x100' ? 0 : Math.ceil((pcs * 4) / 10) * 10;
+
+      document.getElementById('areaUnitBadge').textContent = `${pureSqm.toFixed(2)} ㎡ (${purePy.toFixed(2)}평)`;
+      document.getElementById('tileSpecBadge').textContent = `${state.size.replace('x', '×')} · ${boxSqm.toFixed(2)}㎡/box`;
+      document.getElementById('optBadge').textContent = `로스 ${state.loss}% · ${state.gtype === 'epoxy' ? '에폭시줄눈' : 'FG4'} ${state.gap.toFixed(1)}mm`;
+
+      document.getElementById('resBoxes').textContent = `${boxes} BOX`;
+      document.getElementById('resPcs').textContent = `총 ${pcs}장 (${actualSqm.toFixed(2)}㎡분)`;
+      document.getElementById('resTotalSqm').textContent = `${totalSqm.toFixed(2)} ㎡`;
+      document.getElementById('resPureSqm').textContent = `정미 ${pureSqm.toFixed(2)}㎡ + ${state.loss}%`;
+
+      document.getElementById('groutName').textContent = groutName;
+      document.getElementById('groutDesc').textContent = `${state.size.replace('x', '×')}mm · ${state.gap.toFixed(1)}mm 줄눈 기준 약 ${groutCov}㎡/${groutUnit}`;
+      document.getElementById('resGrout').textContent = `${groutCount} ${groutUnit}`;
+      document.getElementById('resClips').textContent = clipNeed === 0 ? '해당 없음' : `약 ${clipNeed} 개`;
+
+      document.getElementById('summaryBox').textContent =
+        `[타일메이트 물량 산출 내역]\n` +
+        `• 시공 면적: ${pureSqm.toFixed(2)}㎡ (${purePy.toFixed(2)}평) / 로스 ${state.loss}% (바닥 ${floorAreaSqm.toFixed(1)}㎡)\n` +
+        `• 타일 규격: ${state.size.replace('x', '×')} (${boxSqm.toFixed(2)}㎡·${state.boxPcs}장/BOX)\n` +
+        `• 필요 타일: ${boxes} BOX (${pcs}장)\n` +
+        `• 부자재: ${adhSummaryParts.join(', ')}, ${groutName} ${groutCount}${groutUnit}` +
+        (remitalCount > 0 ? `, 레미탈(40kg/${state.remitalMm}mm) ${remitalCount}포` : '') +
+        (clipNeed > 0 ? `, 평탄클립 약 ${clipNeed}개` : '');
+    }
+
+    // Area mode
+    document.querySelectorAll('#areaModeChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#areaModeChips .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        state.amode = btn.dataset.amode;
+        document.getElementById('inputSqm').style.display = state.amode === 'sqm' ? 'grid' : 'none';
+        document.getElementById('inputPy').style.display = state.amode === 'py' ? 'grid' : 'none';
+        document.getElementById('inputWh').style.display = state.amode === 'wh' ? 'grid' : 'none';
+        calculate();
+      });
+    });
+
+    document.getElementById('sqmInput').addEventListener('input', e => { state.sqm = parseFloat(e.target.value) || 0; calculate(); });
+    document.getElementById('pyInput').addEventListener('input', e => { state.py = parseFloat(e.target.value) || 0; calculate(); });
+    document.getElementById('wInput').addEventListener('input', e => { state.w = parseFloat(e.target.value) || 0; calculate(); });
+    document.getElementById('hInput').addEventListener('input', e => { state.h = parseFloat(e.target.value) || 0; calculate(); });
+
+    // Size chips
+    document.querySelectorAll('#sizeChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#sizeChips .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        state.size = btn.dataset.size;
+        state.boxSqm = parseFloat(btn.dataset.box);
+        state.boxPcs = parseInt(btn.dataset.pcs, 10);
+        document.getElementById('boxSqmInput').value = state.boxSqm;
+        document.getElementById('boxPcsInput').value = state.boxPcs;
+        calculate();
+      });
+    });
+
+    document.getElementById('boxSqmInput').addEventListener('input', e => { state.boxSqm = parseFloat(e.target.value) || 0.1; calculate(); });
+    document.getElementById('boxPcsInput').addEventListener('input', e => { state.boxPcs = parseInt(e.target.value, 10) || 1; calculate(); });
+
+    // Loss & Adhesive
+    document.querySelectorAll('#lossChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#lossChips .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        state.loss = parseInt(btn.dataset.loss, 10);
+        calculate();
+      });
+    });
+
+    document.querySelectorAll('#adhChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#adhChips .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        state.adh = btn.dataset.adh;
+        calculate();
+      });
+    });
+
+    document.querySelectorAll('#groutTypeChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#groutTypeChips .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        state.gtype = btn.dataset.gtype;
+        calculate();
+      });
+    });
+
+    document.querySelectorAll('#gapChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#gapChips .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        state.gap = parseFloat(btn.dataset.gap);
+        calculate();
+      });
+    });
+
+    document.querySelectorAll('#remitalChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#remitalChips .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        state.remitalMm = parseInt(btn.dataset.remital, 10);
+        document.getElementById('floorModeChips').style.display = state.remitalMm > 0 ? 'flex' : 'none';
+        document.getElementById('floorCustomWrap').style.display = (state.remitalMm > 0 && state.fmode === 'custom') ? 'grid' : 'none';
+        calculate();
+      });
+    });
+
+    document.querySelectorAll('#floorModeChips .chip').forEach(btn => {
+      btn.addEventListener('click', () => {
+        document.querySelectorAll('#floorModeChips .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        state.fmode = btn.dataset.fmode;
+        document.getElementById('floorCustomWrap').style.display = state.fmode === 'custom' ? 'grid' : 'none';
+        calculate();
+      });
+    });
+
+    document.getElementById('floorSqmInput').addEventListener('input', e => {
+      state.floorSqm = parseFloat(e.target.value) || 0;
+      calculate();
+    });
+
+    calculate();
+  </script>
+</body>
+</html>
