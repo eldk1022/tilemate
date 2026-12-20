@@ -817,16 +817,16 @@
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title">2. 메지 색상 · 국내 정식 유통 기준</span>
-            <span class="panel-val" id="groutColorLabel">마페이 100 화이트</span>
+            <span class="panel-val" id="groutColorLabel">아덱스 FG4 화이트</span>
           </div>
           <div class="chip-row" id="groutBrandTabs" style="margin-bottom:11px;">
-            <button class="chip active" type="button" data-brand="mapei" style="min-height:32px; font-size:0.76rem; padding:0 11px;">마페이 (MAPEI) 14색</button>
-            <button class="chip" type="button" data-brand="ardex" style="min-height:32px; font-size:0.76rem; padding:0 11px;">아덱스 (ARDEX FG4) 13색</button>
+            <button class="chip active" type="button" data-brand="ardex" style="min-height:32px; font-size:0.76rem; padding:0 11px;">아덱스 (ARDEX FG4) 13색</button>
+            <button class="chip" type="button" data-brand="mapei" style="min-height:32px; font-size:0.76rem; padding:0 11px;">마페이 (MAPEI) 14색</button>
           </div>
           <div class="swatch-grid" id="groutSwatches"></div>
           <div class="custom-color-wrap">
             <span>특수 메지 색상 직접 맞추기</span>
-            <input type="color" id="groutPicker" value="#f3f3ef" />
+            <input type="color" id="groutPicker" value="#f4f4f0" />
           </div>
         </div>
 
@@ -871,14 +871,14 @@
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title">4. 줄눈 두께 (메지 간격)</span>
-            <span class="panel-val" id="gapLabel">2.0mm</span>
+            <span class="panel-val" id="gapLabel">1.5mm</span>
           </div>
           <div class="range-wrap">
-            <input type="range" id="gapRange" min="1.0" max="5.0" step="0.5" value="2.0" />
+            <input type="range" id="gapRange" min="1.0" max="5.0" step="0.5" value="1.5" />
           </div>
           <div class="range-labels">
             <span>1.0mm (초슬림)</span>
-            <span>2.0mm (표준)</span>
+            <span>1.5mm (추천)</span>
             <span>3.0mm</span>
             <span>5.0mm</span>
           </div>
@@ -982,33 +982,33 @@
     const PRESETS = {
       hotel: {
         tex: 'travertine_beige', name: '트래버틴 베이지', zellige: false,
-        brand: 'mapei', groutColor: '#e8dec9', groutName: '마페이 130 자스민',
+        brand: 'ardex', groutColor: '#e2d4b7', groutName: '아덱스 FG4 아이보리',
         size: '600x1200', orient: 'horizontal', pattern: 'grid', patternName: '격자 일자', gap: 1.5
       },
       bianco: {
         tex: 'carrara', name: '비앙코 카라라', zellige: false,
-        brand: 'mapei', groutColor: '#c0c3c1', groutName: '마페이 111 실버그레이',
+        brand: 'ardex', groutColor: '#d0d2cf', groutName: '아덱스 FG4 라이트그레이',
         size: '600x1200', orient: 'horizontal', pattern: 'grid', patternName: '격자 일자', gap: 1.5
       },
       greige: {
         tex: 'stone', name: '스톤 그레이지', zellige: false,
-        brand: 'mapei', groutColor: '#d1d4d2', groutName: '마페이 110 맨해튼',
+        brand: 'ardex', groutColor: '#d0d2cf', groutName: '아덱스 FG4 라이트그레이',
         size: '800x800', orient: 'horizontal', pattern: 'grid', patternName: '격자 일자', gap: 1.5
       },
       charcoal: {
         tex: 'solid_charcoal', name: '차콜 슬레이트', zellige: false,
-        brand: 'mapei', groutColor: '#434645', groutName: '마페이 114 안트라사이트',
-        size: '600x600', orient: 'horizontal', pattern: 'grid', patternName: '격자 일자', gap: 2.0
+        brand: 'ardex', groutColor: '#585a59', groutName: '아덱스 FG4 다크그레이',
+        size: '600x600', orient: 'horizontal', pattern: 'grid', patternName: '격자 일자', gap: 1.5
       },
       zellige: {
         tex: 'zellige_olive', name: '젤리지 올리브', zellige: true,
-        brand: 'mapei', groutColor: '#e8dec9', groutName: '마페이 130 자스민',
-        size: '100x100', orient: 'horizontal', pattern: 'grid', patternName: '격자 일자', gap: 2.0
+        brand: 'ardex', groutColor: '#eee5cf', groutName: '아덱스 FG4 바닐라',
+        size: '100x100', orient: 'horizontal', pattern: 'grid', patternName: '격자 일자', gap: 1.5
       },
       terrazzo: {
         tex: 'terrazzo_grey', name: '그레이 테라조', zellige: false,
-        brand: 'mapei', groutColor: '#969997', groutName: '마페이 112 미디엄그레이',
-        size: '600x600', orient: 'horizontal', pattern: 'grid', patternName: '격자 일자', gap: 2.0
+        brand: 'ardex', groutColor: '#a2a5a3', groutName: '아덱스 FG4 그레이',
+        size: '600x600', orient: 'horizontal', pattern: 'grid', patternName: '격자 일자', gap: 1.5
       }
     };
 
@@ -1018,14 +1018,14 @@
       tileName: '애쉬 그레이',
       isZellige: false,
       solidColor: '#b9bab5',
-      groutBrand: 'mapei',
-      groutColor: '#f3f3ef',
-      groutName: '마페이 100 화이트',
+      groutBrand: 'ardex',
+      groutColor: '#f4f4f0',
+      groutName: '아덱스 FG4 화이트',
       size: '600x600',
       orient: 'horizontal',
       pattern: 'grid',
       patternName: '격자 일자',
-      gap: 2.0,
+      gap: 1.5,
       light: true,
       zoomMult: 1
     };
