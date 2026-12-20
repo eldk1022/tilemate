@@ -927,10 +927,6 @@
         targetCtx.fillRect(x, y, drawW, drawH);
       }
 
-      // Subtle tile chamfer edge shadow for realistic grout depth
-      targetCtx.strokeStyle = 'rgba(0,0,0,0.16)';
-      targetCtx.lineWidth = 1.2;
-      targetCtx.strokeRect(x + 0.5, y + 0.5, drawW - 1, drawH - 1);
       targetCtx.restore();
     }
 
