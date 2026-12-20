@@ -636,7 +636,7 @@
     <div class="head">
       <div class="head-num">TILE × GROUT SIMULATOR</div>
       <h1 class="head-title">타일 · 메지 조합 시뮬레이터</h1>
-      <p class="head-sub">27종 실사 타일과 마페이(MAPEI)·아덱스(ARDEX) 메지 컬러를 밝은 쇼룸 톤에서 정확하게 비교해 보세요.</p>
+      <p class="head-sub">33종 실사 타일과 마페이(MAPEI)·아덱스(ARDEX) 메지 컬러를 밝은 쇼룸 톤에서 정확하게 비교해 보세요.</p>
     </div>
 
     <div class="lab-grid">
@@ -685,18 +685,18 @@
           </div>
         </div>
 
-        <!-- 1. Real Tile Textures (27종) -->
+        <!-- 1. Real Tile Textures (33종) -->
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">1. 타일 선택 · 인기 타일 27종</span>
+            <span class="panel-title">1. 타일 선택 · 인기 타일 33종</span>
             <span class="panel-val" id="tileLabel">애쉬 그레이</span>
           </div>
           <div class="chip-row" id="texCatChips" style="margin-bottom:10px;">
-            <button class="chip active" type="button" data-cat="all" style="min-height:32px; font-size:0.74rem; padding:0 9px;">전체 27</button>
+            <button class="chip active" type="button" data-cat="all" style="min-height:32px; font-size:0.74rem; padding:0 9px;">전체 33</button>
             <button class="chip" type="button" data-cat="solid" style="min-height:32px; font-size:0.74rem; padding:0 9px;">단색 포세린</button>
             <button class="chip" type="button" data-cat="marble" style="min-height:32px; font-size:0.74rem; padding:0 9px;">마블·트래버틴</button>
             <button class="chip" type="button" data-cat="zellige" style="min-height:32px; font-size:0.74rem; padding:0 9px;">젤리지 100각</button>
-            <button class="chip" type="button" data-cat="special" style="min-height:32px; font-size:0.74rem; padding:0 9px;">우드·스톤·서브웨이</button>
+            <button class="chip" type="button" data-cat="special" style="min-height:32px; font-size:0.74rem; padding:0 9px;">우드·스톤·테라조</button>
           </div>
           <div class="tex-grid" id="texGrid">
             <!-- 단색 포세린 (8종) -->
@@ -724,10 +724,16 @@
             <button class="tex-btn" type="button" data-cat="solid" data-tex="solid_sage" data-name="모던 세이지">
               <img src="tex/solid_sage.jpg" alt="모던 세이지" /><span>모던 세이지</span>
             </button>
+            <button class="tex-btn" type="button" data-cat="solid" data-tex="deep_navy" data-name="딥 네이비 포세린">
+              <img src="tex/deep_navy.jpg" alt="딥 네이비 포세린" /><span>딥 네이비</span>
+            </button>
 
-            <!-- 마블 · 트래버틴 (7종) -->
+            <!-- 마블 · 트래버틴 (8종) -->
             <button class="tex-btn" type="button" data-cat="marble" data-tex="carrara" data-name="비앙코 카라라">
               <img src="tex/carrara.jpg" alt="비앙코 카라라" /><span>비앙코 카라라</span>
+            </button>
+            <button class="tex-btn" type="button" data-cat="marble" data-tex="statuario" data-name="스태츄아리오">
+              <img src="tex/statuario.jpg" alt="스태츄아리오" /><span>스태츄아리오</span>
             </button>
             <button class="tex-btn" type="button" data-cat="marble" data-tex="calacatta_gold" data-name="칼라카타 골드">
               <img src="tex/calacatta_gold.jpg" alt="칼라카타 골드" /><span>칼라카타 골드</span>
@@ -765,18 +771,30 @@
               <img src="tex/zellige_terracotta.jpg" alt="젤리지 테라코타" /><span>젤리지 테라코타</span>
             </button>
 
-            <!-- 우드 · 스톤 · 테라조 · 서브웨이 (7종) -->
+            <!-- 우드 · 스톤 · 테라조 · 서브웨이 (11종) -->
+            <button class="tex-btn" type="button" data-cat="special" data-tex="stone_cream" data-name="크림 스톤 포세린">
+              <img src="tex/stone_cream.jpg" alt="크림 스톤 포세린" /><span>크림 스톤</span>
+            </button>
             <button class="tex-btn" type="button" data-cat="special" data-tex="stone" data-name="스톤 그레이지">
               <img src="tex/stone.jpg" alt="스톤 그레이지" /><span>스톤 그레이지</span>
             </button>
+            <button class="tex-btn" type="button" data-cat="special" data-tex="sandstone" data-name="베이지 샌드스톤">
+              <img src="tex/sandstone.jpg" alt="베이지 샌드스톤" /><span>샌드스톤</span>
+            </button>
             <button class="tex-btn" type="button" data-cat="special" data-tex="terrazzo" data-name="웜 테라조">
               <img src="tex/terrazzo.jpg" alt="웜 테라조" /><span>웜 테라조</span>
+            </button>
+            <button class="tex-btn" type="button" data-cat="special" data-tex="terrazzo_grey" data-name="그레이 테라조">
+              <img src="tex/terrazzo_grey.jpg" alt="그레이 테라조" /><span>그레이 테라조</span>
             </button>
             <button class="tex-btn" type="button" data-cat="special" data-tex="basaltina" data-name="바살티나 현무암">
               <img src="tex/basaltina.jpg" alt="바살티나 현무암" /><span>바살티나 현무암</span>
             </button>
             <button class="tex-btn" type="button" data-cat="special" data-tex="terracotta" data-name="테라코타 클레이">
               <img src="tex/terracotta.jpg" alt="테라코타 클레이" /><span>테라코타</span>
+            </button>
+            <button class="tex-btn" type="button" data-cat="special" data-tex="wood_ash" data-name="애쉬 우드 포세린">
+              <img src="tex/wood_ash.jpg" alt="애쉬 우드 포세린" /><span>애쉬 우드</span>
             </button>
             <button class="tex-btn" type="button" data-cat="special" data-tex="wood_oak" data-name="내추럴 오크 우드">
               <img src="tex/wood_oak.jpg" alt="내추럴 오크 우드" /><span>내추럴 오크</span>
@@ -941,7 +959,9 @@
       solid_charcoal: { luma: 72 },
       solid_black: { luma: 32 },
       solid_sage: { luma: 155 },
+      deep_navy: { luma: 62 },
       carrara: { luma: 230 },
+      statuario: { luma: 235 },
       calacatta_gold: { luma: 228 },
       travertine_beige: { luma: 196 },
       travertine_grey: { luma: 165 },
@@ -953,10 +973,14 @@
       zellige_olive: { luma: 118 },
       zellige_blue: { luma: 168 },
       zellige_terracotta: { luma: 132 },
+      stone_cream: { luma: 224 },
       stone: { luma: 162 },
+      sandstone: { luma: 198 },
       terrazzo: { luma: 198 },
+      terrazzo_grey: { luma: 168 },
       basaltina: { luma: 76 },
       terracotta: { luma: 135 },
+      wood_ash: { luma: 205 },
       wood_oak: { luma: 168 },
       wood_walnut: { luma: 88 },
       subway_white: { luma: 242 }
