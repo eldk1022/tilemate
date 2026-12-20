@@ -531,10 +531,10 @@
 
       <!-- Controls -->
       <div class="controls">
-        <!-- 1. Real Tile Textures -->
+        <!-- 1. Real Tile Textures (12종: 패턴/석재 5 + 단색 포세린 7) -->
         <div class="panel">
           <div class="panel-head">
-            <span class="panel-title">1. 타일 표면 · 인기 수입 타일</span>
+            <span class="panel-title">1. 타일 선택 · 수입 패턴 &amp; 무광 포세린 12종</span>
             <span class="panel-val" id="tileLabel">트래버틴 베이지</span>
           </div>
           <div class="tex-grid" id="texGrid">
@@ -558,68 +558,72 @@
               <img src="tex/stone.jpg" alt="스톤 그레이지" />
               <span>스톤 그레이지</span>
             </button>
-            <button class="tex-btn" type="button" data-mode="solid" data-tex="stone" data-name="무광 단색 포세린">
-              <span class="tex-solid-thumb" id="solidThumb" style="background:#b9bab5;"></span>
-              <span>단색 포세린</span>
+            <button class="tex-btn" type="button" data-mode="photo" data-tex="solid_white" data-name="화이트 포세린">
+              <img src="tex/solid_white.jpg" alt="화이트 포세린" />
+              <span>화이트 포세린</span>
+            </button>
+            <button class="tex-btn" type="button" data-mode="photo" data-tex="solid_ivory" data-name="크림 아이보리">
+              <img src="tex/solid_ivory.jpg" alt="크림 아이보리" />
+              <span>크림 아이보리</span>
+            </button>
+            <button class="tex-btn" type="button" data-mode="photo" data-tex="solid_beige" data-name="웜 베이지">
+              <img src="tex/solid_beige.jpg" alt="웜 베이지" />
+              <span>웜 베이지</span>
+            </button>
+            <button class="tex-btn" type="button" data-mode="photo" data-tex="solid_taupe" data-name="토프 그레이지">
+              <img src="tex/solid_taupe.jpg" alt="토프 그레이지" />
+              <span>토프 그레이지</span>
+            </button>
+            <button class="tex-btn" type="button" data-mode="photo" data-tex="solid_grey" data-name="애쉬 그레이">
+              <img src="tex/solid_grey.jpg" alt="애쉬 그레이" />
+              <span>애쉬 그레이</span>
+            </button>
+            <button class="tex-btn" type="button" data-mode="photo" data-tex="solid_charcoal" data-name="차콜 슬레이트">
+              <img src="tex/solid_charcoal.jpg" alt="차콜 슬레이트" />
+              <span>차콜 슬레이트</span>
+            </button>
+            <button class="tex-btn" type="button" data-mode="photo" data-tex="solid_sage" data-name="모던 세이지">
+              <img src="tex/solid_sage.jpg" alt="모던 세이지" />
+              <span>모던 세이지</span>
             </button>
           </div>
-
-          <div id="solidColorSection" style="display:none; margin-top:12px; padding-top:12px; border-top:1px solid var(--line);">
-            <div class="swatch-grid" id="tileSwatches">
-              <button class="swatch" type="button" data-color="#f0eee9" data-name="화이트 포세린"><span class="swatch-color" style="background:#f0eee9"></span><span class="swatch-name">화이트</span></button>
-              <button class="swatch" type="button" data-color="#ded5c5" data-name="웜 베이지"><span class="swatch-color" style="background:#ded5c5"></span><span class="swatch-name">웜 베이지</span></button>
-              <button class="swatch active" type="button" data-color="#b9bab5" data-name="애쉬 그레이"><span class="swatch-color" style="background:#b9bab5"></span><span class="swatch-name">애쉬</span></button>
-              <button class="swatch" type="button" data-color="#484947" data-name="차콜 슬레이트"><span class="swatch-color" style="background:#484947"></span><span class="swatch-name">차콜</span></button>
-              <button class="swatch" type="button" data-color="#8fa093" data-name="세이지 그린"><span class="swatch-color" style="background:#8fa093"></span><span class="swatch-name">세이지</span></button>
-            </div>
-            <div class="custom-color-wrap">
-              <span>타일 색상 직접 고르기</span>
-              <input type="color" id="tilePicker" value="#b9bab5" />
-            </div>
+          <div class="custom-color-wrap">
+            <span>원하는 단색 타일 톤 직접 맞추기</span>
+            <input type="color" id="tilePicker" value="#b9bab5" />
           </div>
         </div>
 
-        <!-- 2. Real MAPEI / ARDEX Grout Colors -->
+        <!-- 2. Real MAPEI / ARDEX Grout Colors (15종) -->
         <div class="panel">
           <div class="panel-head">
             <span class="panel-title">2. 메지 색상 · 마페이(MAPEI) / 아덱스 기준</span>
             <span class="panel-val" id="groutColorLabel">132 베이지 2000</span>
           </div>
           <div class="swatch-grid" id="groutSwatches">
-            <button class="swatch" type="button" data-color="#f3f3ef" data-name="100 화이트 (백색)">
+            <button class="swatch" type="button" data-color="#f3f3ef" data-name="100 화이트">
               <span class="swatch-color" style="background:#f3f3ef"></span>
               <span class="swatch-code">100</span>
               <span class="swatch-name">화이트</span>
             </button>
-            <button class="swatch" type="button" data-color="#e8dec9" data-name="130 자스민 (크림)">
-              <span class="swatch-color" style="background:#e8dec9"></span>
-              <span class="swatch-code">130</span>
-              <span class="swatch-name">자스민</span>
+            <button class="swatch" type="button" data-color="#e8e6df" data-name="103 문 화이트">
+              <span class="swatch-color" style="background:#e8e6df"></span>
+              <span class="swatch-code">103</span>
+              <span class="swatch-name">문화이트</span>
             </button>
-            <button class="swatch" type="button" data-color="#ddd0b8" data-name="131 바닐라">
-              <span class="swatch-color" style="background:#ddd0b8"></span>
-              <span class="swatch-code">131</span>
-              <span class="swatch-name">바닐라</span>
+            <button class="swatch" type="button" data-color="#d1d4d2" data-name="110 맨해튼 (라이트 그레이)">
+              <span class="swatch-color" style="background:#d1d4d2"></span>
+              <span class="swatch-code">110</span>
+              <span class="swatch-name">라이트그레이</span>
             </button>
-            <button class="swatch active" type="button" data-color="#cbb89d" data-name="132 베이지 2000">
-              <span class="swatch-color" style="background:#cbb89d"></span>
-              <span class="swatch-code">132</span>
-              <span class="swatch-name">베이지2000</span>
-            </button>
-            <button class="swatch" type="button" data-color="#846b57" data-name="ARDEX 모카 브라운">
-              <span class="swatch-color" style="background:#846b57"></span>
-              <span class="swatch-code">MOCHA</span>
-              <span class="swatch-name">모카</span>
-            </button>
-            <button class="swatch" type="button" data-color="#c2c5c3" data-name="111 실버 그레이">
-              <span class="swatch-color" style="background:#c2c5c3"></span>
+            <button class="swatch" type="button" data-color="#c0c3c1" data-name="111 실버 그레이">
+              <span class="swatch-color" style="background:#c0c3c1"></span>
               <span class="swatch-code">111</span>
               <span class="swatch-name">실버그레이</span>
             </button>
-            <button class="swatch" type="button" data-color="#979a98" data-name="112 미디엄 그레이">
-              <span class="swatch-color" style="background:#979a98"></span>
+            <button class="swatch" type="button" data-color="#969997" data-name="112 미디엄 그레이">
+              <span class="swatch-color" style="background:#969997"></span>
               <span class="swatch-code">112</span>
-              <span class="swatch-name">미디엄</span>
+              <span class="swatch-name">그레이</span>
             </button>
             <button class="swatch" type="button" data-color="#727574" data-name="113 시멘트 그레이">
               <span class="swatch-color" style="background:#727574"></span>
@@ -635,6 +639,41 @@
               <span class="swatch-color" style="background:#222322"></span>
               <span class="swatch-code">120</span>
               <span class="swatch-name">블랙</span>
+            </button>
+            <button class="swatch" type="button" data-color="#e8dec9" data-name="130 자스민">
+              <span class="swatch-color" style="background:#e8dec9"></span>
+              <span class="swatch-code">130</span>
+              <span class="swatch-name">자스민</span>
+            </button>
+            <button class="swatch" type="button" data-color="#ddd0b8" data-name="131 바닐라">
+              <span class="swatch-color" style="background:#ddd0b8"></span>
+              <span class="swatch-code">131</span>
+              <span class="swatch-name">바닐라</span>
+            </button>
+            <button class="swatch active" type="button" data-color="#cbb89d" data-name="132 베이지 2000">
+              <span class="swatch-color" style="background:#cbb89d"></span>
+              <span class="swatch-code">132</span>
+              <span class="swatch-name">베이지2000</span>
+            </button>
+            <button class="swatch" type="button" data-color="#c4bdb2" data-name="134 실크 (웜 그레이)">
+              <span class="swatch-color" style="background:#c4bdb2"></span>
+              <span class="swatch-code">134</span>
+              <span class="swatch-name">실크(웜)</span>
+            </button>
+            <button class="swatch" type="button" data-color="#b89872" data-name="141 카라멜">
+              <span class="swatch-color" style="background:#b89872"></span>
+              <span class="swatch-code">141</span>
+              <span class="swatch-name">카라멜</span>
+            </button>
+            <button class="swatch" type="button" data-color="#7e634e" data-name="142 브라운">
+              <span class="swatch-color" style="background:#7e634e"></span>
+              <span class="swatch-code">142</span>
+              <span class="swatch-name">브라운</span>
+            </button>
+            <button class="swatch" type="button" data-color="#584539" data-name="144 초콜릿 (모카)">
+              <span class="swatch-color" style="background:#584539"></span>
+              <span class="swatch-code">144</span>
+              <span class="swatch-name">초콜릿</span>
             </button>
           </div>
           <div class="custom-color-wrap">
@@ -734,7 +773,10 @@
     };
 
     const textures = {};
-    ['carrara', 'travertine_beige', 'travertine_grey', 'terrazzo', 'stone'].forEach(key => {
+    [
+      'carrara', 'travertine_beige', 'travertine_grey', 'terrazzo', 'stone',
+      'solid_white', 'solid_ivory', 'solid_beige', 'solid_taupe', 'solid_grey', 'solid_charcoal', 'solid_sage'
+    ].forEach(key => {
       const img = new Image();
       img.onload = () => drawWall();
       img.src = `tex/${key}.jpg`;
@@ -902,44 +944,23 @@
 
     // Texture photo buttons
     const texBtns = document.querySelectorAll('#texGrid .tex-btn');
-    const solidSection = document.getElementById('solidColorSection');
     texBtns.forEach(btn => {
       btn.addEventListener('click', () => {
         texBtns.forEach(b => b.classList.remove('active'));
         btn.classList.add('active');
-        state.mode = btn.dataset.mode;
+        state.mode = 'photo';
         state.texKey = btn.dataset.tex;
-        if (state.mode === 'solid') {
-          solidSection.style.display = 'block';
-          const activeSwatch = document.querySelector('#tileSwatches .swatch.active');
-          state.tileName = activeSwatch ? activeSwatch.dataset.name : '무광 단색 포세린';
-        } else {
-          solidSection.style.display = 'none';
-          state.tileName = btn.dataset.name;
-        }
-        updateUI();
-      });
-    });
-
-    // Solid color swatches
-    const tileSwatches = document.querySelectorAll('#tileSwatches .swatch');
-    tileSwatches.forEach(btn => {
-      btn.addEventListener('click', () => {
-        tileSwatches.forEach(b => b.classList.remove('active'));
-        btn.classList.add('active');
-        state.solidColor = btn.dataset.color;
         state.tileName = btn.dataset.name;
-        document.getElementById('solidThumb').style.background = state.solidColor;
-        document.getElementById('tilePicker').value = state.solidColor;
         updateUI();
       });
     });
 
     document.getElementById('tilePicker').addEventListener('input', (e) => {
-      tileSwatches.forEach(b => b.classList.remove('active'));
+      texBtns.forEach(b => b.classList.remove('active'));
+      state.mode = 'solid';
+      state.texKey = 'stone';
       state.solidColor = e.target.value;
-      state.tileName = '단색 포세린 (' + e.target.value.toUpperCase() + ')';
-      document.getElementById('solidThumb').style.background = state.solidColor;
+      state.tileName = '직접 고른 타일 (' + e.target.value.toUpperCase() + ')';
       updateUI();
     });
 
