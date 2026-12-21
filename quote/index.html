@@ -743,6 +743,16 @@
     } catch (e) {}
   }
 
+  $('clientName').value = state.clientName;
+  $('siteName').value = state.siteName;
+  $('quoteDate').value = state.quoteDate;
+  $('baseName').value = state.baseName;
+  $('baseSqm').value = state.baseSqm;
+  $('basePrice').value = state.basePrice;
+  $('baseUnitLabel').textContent = state.baseUnit || '㎡';
+  if (vatEl) vatEl.checked = state.vatOn;
+  if (noteEl) noteEl.value = state.quoteNote;
+
   $('btnToggleShareText').onclick = () => {
     const box = $('shareTextBox');
     box.style.display = box.style.display === 'none' ? 'block' : 'none';
