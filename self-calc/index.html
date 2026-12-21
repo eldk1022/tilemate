@@ -1,0 +1,820 @@
+<!doctype html>
+<html lang="ko" data-wide>
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
+  <title>타일메이트 | 매장·반셀프 타일 물량 계산기</title>
+  <meta property="og:type" content="website" />
+  <meta property="og:title" content="타일메이트 | 매장·반셀프 타일 물량 계산기" />
+  <meta property="og:description" content="타일 매장과 반셀프 고객을 위한 공간별 박스 수량·안전 로스율·부자재(압착·메지) 자동 산출 계산기." />
+  <style>
+    :root {
+      --bg: #f6f5f2;
+      --surface: #ffffff;
+      --surface-2: #efede8;
+      --ink: #1a1917;
+      --muted: #6c6860;
+      --line: #e2dfd8;
+      --accent: #1d4ed8;
+      --accent-soft: #eff4ff;
+      --warn-bg: #fff8eb;
+      --warn-line: #f3d59b;
+      --warn-ink: #854d0e;
+      --radius: 14px;
+    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+    html, body {
+      margin: 0;
+      padding: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+      line-height: 1.5;
+      overflow-x: hidden;
+    }
+    .wrap {
+      max-width: 720px;
+      margin: 0 auto;
+      padding: 16px 14px calc(32px + env(safe-area-inset-bottom));
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-start;
+      gap: 12px;
+      margin-bottom: 14px;
+    }
+    h1 {
+      margin: 0;
+      font-size: 20px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+    }
+    .sub {
+      margin: 4px 0 0;
+      font-size: 13px;
+      color: var(--muted);
+    }
+    .reset-btn {
+      flex-shrink: 0;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .reset-btn:active { transform: scale(0.97); }
+
+    .result-banner {
+      background: #161615;
+      color: #ffffff;
+      border-radius: 16px;
+      padding: 16px;
+      margin-bottom: 14px;
+      position: sticky;
+      top: 8px;
+      z-index: 20;
+      box-shadow: 0 8px 24px rgba(0,0,0,0.12);
+    }
+    .result-top {
+      display: flex;
+      justify-content: space-between;
+      align-items: baseline;
+      gap: 10px;
+    }
+    .result-label {
+      font-size: 12px;
+      color: #b7b3ab;
+      font-weight: 600;
+    }
+    .result-boxes {
+      font-size: 28px;
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      color: #ffffff;
+    }
+    .result-boxes span {
+      font-size: 15px;
+      font-weight: 600;
+      color: #93c5fd;
+      margin-left: 4px;
+    }
+    .result-meta {
+      margin-top: 8px;
+      padding-top: 8px;
+      border-top: 1px solid rgba(255,255,255,0.14);
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px 14px;
+      font-size: 12.5px;
+      color: #e5e2dc;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .card-title {
+      font-size: 15px;
+      font-weight: 700;
+      margin: 0 0 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+    }
+    .chip-row {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+    }
+    .chip {
+      min-height: 44px;
+      padding: 8px 12px;
+      border-radius: 10px;
+      border: 1px solid var(--line);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      text-align: left;
+      display: inline-flex;
+      flex-direction: column;
+      justify-content: center;
+    }
+    .chip small {
+      font-size: 11px;
+      color: var(--muted);
+      font-weight: 500;
+    }
+    .chip.active {
+      border-color: var(--accent);
+      background: var(--accent-soft);
+      color: var(--accent);
+    }
+    .chip.active small { color: var(--accent); }
+
+    .space-item {
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 12px;
+      margin-bottom: 10px;
+      background: #fcfbf9;
+    }
+    .space-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 10px;
+    }
+    .space-name-row {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      flex: 1;
+      min-width: 0;
+    }
+    select, input[type="number"], input[type="text"] {
+      height: 44px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: var(--ink);
+      font-size: 14px;
+      padding: 0 10px;
+      font-family: inherit;
+    }
+    .del-btn {
+      min-height: 40px;
+      padding: 0 10px;
+      border: 1px solid var(--line);
+      border-radius: 10px;
+      background: #fff;
+      color: #b91c1c;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+    }
+    .grid-2 {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+    }
+    .field label {
+      display: block;
+      font-size: 12px;
+      color: var(--muted);
+      margin-bottom: 4px;
+      font-weight: 600;
+    }
+    .field input, .field select { width: 100%; }
+    .space-foot {
+      margin-top: 8px;
+      font-size: 12.5px;
+      color: var(--muted);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+    }
+    .space-foot strong { color: var(--ink); }
+
+    .unit-tabs {
+      display: inline-flex;
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 3px;
+      gap: 2px;
+    }
+    .unit-tab {
+      min-height: 36px;
+      min-width: 44px;
+      padding: 0 10px;
+      border: 0;
+      border-radius: 8px;
+      background: transparent;
+      color: var(--muted);
+      font-size: 13px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .unit-tab.active {
+      background: var(--surface);
+      color: var(--accent);
+      box-shadow: 0 1px 3px rgba(0,0,0,0.08);
+    }
+    .add-btn {
+      width: 100%;
+      min-height: 46px;
+      border: 1.5px dashed #b9b4aa;
+      border-radius: 12px;
+      background: transparent;
+      color: var(--ink);
+      font-size: 14px;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .add-btn:active { background: var(--surface-2); }
+
+    .toggle-row {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 12px;
+      min-height: 44px;
+      padding: 8px 0;
+      cursor: pointer;
+    }
+    .toggle-row input { width: 20px; height: 20px; accent-color: var(--accent); }
+
+    .submat-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 8px;
+    }
+    .submat-box {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 10px 12px;
+    }
+    .submat-name { font-size: 12px; color: var(--muted); font-weight: 600; }
+    .submat-val { font-size: 16px; font-weight: 800; margin-top: 2px; }
+
+    .warn-box {
+      background: var(--warn-bg);
+      border: 1px solid var(--warn-line);
+      border-radius: 12px;
+      padding: 12px 14px;
+      font-size: 13px;
+      color: var(--warn-ink);
+      margin-bottom: 12px;
+    }
+    .warn-box ul { margin: 6px 0 0; padding-left: 18px; }
+    .warn-box li { margin-bottom: 4px; }
+
+    .cta-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      text-align: center;
+    }
+    .cta-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+    .cta-sub { font-size: 12.5px; color: var(--muted); margin-bottom: 10px; }
+    .cta-links {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 8px;
+    }
+    .cta-link {
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 10px;
+      background: var(--ink);
+      color: #fff;
+      text-decoration: none;
+      font-size: 13px;
+      font-weight: 700;
+      display: inline-flex;
+      align-items: center;
+    }
+    .cta-link.ghost {
+      background: var(--surface-2);
+      color: var(--ink);
+    }
+    .hint { font-size: 12px; color: var(--muted); margin-top: 6px; }
+    .guide-toggle {
+      width: 100%;
+      min-height: 44px;
+      padding: 10px 14px;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      background: #f9f8f5;
+      color: var(--ink);
+      font-size: 13.5px;
+      font-weight: 700;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      cursor: pointer;
+      margin-bottom: 12px;
+    }
+    .guide-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: var(--radius);
+      padding: 14px;
+      margin-bottom: 12px;
+    }
+    .guide-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+      margin-bottom: 10px;
+    }
+    @media (max-width: 520px) {
+      .guide-grid { grid-template-columns: 1fr; }
+    }
+    .guide-card {
+      background: #fcfbf9;
+      border: 1px solid var(--line);
+      border-radius: 12px;
+      padding: 10px;
+    }
+    .guide-card h3 {
+      margin: 0 0 6px;
+      font-size: 13.5px;
+      font-weight: 700;
+    }
+    .guide-card p {
+      margin: 6px 0 0;
+      font-size: 12px;
+      color: var(--muted);
+      line-height: 1.45;
+    }
+    .guide-card svg {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #fff;
+      border: 1px solid #ebe8e1;
+      border-radius: 8px;
+    }
+    .guide-tips {
+      background: var(--surface-2);
+      border-radius: 10px;
+      padding: 10px 12px;
+      font-size: 12.5px;
+      color: var(--ink);
+    }
+    .guide-tips div { margin-bottom: 4px; }
+    .guide-tips div:last-child { margin-bottom: 0; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <div>
+        <h1>타일 매장 · 반셀프 물량 계산기</h1>
+        <p class="sub">가로·세로 치수만 넣으면 안전 로스율과 부자재까지 바로 나와요.</p>
+      </div>
+      <button type="button" class="reset-btn" id="btnReset">초기화</button>
+    </header>
+
+    <div class="result-banner" aria-live="polite">
+      <div class="result-top">
+        <div>
+          <div class="result-label">총 주문 권장 타일</div>
+          <div class="result-boxes" id="resBoxes">0박스<span>(0㎡)</span></div>
+        </div>
+        <div style="text-align:right">
+          <div class="result-label">실시공 면적</div>
+          <div style="font-size:17px;font-weight:700" id="resNetArea">0.00㎡</div>
+        </div>
+      </div>
+      <div class="result-meta" id="resMeta">
+        <span>로스율 15% 포함</span>
+        <span>평수 약 0.0평</span>
+      </div>
+    </div>
+
+    <div class="guide-box" id="measureGuide">
+      <div class="card-title" style="margin-bottom:8px;">
+        <span>📏 처음 재시는 분을 위한 치수 재는 법</span>
+        <button type="button" class="reset-btn" id="btnToggleGuide" style="min-height:32px;font-size:12px;">접기</button>
+      </div>
+      <div id="guideBody">
+        <div class="guide-grid">
+          <div class="guide-card">
+            <h3>1. 욕실 벽 (4면 둘레 × 높이)</h3>
+            <svg viewBox="0 0 240 130" aria-label="욕실 벽 4면 둘레 재는 법">
+              <rect x="38" y="24" width="164" height="82" fill="#eff4ff" stroke="#1d4ed8" stroke-width="2" rx="4"/>
+              <text x="120" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">① 앞벽 2.2m</text>
+              <text x="120" y="121" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">③ 뒷벽 2.2m (문 포함)</text>
+              <text x="20" y="69" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8" transform="rotate(-90 20 69)">② 좌 1.5m</text>
+              <text x="220" y="69" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8" transform="rotate(90 220 69)">④ 우 1.5m</text>
+              <text x="120" y="62" text-anchor="middle" font-size="11" font-weight="700" fill="#1a1917">가로 = ①+②+③+④</text>
+              <text x="120" y="79" text-anchor="middle" font-size="11" fill="#6c6860">예) 7.4m × 천장높이 2.3m</text>
+            </svg>
+            <p>욕실 4개 벽의 가로 길이를 <strong>모두 더해</strong> '가로/둘레'에 넣고, 바닥~천장 높이를 '세로/높이'에 넣으세요.</p>
+          </div>
+          <div class="guide-card">
+            <h3>2. 바닥 · 현관 · 베란다</h3>
+            <svg viewBox="0 0 240 130" aria-label="바닥 가로 세로 재는 법">
+              <rect x="44" y="24" width="152" height="82" fill="#f5f3ee" stroke="#1a1917" stroke-width="2" rx="4"/>
+              <line x1="44" y1="65" x2="196" y2="65" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <line x1="120" y1="24" x2="120" y2="106" stroke="#1d4ed8" stroke-width="1.5" stroke-dasharray="4 3"/>
+              <text x="120" y="17" text-anchor="middle" font-size="11" font-weight="700" fill="#1a1917">가로 (긴 쪽 길이)</text>
+              <text x="24" y="68" text-anchor="middle" font-size="11" font-weight="700" fill="#1a1917" transform="rotate(-90 24 68)">세로 (짧은 쪽)</text>
+              <text x="120" y="60" text-anchor="middle" font-size="11" font-weight="700" fill="#1d4ed8">예) 2.2m × 1.5m</text>
+              <text x="120" y="78" text-anchor="middle" font-size="10.5" fill="#6c6860">꺾인 공간은 네모 2개로 나눠 추가</text>
+            </svg>
+            <p>줄자로 벽 끝에서 끝까지 가장 긴 가로×세로를 재세요. ㄱ자 공간은 네모 2개로 나눠 <strong>공간 추가</strong>를 누르면 돼요.</p>
+          </div>
+        </div>
+        <div class="guide-tips">
+          <div>• <strong>젠다이·조적 선반:</strong> 윗면·앞면 면적도 '기타 공간'으로 한 줄 추가하면 모자라지 않아요.</div>
+          <div>• <strong>문·창문 빼기:</strong> 자투리가 버려지므로 문 1개당 실제 면적의 절반(약 0.9㎡)만 빼는 게 맞습니다.</div>
+          <div>• <strong>방수·걸레받이:</strong> 바닥 타일을 잘라 걸레받이로 돌리면 1~2박스 더 필요해요.</div>
+        </div>
+      </div>
+    </div>
+
+    <section class="card">
+      <div class="card-title">
+        <span>1. 시공할 공간 (가로 × 세로)</span>
+        <div class="unit-tabs" id="unitTabs">
+          <button type="button" class="unit-tab active" data-unit="m">m</button>
+          <button type="button" class="unit-tab" data-unit="cm">cm</button>
+          <button type="button" class="unit-tab" data-unit="mm">mm</button>
+        </div>
+      </div>
+      <div id="spaceList"></div>
+      <button type="button" class="add-btn" id="btnAddSpace">+ 공간 추가 (현관·주방·베란다 등)</button>
+      <p class="hint">※ 문·창문은 재단 자투리 때문에 전체 면적의 50%만 빼는 게 안전합니다.</p>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><span>2. 고르신 타일 규격 · 1박스 면적</span></div>
+      <div class="chip-row" id="tilePresets">
+        <button type="button" class="chip" data-area="1.44" data-type="small">300×600<small>1.44㎡/박스</small></button>
+        <button type="button" class="chip active" data-area="1.44" data-type="mid">600×600<small>1.44㎡/박스</small></button>
+        <button type="button" class="chip" data-area="1.44" data-type="large">600×1200<small>1.44㎡/박스</small></button>
+        <button type="button" class="chip" data-area="1.28" data-type="large">800×800<small>1.28㎡/박스</small></button>
+        <button type="button" class="chip" data-area="custom" data-type="mid">직접 입력<small>박스 헤베</small></button>
+      </div>
+      <div class="field" id="customBoxWrap" style="margin-top:10px;display:none;">
+        <label for="customBoxArea">1박스당 면적 (㎡)</label>
+        <input type="number" id="customBoxArea" step="0.01" min="0.1" value="1.44" />
+      </div>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><span>3. 시공 방식 &amp; 안전 로스율</span></div>
+      <div class="chip-row" id="lossPresets">
+        <button type="button" class="chip" data-loss="12">일반 시공<small>로스 +12%</small></button>
+        <button type="button" class="chip active" data-loss="15">600각 추천<small>로스 +15%</small></button>
+        <button type="button" class="chip" data-loss="20">대형·졸리컷<small>로스 +20%</small></button>
+      </div>
+      <label class="toggle-row" style="margin-top:8px;">
+        <span style="font-size:13.5px;font-weight:600;">수입타일 로트(색상) 차이 방지용 +1박스 예비</span>
+        <input type="checkbox" id="chkSpare" checked />
+      </label>
+    </section>
+
+    <section class="card">
+      <div class="card-title"><span>4. 함께 챙길 부자재 (벽 · 바닥 구분)</span></div>
+      <div class="submat-grid">
+        <div class="submat-box">
+          <div class="submat-name">벽 시공 · 타일본드 / 에폭시</div>
+          <div class="submat-val" id="subWall">0통</div>
+        </div>
+        <div class="submat-box">
+          <div class="submat-name">바닥 시공 · 압착시멘트 (20kg)</div>
+          <div class="submat-val" id="subFloor">0포</div>
+        </div>
+        <div class="submat-box">
+          <div class="submat-name">줄눈 (메지 5kg)</div>
+          <div class="submat-val" id="subGrout">0봉</div>
+        </div>
+        <div class="submat-box">
+          <div class="submat-name">평탄클립 (600각↑)</div>
+          <div class="submat-val" id="subClip">0세트</div>
+        </div>
+      </div>
+      <p class="hint">※ <strong>압착시멘트 안내:</strong> 압착은 보통 <strong>바닥 시공</strong>에 사용합니다. 벽면에 대형·포세린 타일을 붙일 때는 일반 본드가 아닌 <strong>전용 에폭시(또는 고탄성 접착제)</strong>를 사용하며, 타일 크기·하지면(방수/덧방)에 따라 소요량이 달라집니다.</p>
+      <p class="hint">※ 방수·레미탈(바닥 사모래)·코너비드·실리콘은 현장 조건에 따라 별도 확인이 필요합니다.</p>
+    </section>
+
+    <div class="warn-box">
+      <strong>반셀프 발주 전 꼭 확인하세요</strong>
+      <ul>
+        <li><strong>로트(Lot) 번호:</strong> 모자라서 1~2박스 추가 주문하면 생산 차수가 달라져 색감이 미묘하게 다르고, 용달비(5~8만 원)가 또 듭니다.</li>
+        <li><strong>누락 주의:</strong> 젠다이·조적 선반·걸레받이·창틀 꺾임 면적을 빼먹는 경우가 많아요.</li>
+      </ul>
+    </div>
+
+    <div class="cta-box">
+      <div class="cta-title">타일 구매 후 대형·졸리컷 시공팀이 필요하시면</div>
+      <div class="cta-sub">타일메이트 · 도면/사진 보내주시면 물량 최종 검토도 같이 도와드려요.</div>
+      <div class="cta-links">
+        <a class="cta-link" href="tel:010-2613-7989">010-2613-7989</a>
+        <a class="cta-link ghost" href="https://www.instagram.com/tilemate_/">인스타 tilemate_</a>
+        <a class="cta-link ghost" href="https://eldk1022.github.io/tilemate/">시공 사례</a>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    (function () {
+      const KEY = 'tm_self_calc_v1';
+      const defaultState = {
+        spaces: [
+          { name: '욕실 벽', w: 7.4, h: 2.3, ded: 0.9 },
+          { name: '욕실 바닥', w: 2.2, h: 1.5, ded: 0 }
+        ],
+        unit: 'm',
+        boxArea: 1.44,
+        customMode: false,
+        tileType: 'mid',
+        lossPct: 15,
+        spareOne: true
+      };
+
+      const UNIT_FACTOR = { m: 1, cm: 100, mm: 1000 };
+      const UNIT_STEP = { m: '0.1', cm: '1', mm: '10' };
+
+      function toMeters(val) {
+        return (Number(val) || 0) / (UNIT_FACTOR[state.unit] || 1);
+      }
+
+      let state = loadState();
+
+      function loadState() {
+        try {
+          const raw = localStorage.getItem(KEY);
+          if (raw) return Object.assign({}, defaultState, JSON.parse(raw));
+        } catch (e) {}
+        return JSON.parse(JSON.stringify(defaultState));
+      }
+
+      function saveState() {
+        try { localStorage.setItem(KEY, JSON.stringify(state)); } catch (e) {}
+      }
+
+      const spaceList = document.getElementById('spaceList');
+      const customWrap = document.getElementById('customBoxWrap');
+      const customBoxInput = document.getElementById('customBoxArea');
+      const chkSpare = document.getElementById('chkSpare');
+
+      function renderSpaces() {
+        spaceList.innerHTML = '';
+        const u = state.unit || 'm';
+        const step = UNIT_STEP[u] || '0.1';
+        state.spaces.forEach((sp, idx) => {
+          const gross = toMeters(sp.w) * toMeters(sp.h);
+          const net = Math.max(0, gross - (Number(sp.ded) || 0));
+          const el = document.createElement('div');
+          el.className = 'space-item';
+          el.innerHTML = `
+            <div class="space-head">
+              <div class="space-name-row">
+                <select data-idx="${idx}" data-field="name">
+                  <option ${sp.name === '욕실 벽' ? 'selected' : ''}>욕실 벽</option>
+                  <option ${sp.name === '욕실 바닥' ? 'selected' : ''}>욕실 바닥</option>
+                  <option ${sp.name === '현관 바닥' ? 'selected' : ''}>현관 바닥</option>
+                  <option ${sp.name === '주방 벽' ? 'selected' : ''}>주방 벽</option>
+                  <option ${sp.name === '거실·복도' ? 'selected' : ''}>거실·복도</option>
+                  <option ${sp.name === '베란다' ? 'selected' : ''}>베란다</option>
+                  <option ${sp.name === '기타 공간' ? 'selected' : ''}>기타 공간</option>
+                </select>
+              </div>
+              ${state.spaces.length > 1 ? `<button type="button" class="del-btn" data-del="${idx}">삭제</button>` : ''}
+            </div>
+            <div class="grid-2">
+              <div class="field">
+                <label>가로/둘레 (${u})</label>
+                <input type="number" step="${step}" min="0" data-idx="${idx}" data-field="w" value="${sp.w}">
+              </div>
+              <div class="field">
+                <label>세로/높이 (${u})</label>
+                <input type="number" step="${step}" min="0" data-idx="${idx}" data-field="h" value="${sp.h}">
+              </div>
+            </div>
+            <div class="grid-2" style="margin-top:8px;">
+              <div class="field">
+                <label>문·창문 빼기 (㎡)</label>
+                <select data-idx="${idx}" data-field="ded">
+                  <option value="0" ${Number(sp.ded) === 0 ? 'selected' : ''}>없음 (0㎡)</option>
+                  <option value="0.9" ${Number(sp.ded) === 0.9 ? 'selected' : ''}>문 1개 (-0.9㎡)</option>
+                  <option value="0.5" ${Number(sp.ded) === 0.5 ? 'selected' : ''}>창문 1개 (-0.5㎡)</option>
+                  <option value="1.4" ${Number(sp.ded) === 1.4 ? 'selected' : ''}>문+창 (-1.4㎡)</option>
+                </select>
+              </div>
+              <div class="field" style="display:flex;flex-direction:column;justify-content:flex-end;">
+                <div class="space-foot"><span>면적</span><strong>${net.toFixed(2)}㎡</strong></div>
+              </div>
+            </div>
+          `;
+          spaceList.appendChild(el);
+        });
+      }
+
+      function calc() {
+        let netTotal = 0;
+        let wallArea = 0;
+        let floorArea = 0;
+        state.spaces.forEach(sp => {
+          const g = toMeters(sp.w) * toMeters(sp.h);
+          const net = Math.max(0, g - (Number(sp.ded) || 0));
+          netTotal += net;
+          if ((sp.name || '').includes('벽')) wallArea += net;
+          else floorArea += net;
+        });
+
+        const withLoss = netTotal * (1 + state.lossPct / 100);
+        const boxArea = Math.max(0.1, Number(state.boxArea) || 1.44);
+        let boxes = netTotal > 0 ? Math.ceil(withLoss / boxArea) : 0;
+        if (netTotal > 0 && state.spareOne) boxes += 1;
+        const orderArea = boxes * boxArea;
+
+        document.getElementById('resBoxes').innerHTML = `${boxes}박스<span>(${orderArea.toFixed(1)}㎡)</span>`;
+        document.getElementById('resNetArea').textContent = `${netTotal.toFixed(2)}㎡`;
+        document.getElementById('resMeta').innerHTML = `
+          <span>로스율 +${state.lossPct}%${state.spareOne && netTotal > 0 ? ' · 예비 +1박스' : ''}</span>
+          <span>실면적 약 ${(netTotal / 3.3058).toFixed(1)}평</span>
+        `;
+
+        const wallMat = wallArea > 0 ? Math.ceil(wallArea / (state.tileType === 'small' ? 8 : 5)) : 0;
+        const floorAdhesive = floorArea > 0 ? Math.ceil(floorArea / 4.5) : 0;
+        const grout = netTotal > 0 ? Math.max(1, Math.ceil(netTotal / 12)) : 0;
+        const clip = (netTotal > 0 && state.tileType !== 'small') ? Math.ceil((netTotal * 12) / 100) : 0;
+
+        document.getElementById('subWall').textContent = wallArea > 0
+          ? (state.tileType === 'small' ? `본드 ${wallMat}통` : `에폭시 ${wallMat}세트`)
+          : '벽 공간 없음';
+        document.getElementById('subFloor').textContent = floorArea > 0 ? `${floorAdhesive}포` : '바닥 공간 없음';
+        document.getElementById('subGrout').textContent = `${grout}봉`;
+        document.getElementById('subClip').textContent = state.tileType === 'small' ? '선택' : `${clip}봉 (100개입)`;
+      }
+
+      spaceList.addEventListener('input', (e) => {
+        const idx = e.target.dataset.idx;
+        const field = e.target.dataset.field;
+        if (idx === undefined || !field) return;
+        state.spaces[idx][field] = field === 'name' ? e.target.value : Number(e.target.value);
+        saveState();
+        calc();
+        const foot = e.target.closest('.space-item').querySelector('.space-foot strong');
+        const sp = state.spaces[idx];
+        const net = Math.max(0, toMeters(sp.w) * toMeters(sp.h) - (Number(sp.ded) || 0));
+        if (foot) foot.textContent = `${net.toFixed(2)}㎡`;
+      });
+
+      document.getElementById('unitTabs').addEventListener('click', (e) => {
+        const btn = e.target.closest('.unit-tab');
+        if (!btn) return;
+        const nextUnit = btn.dataset.unit;
+        const prevUnit = state.unit || 'm';
+        if (nextUnit === prevUnit) return;
+        const ratio = UNIT_FACTOR[nextUnit] / UNIT_FACTOR[prevUnit];
+        state.spaces = state.spaces.map(sp => ({
+          name: sp.name,
+          w: Number((Number(sp.w || 0) * ratio).toFixed(nextUnit === 'm' ? 2 : 0)),
+          h: Number((Number(sp.h || 0) * ratio).toFixed(nextUnit === 'm' ? 2 : 0)),
+          ded: sp.ded
+        }));
+        state.unit = nextUnit;
+        document.querySelectorAll('#unitTabs .unit-tab').forEach(t => t.classList.toggle('active', t.dataset.unit === nextUnit));
+        saveState();
+        renderSpaces();
+        calc();
+      });
+
+      spaceList.addEventListener('change', (e) => {
+        const idx = e.target.dataset.idx;
+        const field = e.target.dataset.field;
+        if (idx === undefined || !field) return;
+        state.spaces[idx][field] = field === 'name' ? e.target.value : Number(e.target.value);
+        saveState();
+        renderSpaces();
+        calc();
+      });
+
+      spaceList.addEventListener('click', (e) => {
+        const del = e.target.dataset.del;
+        if (del === undefined) return;
+        state.spaces.splice(Number(del), 1);
+        saveState();
+        renderSpaces();
+        calc();
+      });
+
+      document.getElementById('btnAddSpace').addEventListener('click', () => {
+        const f = UNIT_FACTOR[state.unit || 'm'] || 1;
+        state.spaces.push({ name: '현관 바닥', w: Number((1.5 * f).toFixed(state.unit === 'm' ? 2 : 0)), h: Number((1.2 * f).toFixed(state.unit === 'm' ? 2 : 0)), ded: 0 });
+        saveState();
+        renderSpaces();
+        calc();
+      });
+
+      document.getElementById('tilePresets').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        document.querySelectorAll('#tilePresets .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        state.tileType = btn.dataset.type;
+        if (btn.dataset.area === 'custom') {
+          state.customMode = true;
+          customWrap.style.display = 'block';
+          state.boxArea = Number(customBoxInput.value) || 1.44;
+        } else {
+          state.customMode = false;
+          customWrap.style.display = 'none';
+          state.boxArea = Number(btn.dataset.area);
+        }
+        saveState();
+        calc();
+      });
+
+      customBoxInput.addEventListener('input', () => {
+        state.boxArea = Number(customBoxInput.value) || 1.44;
+        saveState();
+        calc();
+      });
+
+      document.getElementById('lossPresets').addEventListener('click', (e) => {
+        const btn = e.target.closest('.chip');
+        if (!btn) return;
+        document.querySelectorAll('#lossPresets .chip').forEach(c => c.classList.remove('active'));
+        btn.classList.add('active');
+        state.lossPct = Number(btn.dataset.loss);
+        saveState();
+        calc();
+      });
+
+      chkSpare.checked = state.spareOne;
+      chkSpare.addEventListener('change', () => {
+        state.spareOne = chkSpare.checked;
+        saveState();
+        calc();
+      });
+
+      document.getElementById('btnReset').addEventListener('click', () => {
+        state = {
+          spaces: [{ name: '욕실 벽', w: 0, h: 0, ded: 0 }],
+          unit: state.unit || 'm',
+          boxArea: 1.44,
+          customMode: false,
+          tileType: 'mid',
+          lossPct: 15,
+          spareOne: true
+        };
+        saveState();
+        renderSpaces();
+        calc();
+      });
+
+      document.getElementById('btnToggleGuide').addEventListener('click', (e) => {
+        const body = document.getElementById('guideBody');
+        const hidden = body.style.display === 'none';
+        body.style.display = hidden ? 'block' : 'none';
+        e.target.textContent = hidden ? '접기' : '그림 보기';
+      });
+
+      document.querySelectorAll('#unitTabs .unit-tab').forEach(t => t.classList.toggle('active', t.dataset.unit === (state.unit || 'm')));
+      renderSpaces();
+      calc();
+    })();
+  </script>
+</body>
+</html>
