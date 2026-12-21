@@ -366,66 +366,67 @@
         2. 기본 시공 (헤베 ㎡ · 소규모 1식 정액)
         <span class="badge">부자재·에폭시 제외</span>
       </h2>
+      <div style="font-size:11.5px;color:var(--muted);margin:-4px 0 8px;">※ 참고: 보통 타일 <strong>2박스 ≈ 1평(3.3㎡)</strong> 기준으로 헤베수를 입력해 주세요.</div>
       <div class="preset-sub" style="display:flex;align-items:center;justify-content:space-between;">
-        <span>거실 욕실 (필요 시 선택)</span>
-        <span id="livingSqmWrap" style="display:none;align-items:center;gap:4px;font-size:11.5px;">
-          면적 <input type="number" id="livingSqm" value="20" min="1" step="0.5" style="width:62px;min-height:26px;padding:2px 6px;font-size:12px;text-align:right;"> ㎡
+        <span>거실 욕실</span>
+        <span id="livingSqmWrap" style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;">
+          면적 <input type="number" id="livingSqm" value="" placeholder="㎡" min="0" step="0.5" style="width:68px;min-height:28px;padding:2px 6px;font-size:12px;text-align:right;"> ㎡
         </span>
       </div>
       <div class="preset-row" id="livingPresets">
         <button type="button" class="preset-btn" data-name="[거실 욕실] 일반 시공 (300×600 세라픽스)" data-price="38000">
           300×600 세라픽스
-          <small>㎡당 38,000원 · 20㎡=76만</small>
+          <small>㎡당 38,000원</small>
         </button>
         <button type="button" class="preset-btn" data-name="[거실 욕실] 압착·에폭시 시공 (300×600)" data-price="43000">
           300×600 에폭시·압착
-          <small>㎡당 43,000원 · 20㎡=86만</small>
+          <small>㎡당 43,000원</small>
         </button>
         <button type="button" class="preset-btn" data-name="[거실 욕실] 포세린 시공 (600×600)" data-price="46000">
           포세린 욕실 (600각)
-          <small>㎡당 46,000원 · 20㎡=92만</small>
+          <small>㎡당 46,000원</small>
         </button>
         <button type="button" class="preset-btn" data-name="[거실 욕실] 대형 포세린 (600×1200)" data-price="55000">
           대형 욕실 (600×1200)
-          <small>㎡당 55,000원 · 20㎡=110만</small>
+          <small>㎡당 55,000원</small>
         </button>
       </div>
 
       <div class="preset-sub" style="display:flex;align-items:center;justify-content:space-between;">
-        <span>안방 욕실 (필요 시 선택)</span>
-        <span id="masterSqmWrap" style="display:none;align-items:center;gap:4px;font-size:11.5px;">
-          면적 <input type="number" id="masterSqm" value="20" min="1" step="0.5" style="width:62px;min-height:26px;padding:2px 6px;font-size:12px;text-align:right;"> ㎡
+        <span>안방 욕실</span>
+        <span id="masterSqmWrap" style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;">
+          면적 <input type="number" id="masterSqm" value="" placeholder="㎡" min="0" step="0.5" style="width:68px;min-height:28px;padding:2px 6px;font-size:12px;text-align:right;"> ㎡
         </span>
       </div>
       <div class="preset-row" id="masterPresets">
         <button type="button" class="preset-btn" data-name="[안방 욕실] 일반 시공 (300×600 세라픽스)" data-price="38000">
           300×600 세라픽스
-          <small>㎡당 38,000원 · 20㎡=76만</small>
+          <small>㎡당 38,000원</small>
         </button>
         <button type="button" class="preset-btn" data-name="[안방 욕실] 압착·에폭시 시공 (300×600)" data-price="43000">
           300×600 에폭시·압착
-          <small>㎡당 43,000원 · 20㎡=86만</small>
+          <small>㎡당 43,000원</small>
         </button>
         <button type="button" class="preset-btn" data-name="[안방 욕실] 포세린 시공 (600×600)" data-price="46000">
           포세린 욕실 (600각)
-          <small>㎡당 46,000원 · 20㎡=92만</small>
+          <small>㎡당 46,000원</small>
         </button>
         <button type="button" class="preset-btn" data-name="[안방 욕실] 대형 포세린 (600×1200)" data-price="55000">
           대형 욕실 (600×1200)
-          <small>㎡당 55,000원 · 20㎡=110만</small>
+          <small>㎡당 55,000원</small>
         </button>
       </div>
 
       <div class="preset-sub" style="display:flex;align-items:center;justify-content:space-between;">
         <span>거실 바닥 · 현관 · 주방 · 베란다 (다중 선택)</span>
-        <span id="floorSqmWrap" style="display:none;align-items:center;gap:4px;font-size:11.5px;">
-          바닥 면적 <input type="number" id="floorSqm" value="43" min="1" step="0.5" style="width:62px;min-height:26px;padding:2px 6px;font-size:12px;text-align:right;"> ㎡
+        <span id="floorSqmWrap" style="display:inline-flex;align-items:center;gap:4px;font-size:11.5px;">
+          바닥 면적 <input type="number" id="floorSqm" value="" placeholder="㎡" min="0" step="0.5" style="width:68px;min-height:28px;padding:2px 6px;font-size:12px;text-align:right;"> ㎡
         </span>
       </div>
       <div class="preset-row" id="partPresets">
         <button type="button" class="preset-btn" data-id="floor" data-name="거실·주방 포세린 바닥 시공 (600각 기준)" data-price="41000" data-unit="㎡">
           거실·주방 바닥
-          <small>㎡당 41,000원 · 43㎡=176.3만</small>
+          <small>㎡당 41,000원</small>
         </button>
         <button type="button" class="preset-btn" data-id="entry" data-name="현관 바닥 타일 시공 (600각 기준)" data-price="210000" data-unit="식">
           현관 바닥 (1식)
@@ -474,7 +475,7 @@
   ];
 
   const today = new Date().toISOString().slice(0, 10);
-  const KEY = 'tm_quote_web_v5_';
+  const KEY = 'tm_quote_web_v6_';
 
   const load = (k, def) => {
     try {
@@ -491,11 +492,11 @@
     siteName: load('siteName', ''),
     quoteDate: load('quoteDate', today),
     living: load('living', null),
-    livingSqm: load('livingSqm', 20),
+    livingSqm: load('livingSqm', ''),
     master: load('master', null),
-    masterSqm: load('masterSqm', 20),
+    masterSqm: load('masterSqm', ''),
     parts: load('parts', []),
-    floorSqm: load('floorSqm', 43),
+    floorSqm: load('floorSqm', ''),
     sharedBases: null,
     opts: load('opts', DEFAULT_OPTS),
     customs: load('customs', []),
@@ -520,19 +521,25 @@
   function getSelectedBases() {
     if (Array.isArray(state.sharedBases)) return state.sharedBases;
     const list = [];
-    if (state.living) list.push({ name: state.living.name, sqm: Number(state.livingSqm) || 20, price: state.living.price, unit: '㎡' });
-    if (state.master) list.push({ name: state.master.name, sqm: Number(state.masterSqm) || 20, price: state.master.price, unit: '㎡' });
+    const lSqm = Number(state.livingSqm) || 0;
+    const mSqm = Number(state.masterSqm) || 0;
+    const fSqm = Number(state.floorSqm) || 0;
+    if (state.living && lSqm > 0) list.push({ name: state.living.name, sqm: lSqm, price: state.living.price, unit: '㎡' });
+    if (state.master && mSqm > 0) list.push({ name: state.master.name, sqm: mSqm, price: state.master.price, unit: '㎡' });
     state.parts.forEach(pt => {
-      const sqm = pt.id === 'floor' ? (Number(state.floorSqm) || 43) : 1;
-      list.push({ name: pt.name, sqm, price: pt.price, unit: pt.unit || '식' });
+      if (pt.id === 'floor') {
+        if (fSqm > 0) list.push({ name: pt.name, sqm: fSqm, price: pt.price, unit: '㎡' });
+      } else {
+        list.push({ name: pt.name, sqm: 1, price: pt.price, unit: pt.unit || '식' });
+      }
     });
     return list;
   }
 
   function renderBases() {
-    $('livingSqmWrap').style.display = state.living ? 'inline-flex' : 'none';
-    $('masterSqmWrap').style.display = state.master ? 'inline-flex' : 'none';
-    $('floorSqmWrap').style.display = state.parts.some(p => p.id === 'floor') ? 'inline-flex' : 'none';
+    $('livingSqmWrap').style.display = 'inline-flex';
+    $('masterSqmWrap').style.display = 'inline-flex';
+    $('floorSqmWrap').style.display = 'inline-flex';
     document.querySelectorAll('#livingPresets .preset-btn').forEach(btn => {
       btn.classList.toggle('active', !!(state.living && state.living.name === btn.dataset.name));
     });
