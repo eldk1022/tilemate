@@ -298,6 +298,7 @@
           <div class="party-label">시공팀 (발신)</div>
           <div style="font-weight:700;">타일메이트 (TILEMATE)</div>
           <div style="color:var(--muted);font-size:12px;margin-top:2px;">사업자번호: 823-48-00462 (세금계산서 발행)</div>
+          <div style="color:var(--muted);font-size:12px;margin-top:1px;">계산서 이메일: eldk1022@naver.com</div>
           <div style="color:var(--muted);font-size:11.5px;margin-top:1px;">eldk1022.github.io/tilemate</div>
         </div>
       </div>
@@ -419,15 +420,16 @@
   ];
 
   const DEFAULT_EXPS = [
-    { id: 'meal', name: '식대 및 음료', desc: '점심 식사·음료/커피 (인당 2만 기준)', unit: '일', price: 40000, qty: 2, on: false },
+    { id: 'meal', name: '식대 및 음료', desc: '점심 식사·음료/커피 (1인 15,000원 기준)', unit: '인', price: 15000, qty: 2, on: false },
     { id: 'consumable', name: '소모품비', desc: '타일 날·그라인더 디스크·스펀지·테이프 등', unit: '식', price: 30000, qty: 1, on: false },
+    { id: 'clip', name: '평탄 클립 · 쐐기', desc: '600각 이상 대형 포세린 평탄 맞춤 소모품', unit: '봉', price: 5000, qty: 2, on: false },
     { id: 'fuel', name: '차량 유류 · 주차비', desc: '원거리 출장 또는 유료 주차 현장', unit: '일', price: 30000, qty: 2, on: false },
     { id: 'lift', name: '양중 · 자재 운반비', desc: '엘리베이터 미사용 또는 대형 슬랩 양중', unit: '식', price: 50000, qty: 1, on: false },
     { id: 'cleanup', name: '폐기물 반출 · 현장 정리', desc: '잔재물 마대 정리 및 반출 별도 요청 시', unit: '식', price: 100000, qty: 1, on: false }
   ];
 
   const today = new Date().toISOString().slice(0, 10);
-  const KEY = 'tm_daywork_v3_';
+  const KEY = 'tm_daywork_v5_';
   const load = (k, def) => {
     try { const v = localStorage.getItem(KEY + k); return v !== null ? JSON.parse(v) : def; } catch (e) { return def; }
   };
@@ -643,7 +645,7 @@
       html += `<tr class="sec-row"><td colspan="4">식대 · 소모품 · 현장 경비</td></tr>`;
       activeExps.forEach(e => {
         const sub = (Number(e.price)||0)*(Number(e.qty)||0);
-        html += `<tr><td>${e.name}</td><td class="num">${e.qty}${e.unit}</td><td class="num">${fmt(e.price)}</td><td class="num"><strong>${fmt(sub)}</strong></td></tr>`;
+        html += `<tr><td><div>${e.name}</div>${e.desc ? `<div style="font-size:11px;color:var(--muted);margin-top:2px;">${e.desc}</div>` : ''}</td><td class="num">${e.qty}${e.unit}</td><td class="num">${fmt(e.price)}</td><td class="num"><strong>${fmt(sub)}</strong></td></tr>`;
       });
       state.customs.forEach(c => {
         const sub = (Number(c.price)||0)*(Number(c.qty)||0);
@@ -673,11 +675,11 @@
     }
     if (activeExps.length || state.customs.length) {
       txt += `\n[식대 · 소모품 · 경비]\n`;
-      activeExps.forEach(e => txt += `- ${e.name} (${e.qty}${e.unit}): ${fmt(e.price*e.qty)}\n`);
+      activeExps.forEach(e => txt += `- ${e.name}${e.desc ? ` (${e.desc})` : ''} (${e.qty}${e.unit}): ${fmt(e.price*e.qty)}\n`);
       state.customs.forEach(c => txt += `- ${c.name} (${c.qty}식): ${fmt(c.price*c.qty)}\n`);
     }
     txt += `\n▶ 합계: ${fmt(grand)} (${vatLabel})\n`;
-    txt += `\n※ 레이저 레벨링·전용공구 지참 · 1년 하자보수 보증\n문의: 타일메이트 010-2613-7989 (사업자 823-48-00462)\n• 일반 계좌: 농협 352-0353-6274-13\n• 세금계산서용: 농협 302-1784-8548-41`;
+    txt += `\n※ 레이저 레벨링·전용공구 지참 · 1년 하자보수 보증\n문의: 타일메이트 010-2613-7989 (사업자 823-48-00462)\n• 세금계산서 이메일: eldk1022@naver.com\n• 일반 계좌: 농협 352-0353-6274-13\n• 세금계산서용: 농협 302-1784-8548-41`;
     $('shareTextBox').textContent = txt;
   }
 

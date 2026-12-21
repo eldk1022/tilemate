@@ -289,6 +289,7 @@
           <div class="party-label">시공팀 (발신)</div>
           <div style="font-weight:700;">타일메이트 (TILEMATE)</div>
           <div style="color:var(--muted);font-size:12px;margin-top:2px;">사업자번호: 823-48-00462 (세금계산서 발행)</div>
+          <div style="color:var(--muted);font-size:12px;margin-top:1px;">계산서 이메일: eldk1022@naver.com</div>
           <div style="color:var(--muted);font-size:11.5px;margin-top:1px;">eldk1022.github.io/tilemate</div>
         </div>
       </div>
@@ -650,7 +651,7 @@
       state.customs.forEach(c => txt += `- ${c.name} (${c.qty}식): ${fmt(c.price * c.qty)}\n`);
     }
     txt += `\n▶ 합계: ${fmt(grand)} (${state.vatOn ? '부가세 포함' : '부가세 별도'})\n`;
-    txt += `\n※ 레이저 레벨링·평탄클립 기본 적용 · 1년 하자보수 보증\n문의: 타일메이트 010-2613-7989 (사업자 823-48-00462)\n• 일반 계좌: 농협 352-0353-6274-13\n• 세금계산서용: 농협 302-1784-8548-41`;
+    txt += `\n※ 레이저 레벨링·평탄클립 기본 적용 · 1년 하자보수 보증\n문의: 타일메이트 010-2613-7989 (사업자 823-48-00462)\n• 세금계산서 이메일: eldk1022@naver.com\n• 일반 계좌: 농협 352-0353-6274-13\n• 세금계산서용: 농협 302-1784-8548-41`;
     $('shareTextBox').textContent = txt;
   }
 
