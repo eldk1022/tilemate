@@ -865,16 +865,37 @@
         if (p.qd !== undefined) state.quoteDate = p.qd;
         if (Array.isArray(p.bsL)) {
           state.sharedBases = p.bsL.map(b => ({ name: b.n, sqm: Number(b.s), price: Number(b.p), unit: b.u || '㎡' }));
+        } else if (p.lv || p.ms || Array.isArray(p.pt)) {
+          const lvBtns = Array.from(document.querySelectorAll('#livingPresets .preset-btn'));
+          const msBtns = Array.from(document.querySelectorAll('#masterPresets .preset-btn'));
+          const ptBtns = Array.from(document.querySelectorAll('#partPresets .preset-btn'));
+          const sb = [];
+          if (Array.isArray(p.lv) && lvBtns[p.lv[0]]) {
+            sb.push({ name: '[거실 욕실] ' + lvBtns[p.lv[0]].dataset.name, sqm: Number(p.lv[1]), price: Number(p.lv[2]), unit: '㎡' });
+          }
+          if (Array.isArray(p.ms) && msBtns[p.ms[0]]) {
+            sb.push({ name: '[안방 욕실] ' + msBtns[p.ms[0]].dataset.name, sqm: Number(p.ms[1]), price: Number(p.ms[2]), unit: '㎡' });
+          }
+          if (Array.isArray(p.pt)) {
+            p.pt.forEach(item => {
+              const btn = ptBtns.find(b => b.dataset.id === item[0]);
+              if (btn) sb.push({ name: btn.dataset.name, sqm: Number(item[1]), price: Number(item[2]), unit: btn.dataset.unit || '1식' });
+            });
+          }
+          state.sharedBases = sb;
         } else if (p.bn) {
           state.sharedBases = [{ name: p.bn, sqm: Number(p.bs), price: Number(p.bp), unit: p.bu || '㎡' }];
         }
         if (Array.isArray(p.ao)) {
           state.opts = state.opts.map(o => {
-            const found = p.ao.find(x => x.i === o.id);
-            return found ? { ...o, on: true, qty: Number(found.q), price: Number(found.p) } : { ...o, on: false };
+            const found = p.ao.find(x => Array.isArray(x) ? x[0] === o.id : x.i === o.id);
+            if (!found) return { ...o, on: false };
+            return Array.isArray(found)
+              ? { ...o, on: true, qty: Number(found[1]), price: Number(found[2]) }
+              : { ...o, on: true, qty: Number(found.q), price: Number(found.p) };
           });
         }
-        if (Array.isArray(p.cs)) state.customs = p.cs.map(c => ({ name: c.n, price: Number(c.p), qty: Number(c.q) }));
+        if (Array.isArray(p.cs)) state.customs = p.cs.map(c => Array.isArray(c) ? ({ name: c[0], price: Number(c[1]), qty: Number(c[2]) }) : ({ name: c.n, price: Number(c.p), qty: Number(c.q) }));
         if (p.vt !== undefined) state.vatOn = !!p.vt;
         if (p.nt !== undefined) state.quoteNote = p.nt;
       }
