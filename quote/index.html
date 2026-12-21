@@ -441,11 +441,12 @@
     { id: 'tub_brick', name: '조적 욕조 시공', desc: '방수·조적·구배·타일 마감 일체', unit: '개소', price: 600000, qty: 1, on: false },
     { id: 'basin', name: '타일 일체형 세면대 제작', desc: '대형 타일 재단·졸리컷 접합·배수 타공', unit: '개소', price: 350000, qty: 1, on: false },
     { id: 'faucet', name: '매립수전 · 배관 타공 가공', desc: '원형/사각 정밀 타공', unit: '개소', price: 30000, qty: 2, on: false },
+    { id: 'grout', name: '메지(줄눈) 시공', desc: '일반 줄눈 마감 (보통 일당 25만 기준)', unit: '일', price: 250000, qty: 1, on: false },
     { id: 'remital', name: '레미탈 (시공 투입량)', desc: '현장 사용 수량 기준 (포당 10,000원)', unit: '포', price: 10000, qty: 6, on: false }
   ];
 
   const today = new Date().toISOString().slice(0, 10);
-  const KEY = 'tm_quote_web_v3_';
+  const KEY = 'tm_quote_web_v4_';
 
   const load = (k, def) => {
     try {
