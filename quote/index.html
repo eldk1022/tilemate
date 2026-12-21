@@ -367,7 +367,7 @@
           300×600 에폭시·압착
           <small>㎡당 43,000원 · 24㎡=103.2만</small>
         </button>
-        <button type="button" class="preset-btn active" data-name="포세린 욕실 기본 시공 (600×600 기준)" data-sqm="24" data-price="46000" data-unit="㎡" data-days="2">
+        <button type="button" class="preset-btn" data-name="포세린 욕실 기본 시공 (600×600 기준)" data-sqm="24" data-price="46000" data-unit="㎡" data-days="2">
           포세린 욕실 (600각)
           <small>㎡당 46,000원 · 24㎡=110.4만</small>
         </button>
@@ -429,20 +429,20 @@
 <script>
 (function() {
   const DEFAULT_OPTS = [
-    { id: 'jolly', name: '졸리컷 가공 · 정밀 마감', desc: '코너·젠다이·니치 연귀 가공 (미터당 4만)', unit: 'm', price: 40000, qty: 5, on: true },
+    { id: 'jolly', name: '졸리컷 가공 · 정밀 마감', desc: '코너·젠다이·니치 연귀 가공 (미터당 4만)', unit: 'm', price: 40000, qty: 5, on: false },
     { id: 'partition', name: '조적 파티션 · 젠다이 신설', desc: '조적 쌓기 및 타일 마감 포함', unit: '개소', price: 200000, qty: 1, on: false },
     { id: 'tub_std', name: '일반 욕조 시공', desc: '욕조 수평 세팅 및 측면·주변부 마감', unit: '개소', price: 250000, qty: 1, on: false },
     { id: 'tub_brick', name: '조적 욕조 시공', desc: '방수·조적·구배·타일 마감 일체', unit: '개소', price: 600000, qty: 1, on: false },
     { id: 'basin', name: '타일 일체형 세면대 제작', desc: '대형 타일 재단·졸리컷 접합·배수 타공', unit: '개소', price: 350000, qty: 1, on: false },
     { id: 'faucet', name: '매립수전 · 배관 타공 가공', desc: '원형/사각 정밀 타공', unit: '개소', price: 30000, qty: 2, on: false },
-    { id: 'remital', name: '레미탈 (시공 투입량)', desc: '현장 사용 수량 기준 (포당 10,000원)', unit: '포', price: 10000, qty: 6, on: true },
+    { id: 'remital', name: '레미탈 (시공 투입량)', desc: '현장 사용 수량 기준 (포당 10,000원)', unit: '포', price: 10000, qty: 6, on: false },
     { id: 'entry', name: '현관 바닥 타일 시공 (부분 1식)', desc: '평균 21만 (1200×600 대형 26~31만)', unit: '식', price: 210000, qty: 1, on: false },
     { id: 'kitchen', name: '주방 벽 타일 시공 (부분 1식)', desc: '평균 21만 (졸리컷·타공 옵션 별도)', unit: '식', price: 210000, qty: 1, on: false },
     { id: 'veranda', name: '베란다 · 세탁실 바닥 (부분 1식)', desc: '구배 포함 평균 26만 (앞뒤 2곳 42만~)', unit: '식', price: 260000, qty: 1, on: false }
   ];
 
   const today = new Date().toISOString().slice(0, 10);
-  const KEY = 'tm_quote_web_v1_';
+  const KEY = 'tm_quote_web_v2_';
 
   const load = (k, def) => {
     try {
@@ -455,12 +455,12 @@
   };
 
   let state = {
-    clientName: load('clientName', '인테리어 실장님'),
-    siteName: load('siteName', '아파트 30평대 욕실 1칸'),
+    clientName: load('clientName', ''),
+    siteName: load('siteName', ''),
     quoteDate: load('quoteDate', today),
-    baseName: load('baseName', '포세린 욕실 기본 시공 (600×600 기준)'),
-    baseSqm: load('baseSqm', 24),
-    basePrice: load('basePrice', 46000),
+    baseName: load('baseName', ''),
+    baseSqm: load('baseSqm', 0),
+    basePrice: load('basePrice', 0),
     baseUnit: load('baseUnit', '㎡'),
     opts: load('opts', DEFAULT_OPTS),
     customs: load('customs', []),
@@ -576,15 +576,20 @@
     const vat = state.vatOn ? Math.round(supply * 0.1) : 0;
     const grand = supply + vat;
 
-    let html = `
-      <tr class="sec-row"><td colspan="4">기본 시공 (${unit === '식' ? '소규모 1식 정액' : '헤베 기준'})</td></tr>
-      <tr>
-        <td>${state.baseName}</td>
-        <td class="num">${state.baseSqm}${unit}</td>
-        <td class="num">${fmt(state.basePrice)}</td>
-        <td class="num"><strong>${fmt(baseAmt)}</strong></td>
-      </tr>
-    `;
+    let html = '';
+    if (baseAmt > 0 && state.baseName) {
+      html += `
+        <tr class="sec-row"><td colspan="4">기본 시공 (${unit === '식' ? '소규모 1식 정액' : '헤베 기준'})</td></tr>
+        <tr>
+          <td>${state.baseName}</td>
+          <td class="num">${state.baseSqm}${unit}</td>
+          <td class="num">${fmt(state.basePrice)}</td>
+          <td class="num"><strong>${fmt(baseAmt)}</strong></td>
+        </tr>
+      `;
+    } else if (!activeOpts.length && !state.customs.length) {
+      html += `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px 8px;">시공 종류나 옵션을 선택하시면 예상 견적이 바로 계산됩니다.</td></tr>`;
+    }
 
     if (activeOpts.length || state.customs.length) {
       html += `<tr class="sec-row"><td colspan="4">별도 옵션 · 추가 공정</td></tr>`;
@@ -762,6 +767,9 @@
   renderOpts();
   renderCustoms();
   renderDoc();
+  if (!qParam && !state.baseName && !state.opts.some(o => o.on) && !state.customs.length) {
+    setMode('edit');
+  }
 })();
 </script>
 </body>
