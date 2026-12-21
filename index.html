@@ -272,15 +272,17 @@
 
     .metric-val {
       font-family: var(--font-mono);
-      font-size: 1.15rem;
+      font-size: clamp(0.95rem, 3.8vw, 1.15rem);
       font-weight: 600;
       color: var(--text);
+      white-space: nowrap;
     }
 
     .metric-label {
       font-size: 0.78rem;
       color: var(--text-muted);
       margin-top: 2px;
+      word-break: keep-all;
     }
 
     .hero-media {
@@ -848,11 +850,11 @@
             <div class="metric-label">코너 비드 없는 일체 마감</div>
           </div>
           <div>
-            <div class="metric-val">대형 · 박판</div>
+            <div class="metric-val">대형·박판</div>
             <div class="metric-label">600각~2400 슬랩 대응</div>
           </div>
           <div>
-            <div class="metric-val">전 현장</div>
+            <div class="metric-val">현장</div>
             <div class="metric-label">서울·경기 및 전국 출장</div>
           </div>
         </div>
