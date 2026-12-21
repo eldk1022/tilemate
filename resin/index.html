@@ -339,6 +339,58 @@
   }
   .tips strong { color: var(--text); }
 
+  .finish-guide {
+    margin-top: 18px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    padding: 16px;
+    box-shadow: var(--shadow);
+  }
+  .finish-guide h2 {
+    margin: 0 0 4px;
+    font-size: 16px;
+    font-weight: 800;
+    color: var(--text);
+  }
+  .finish-guide .fg-sub {
+    margin: 0 0 12px;
+    font-size: 12.5px;
+    color: var(--muted);
+  }
+  .fg-list {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 10px;
+  }
+  @media (min-width: 720px) {
+    .fg-list { grid-template-columns: repeat(2, 1fr); }
+  }
+  .fg-item {
+    background: var(--bg);
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    padding: 12px;
+  }
+  .fg-item.warn {
+    background: #fffbeb;
+    border-color: #fde68a;
+  }
+  .fg-title {
+    font-size: 13.5px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0 0 5px;
+  }
+  .fg-item.warn .fg-title { color: #92400e; }
+  .fg-desc {
+    margin: 0;
+    font-size: 12.5px;
+    color: #334155;
+    line-height: 1.5;
+  }
+  .fg-desc strong { color: var(--text); }
+
   .share-box {
     margin-top: 20px;
     background: #fff;
@@ -457,6 +509,29 @@
   </div>
 
   <div class="grid" id="tileGrid"></div>
+
+  <section class="finish-guide" aria-label="아웃코너 마감 및 샌딩 노하우">
+    <h2>현장 마감 노하우 · 사포질 90% 줄이기</h2>
+    <p class="fg-sub">완경화 후 #200방 손 사포질은 힘들고 시간도 오래 걸립니다. 작업 중 미리 깎고, 샌딩 시 퐁퐁물을 쓰세요.</p>
+    <div class="fg-list">
+      <div class="fg-item">
+        <div class="fg-title">1. 마스킹 테이프 + V자 헤라 (여분 제로)</div>
+        <p class="fg-desc">졸리컷 모서리에서 <strong>1mm 띄워 테이프</strong>를 붙이고 아웃코너 헤라로 1번 훑은 뒤, <strong>굳기 전에</strong> 테이프를 떼면 갈아낼 살 자체가 거의 남지 않습니다.</p>
+      </div>
+      <div class="fg-item">
+        <div class="fg-title">2. 반경화 '단면도 날' 컷팅 (핵심)</div>
+        <p class="fg-desc">레진 도포 5~10분 뒤 손톱으로 눌러 <strong>지우개처럼 쫀득할 때</strong>, 새 도루코 단면도 날을 타일 양면에 바짝 눕혀 위아래로 쓱 깎으면 이후 #400방 서너 번으로 끝납니다.</p>
+      </div>
+      <div class="fg-item">
+        <div class="fg-title">3. 퐁퐁물 윤활 습식 샌딩 (사포 떡짐·기스 방지)</div>
+        <p class="fg-desc">레진 가루가 사포에 뭉치지 않고 타일 유약 잔기스도 막아줍니다. <strong>하얀 물(슬러리)</strong>이 나오면 분무기로 씻어내고 마른 걸레로 닦아 면을 확인하세요.</p>
+      </div>
+      <div class="fg-item warn">
+        <div class="fg-title">4. 퐁퐁물 비율 &amp; 주의사항 (제일 중요!)</div>
+        <p class="fg-desc"><strong>500ml 분무기에 주방세제 딱 1~2방울</strong>만 넣으세요. 거품이 나면 과다이고, 손에 묻혔을 때 <strong>맹물보다 살짝 미끌거리는 정도</strong>가 딱 좋습니다. 반드시 레진이 <strong>완전히 굳은 뒤에만</strong> 쓰세요.</p>
+      </div>
+    </div>
+  </section>
 
   <div class="share-box" id="shareBox">
     <p>팀 카톡방에 아래 주소를 복사해 붙여넣으세요</p>
