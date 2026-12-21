@@ -503,7 +503,7 @@
   let state = {
     clientName: load('clientName', ''),
     siteName: load('siteName', ''),
-    quoteDate: load('quoteDate', today),
+    quoteDate: load('quoteDate', ''),
     living: load('living', null),
     livingSqm: load('livingSqm', ''),
     master: load('master', null),
@@ -660,7 +660,7 @@
   }
 
   function renderDoc() {
-    $('vDate').textContent = state.quoteDate || today;
+    $('vDate').textContent = state.quoteDate || '-';
     $('vClient').textContent = state.clientName || '-';
     $('vSite').textContent = state.siteName ? '현장: ' + state.siteName : '';
     $('vNote').textContent = state.quoteNote || '';
@@ -744,7 +744,7 @@
 
     let txt = `[타일메이트 시공 견적서]\n`;
     txt += `• 수신: ${state.clientName} / 현장: ${state.siteName}\n`;
-    txt += `• 일자: ${state.quoteDate}\n\n`;
+    txt += `• 일자: ${state.quoteDate || '-'}\n\n`;
     if (bases.length) {
       txt += `[기본 시공]\n`;
       bases.forEach(b => {
@@ -945,6 +945,7 @@
     btn.style.borderColor = 'rgba(255,255,255,0.28)';
     state.clientName = '';
     state.siteName = '';
+    state.quoteDate = '';
     state.living = null;
     state.master = null;
     state.parts = [];
@@ -957,11 +958,12 @@
     state.vatOn = false;
     $('clientName').value = '';
     $('siteName').value = '';
+    $('quoteDate').value = '';
     $('livingSqm').value = '';
     $('masterSqm').value = '';
     $('floorSqm').value = '';
     if (vatEl) vatEl.checked = false;
-    ['clientName','siteName','living','master','parts','livingSqm','masterSqm','floorSqm','opts','customs','vatOn'].forEach(k => {
+    ['clientName','siteName','quoteDate','living','master','parts','livingSqm','masterSqm','floorSqm','opts','customs','vatOn'].forEach(k => {
       try { localStorage.removeItem(KEY + k); } catch (e) {}
     });
     renderBases();

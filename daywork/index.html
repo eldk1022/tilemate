@@ -449,7 +449,7 @@
   let state = {
     clientName: load('clientName', '인테리어 실장님'),
     siteName: load('siteName', '아파트 욕실 현장'),
-    quoteDate: load('quoteDate', today),
+    quoteDate: load('quoteDate', ''),
     roles: load('roles', DEFAULT_ROLES),
     exps: load('exps', DEFAULT_EXPS),
     customs: load('customs', []),
@@ -510,7 +510,7 @@
     const payload = {};
     if (state.clientName) payload.cn = state.clientName;
     if (state.siteName) payload.sn = state.siteName;
-    if (state.quoteDate && state.quoteDate !== today) payload.qd = state.quoteDate;
+    if (state.quoteDate) payload.qd = state.quoteDate;
     const rl = state.roles.filter(r => r.on).map(r => ({ i: r.id, q: r.qty, p: r.price }));
     if (rl.length) payload.rl = rl;
     const ex = state.exps.filter(e => e.on).map(e => ({ i: e.id, q: e.qty, p: e.price }));
@@ -634,7 +634,7 @@
   }
 
   function renderDoc() {
-    $('vDate').textContent = state.quoteDate || today;
+    $('vDate').textContent = state.quoteDate || '-';
     $('vClient').textContent = state.clientName || '-';
     $('vSite').textContent = state.siteName ? '현장: ' + state.siteName : '';
     $('vNote').textContent = state.quoteNote || '';
@@ -693,7 +693,7 @@
     $('topTotal').textContent = fmt(grand);
     $('topManDays').textContent = `총 ${totalManDays}품`;
 
-    let txt = `[타일메이트 품(일당) 견적서]\n• 수신: ${state.clientName} / 현장: ${state.siteName}\n• 일자: ${state.quoteDate}\n\n`;
+    let txt = `[타일메이트 품(일당) 견적서]\n• 수신: ${state.clientName} / 현장: ${state.siteName}\n• 일자: ${state.quoteDate || '-'}\n\n`;
     if (activeRoles.length) {
       txt += `[인력 투입]\n`;
       activeRoles.forEach(r => txt += `- ${r.name}: ${r.qty}품 × ${fmt(r.price)} = ${fmt(r.price*r.qty)}\n`);
@@ -764,14 +764,16 @@
     btn.style.borderColor = 'rgba(255,255,255,0.28)';
     state.clientName = '';
     state.siteName = '';
+    state.quoteDate = '';
     state.roles = state.roles.map(r => ({ ...r, on: false }));
     state.exps = state.exps.map(e => ({ ...e, on: false }));
     state.customs = [];
     state.vatOn = false;
     $('clientName').value = '';
     $('siteName').value = '';
+    $('quoteDate').value = '';
     $('vatOn').checked = false;
-    ['clientName','siteName','roles','exps','customs','vatOn'].forEach(k => {
+    ['clientName','siteName','quoteDate','roles','exps','customs','vatOn'].forEach(k => {
       try { localStorage.removeItem(KEY + k); } catch (e) {}
     });
     $('shareLinkWrap').style.display = 'none';
