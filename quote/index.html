@@ -89,6 +89,7 @@
   body.share-mode .edit-col,
   body.share-mode .summary-strip,
   body.share-mode .no-share { display: none !important; }
+  body.client-locked .no-share { display: none !important; }
 
 
 
@@ -1113,6 +1114,12 @@
   renderOpts();
   renderCustoms();
   renderDoc();
+  if (isClientView) {
+    document.body.classList.remove('share-mode', 'view-edit');
+    document.body.classList.add('view-doc', 'client-locked');
+    $('btnViewEdit').textContent = '직접 견적 맞춰보기';
+    $('clientPrintRow').style.display = 'flex';
+  }
   if (!qParam && !getSelectedBases().length && !state.opts.some(o => o.on) && !state.customs.length) {
     setMode('edit');
   }
