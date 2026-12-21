@@ -366,7 +366,14 @@
         2. 기본 시공 (헤베 ㎡ · 소규모 1식 정액)
         <span class="badge">부자재·에폭시 제외</span>
       </h2>
-      <div class="preset-sub">욕실 · 넓은 바닥 (헤베 ㎡ 기준)</div>
+      <div class="preset-sub" style="display:flex;align-items:center;justify-content:space-between;flex-wrap:wrap;gap:6px;">
+        <span>욕실 · 넓은 바닥 (헤베 ㎡ 기준)</span>
+        <span id="bathZoneBar" style="display:inline-flex;gap:4px;">
+          <button type="button" class="mode-btn active" data-zone="" style="padding:4px 9px;min-height:26px;font-size:11px;border:1px solid var(--line-strong);">일반</button>
+          <button type="button" class="mode-btn" data-zone="거실 욕실" style="padding:4px 9px;min-height:26px;font-size:11px;border:1px solid var(--line-strong);">거실 욕실</button>
+          <button type="button" class="mode-btn" data-zone="안방 욕실" style="padding:4px 9px;min-height:26px;font-size:11px;border:1px solid var(--line-strong);">안방 욕실</button>
+        </span>
+      </div>
       <div class="preset-row" id="basePresets">
         <button type="button" class="preset-btn" data-name="일반 욕실 기본 시공 (300×600 세라픽스)" data-sqm="20" data-price="38000" data-unit="㎡" data-days="1.5">
           300×600 세라픽스
@@ -404,17 +411,7 @@
           <small>평균 260,000원 (2곳 42만~)</small>
         </button>
       </div>
-      <div class="grid-3">
-        <label class="field">기본 시공명
-          <input type="text" id="baseName">
-        </label>
-        <label class="field">수량 / 면적 (<span id="baseUnitLabel">㎡</span>)
-          <input type="number" id="baseSqm" min="0" step="0.5">
-        </label>
-        <label class="field">단가 (원)
-          <input type="number" id="basePrice" min="0" step="1000" readonly style="background:#f1f5f9;">
-        </label>
-      </div>
+      <div id="baseList" class="opt-list" style="margin-top:4px;"></div>
     </section>
 
     <section class="card">
@@ -444,14 +441,11 @@
     { id: 'tub_brick', name: '조적 욕조 시공', desc: '방수·조적·구배·타일 마감 일체', unit: '개소', price: 600000, qty: 1, on: false },
     { id: 'basin', name: '타일 일체형 세면대 제작', desc: '대형 타일 재단·졸리컷 접합·배수 타공', unit: '개소', price: 350000, qty: 1, on: false },
     { id: 'faucet', name: '매립수전 · 배관 타공 가공', desc: '원형/사각 정밀 타공', unit: '개소', price: 30000, qty: 2, on: false },
-    { id: 'remital', name: '레미탈 (시공 투입량)', desc: '현장 사용 수량 기준 (포당 10,000원)', unit: '포', price: 10000, qty: 6, on: false },
-    { id: 'entry', name: '현관 바닥 타일 시공 (부분 1식)', desc: '평균 21만 (1200×600 대형 26~31만)', unit: '식', price: 210000, qty: 1, on: false },
-    { id: 'kitchen', name: '주방 벽 타일 시공 (부분 1식)', desc: '평균 21만 (졸리컷·타공 옵션 별도)', unit: '식', price: 210000, qty: 1, on: false },
-    { id: 'veranda', name: '베란다 · 세탁실 바닥 (부분 1식)', desc: '구배 포함 평균 26만 (앞뒤 2곳 42만~)', unit: '식', price: 260000, qty: 1, on: false }
+    { id: 'remital', name: '레미탈 (시공 투입량)', desc: '현장 사용 수량 기준 (포당 10,000원)', unit: '포', price: 10000, qty: 6, on: false }
   ];
 
   const today = new Date().toISOString().slice(0, 10);
-  const KEY = 'tm_quote_web_v2_';
+  const KEY = 'tm_quote_web_v3_';
 
   const load = (k, def) => {
     try {
@@ -467,10 +461,7 @@
     clientName: load('clientName', ''),
     siteName: load('siteName', ''),
     quoteDate: load('quoteDate', today),
-    baseName: load('baseName', ''),
-    baseSqm: load('baseSqm', 0),
-    basePrice: load('basePrice', 0),
-    baseUnit: load('baseUnit', '㎡'),
+    bases: load('bases', []),
     opts: load('opts', DEFAULT_OPTS),
     customs: load('customs', []),
     vatOn: load('vatOn', false),
@@ -483,14 +474,62 @@
   $('clientName').value = state.clientName;
   $('siteName').value = state.siteName;
   $('quoteDate').value = state.quoteDate;
-  $('baseName').value = state.baseName;
-  $('baseSqm').value = state.baseSqm;
-  $('basePrice').value = state.basePrice;
-  $('baseUnitLabel').textContent = state.baseUnit || '㎡';
   const vatEl = $('vatOn');
   if (vatEl) vatEl.checked = state.vatOn;
   const noteEl = $('quoteNote');
   if (noteEl) noteEl.value = state.quoteNote;
+
+  function renderBases() {
+    const box = $('baseList');
+    box.innerHTML = '';
+    if (!state.bases.length) {
+      box.innerHTML = `<div style="font-size:12px;color:var(--muted);padding:10px;border:1px dashed var(--line-strong);border-radius:9px;text-align:center;">위 시공 버튼을 누르면 여기에 추가되어 합산됩니다 (여러 곳 선택 가능)</div>`;
+    } else {
+      state.bases.forEach((b, idx) => {
+        const sub = (Number(b.sqm) || 0) * (Number(b.price) || 0);
+        const row = document.createElement('div');
+        row.className = 'opt-row on';
+        row.style.gridTemplateColumns = 'auto minmax(0, 1fr) 82px 92px';
+        row.innerHTML = `
+          <button type="button" class="btn" style="min-height:30px;padding:0 8px;font-size:11.5px;" data-bdel="${idx}">삭제</button>
+          <div>
+            <div class="opt-name">${b.name}</div>
+            <div class="opt-desc">소계 ${fmt(sub)}</div>
+          </div>
+          <div>
+            <input type="number" class="mini-input" value="${b.sqm}" min="0.5" step="0.5" data-bsqm="${idx}" aria-label="면적/수량">
+            <div style="font-size:10.5px;color:var(--muted);text-align:right;margin-top:2px;">단위: ${b.unit || '㎡'}</div>
+          </div>
+          <div>
+            <input type="number" class="mini-input" value="${b.price}" readonly style="background:#f1f5f9;" aria-label="단가">
+            <div style="font-size:10.5px;color:var(--muted);text-align:right;margin-top:2px;">단가(원)</div>
+          </div>
+        `;
+        box.appendChild(row);
+      });
+      box.querySelectorAll('button[data-bdel]').forEach(el => {
+        el.onclick = e => {
+          state.bases.splice(+e.target.dataset.bdel, 1);
+          save('bases', state.bases);
+          renderBases(); renderDoc();
+        };
+      });
+      box.querySelectorAll('input[data-bsqm]').forEach(el => {
+        el.oninput = e => {
+          state.bases[+e.target.dataset.bsqm].sqm = Number(e.target.value) || 0;
+          save('bases', state.bases);
+          const desc = e.target.closest('.opt-row').querySelector('.opt-desc');
+          const b = state.bases[+e.target.dataset.bsqm];
+          if (desc) desc.textContent = '소계 ' + fmt((Number(b.sqm)||0)*(Number(b.price)||0));
+          renderDoc();
+        };
+      });
+    }
+    document.querySelectorAll('#basePresets .preset-btn, #partPresets .preset-btn').forEach(btn => {
+      const cnt = state.bases.filter(b => b.name.includes(btn.dataset.name)).length;
+      btn.classList.toggle('active', cnt > 0);
+    });
+  }
 
   function renderOpts() {
     const box = $('optList');
@@ -579,8 +618,8 @@
     $('vSite').textContent = state.siteName ? '현장: ' + state.siteName : '';
     $('vNote').textContent = state.quoteNote || '';
 
-    const unit = state.baseUnit || '㎡';
-    const baseAmt = (Number(state.baseSqm) || 0) * (Number(state.basePrice) || 0);
+    let baseAmt = 0;
+    state.bases.forEach(b => baseAmt += (Number(b.sqm) || 0) * (Number(b.price) || 0));
     let optAmt = 0;
     const activeOpts = state.opts.filter(o => o.on);
     activeOpts.forEach(o => optAmt += (Number(o.price) || 0) * (Number(o.qty) || 0));
@@ -591,16 +630,20 @@
     const grand = supply + vat;
 
     let html = '';
-    if (baseAmt > 0 && state.baseName) {
-      html += `
-        <tr class="sec-row"><td colspan="4">기본 시공 (${unit === '식' ? '소규모 1식 정액' : '헤베 기준'})</td></tr>
-        <tr>
-          <td>${state.baseName}</td>
-          <td class="num">${state.baseSqm}${unit}</td>
-          <td class="num">${fmt(state.basePrice)}</td>
-          <td class="num"><strong>${fmt(baseAmt)}</strong></td>
-        </tr>
-      `;
+    if (state.bases.length) {
+      html += `<tr class="sec-row"><td colspan="4">기본 시공 (헤베 · 부분 1식)</td></tr>`;
+      state.bases.forEach(b => {
+        const sub = (Number(b.sqm) || 0) * (Number(b.price) || 0);
+        const unit = b.unit || '㎡';
+        html += `
+          <tr>
+            <td>${b.name}</td>
+            <td class="num">${b.sqm}${unit}</td>
+            <td class="num">${fmt(b.price)}</td>
+            <td class="num"><strong>${fmt(sub)}</strong></td>
+          </tr>
+        `;
+      });
     } else if (!activeOpts.length && !state.customs.length) {
       html += `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:26px 8px;">
         <div style="margin-bottom:10px;">시공 종류나 옵션을 선택하시면 예상 견적이 바로 계산됩니다.</div>
@@ -654,7 +697,13 @@
     let txt = `[타일메이트 시공 견적서]\n`;
     txt += `• 수신: ${state.clientName} / 현장: ${state.siteName}\n`;
     txt += `• 일자: ${state.quoteDate}\n\n`;
-    txt += `[기본 시공]\n- ${state.baseName}: ${state.baseSqm}${unit} × ${fmt(state.basePrice)} = ${fmt(baseAmt)}\n`;
+    if (state.bases.length) {
+      txt += `[기본 시공]\n`;
+      state.bases.forEach(b => {
+        const sub = (Number(b.sqm)||0)*(Number(b.price)||0);
+        txt += `- ${b.name}: ${b.sqm}${b.unit || '㎡'} × ${fmt(b.price)} = ${fmt(sub)}\n`;
+      });
+    }
     if (activeOpts.length || state.customs.length) {
       txt += `\n[별도 옵션]\n`;
       activeOpts.forEach(o => txt += `- ${o.name} (${o.qty}${o.unit}): ${fmt(o.price * o.qty)}\n`);
@@ -665,7 +714,7 @@
     $('shareTextBox').textContent = txt;
   }
 
-  ['clientName','siteName','quoteDate','baseName','baseSqm','basePrice','quoteNote'].forEach(id => {
+  ['clientName','siteName','quoteDate','quoteNote'].forEach(id => {
     const el = $(id);
     if (!el) return;
     el.oninput = e => {
@@ -680,23 +729,27 @@
     renderDoc();
   };
 
+  let bathZone = '';
+  document.querySelectorAll('#bathZoneBar button').forEach(zb => {
+    zb.onclick = () => {
+      document.querySelectorAll('#bathZoneBar button').forEach(x => x.classList.remove('active'));
+      zb.classList.add('active');
+      bathZone = zb.dataset.zone || '';
+    };
+  });
+
   document.querySelectorAll('#basePresets .preset-btn, #partPresets .preset-btn').forEach(btn => {
     btn.onclick = () => {
-      document.querySelectorAll('#basePresets .preset-btn, #partPresets .preset-btn').forEach(b => b.classList.remove('active'));
-      btn.classList.add('active');
-      state.baseName = btn.dataset.name;
-      state.baseSqm = Number(btn.dataset.sqm);
-      state.basePrice = Number(btn.dataset.price);
-      state.baseUnit = btn.dataset.unit || '㎡';
-      
-      $('baseName').value = state.baseName;
-      $('baseSqm').value = state.baseSqm;
-      $('basePrice').value = state.basePrice;
-      $('baseUnitLabel').textContent = state.baseUnit;
-      save('baseName', state.baseName);
-      save('baseSqm', state.baseSqm);
-      save('basePrice', state.basePrice);
-      save('baseUnit', state.baseUnit);
+      const isBath = btn.closest('#basePresets') && btn.dataset.name.includes('욕실');
+      const fullName = (isBath && bathZone) ? `[${bathZone}] ${btn.dataset.name}` : btn.dataset.name;
+      state.bases.push({
+        name: fullName,
+        sqm: Number(btn.dataset.sqm),
+        price: Number(btn.dataset.price),
+        unit: btn.dataset.unit || '㎡'
+      });
+      save('bases', state.bases);
+      renderBases();
       renderDoc();
     };
   });
@@ -751,10 +804,11 @@
         if (p.cn !== undefined) state.clientName = p.cn;
         if (p.sn !== undefined) state.siteName = p.sn;
         if (p.qd !== undefined) state.quoteDate = p.qd;
-        if (p.bn !== undefined) state.baseName = p.bn;
-        if (p.bs !== undefined) state.baseSqm = Number(p.bs);
-        if (p.bp !== undefined) state.basePrice = Number(p.bp);
-        if (p.bu !== undefined) state.baseUnit = p.bu;
+        if (Array.isArray(p.bsL)) {
+          state.bases = p.bsL.map(b => ({ name: b.n, sqm: Number(b.s), price: Number(b.p), unit: b.u || '㎡' }));
+        } else if (p.bn) {
+          state.bases = [{ name: p.bn, sqm: Number(p.bs), price: Number(p.bp), unit: p.bu || '㎡' }];
+        }
         if (Array.isArray(p.ao)) {
           state.opts = state.opts.map(o => {
             const found = p.ao.find(x => x.i === o.id);
@@ -771,10 +825,6 @@
   $('clientName').value = state.clientName;
   $('siteName').value = state.siteName;
   $('quoteDate').value = state.quoteDate;
-  $('baseName').value = state.baseName;
-  $('baseSqm').value = state.baseSqm;
-  $('basePrice').value = state.basePrice;
-  $('baseUnitLabel').textContent = state.baseUnit || '㎡';
   if (vatEl) vatEl.checked = state.vatOn;
   if (noteEl) noteEl.value = state.quoteNote;
 
@@ -783,10 +833,11 @@
     box.style.display = box.style.display === 'none' ? 'block' : 'none';
   };
 
+  renderBases();
   renderOpts();
   renderCustoms();
   renderDoc();
-  if (!qParam && !state.baseName && !state.opts.some(o => o.on) && !state.customs.length) {
+  if (!qParam && !state.bases.length && !state.opts.some(o => o.on) && !state.customs.length) {
     setMode('edit');
   }
 })();
