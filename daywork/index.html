@@ -430,7 +430,7 @@
   ];
 
   const today = new Date().toISOString().slice(0, 10);
-  const KEY = 'tm_daywork_v8_';
+  const KEY = 'tm_daywork_v9_';
   const load = (k, def) => {
     try { const v = localStorage.getItem(KEY + k); return v !== null ? JSON.parse(v) : def; } catch (e) { return def; }
   };
@@ -444,7 +444,7 @@
     exps: load('exps', DEFAULT_EXPS),
     customs: load('customs', []),
     vatOn: load('vatOn', false),
-    quoteNote: load('quoteNote', '• 타일 및 접착제·줄눈재·레미탈 등 자재는 현장 제공 기준입니다.\n• 현장 여건상 추가 인력·일수 필요 시 사전 협의 후 진행합니다.')
+    quoteNote: load('quoteNote', '• 타일 및 접착제·줄눈재·레미탈 등 자재는 현장 제공 기준입니다.\n• 현장 상황(작업 난이도·바탕면·추가 인력/일수 등)에 따라 금액은 조율 및 변경될 수 있습니다.')
   };
 
   const fmt = n => Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원';
