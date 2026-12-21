@@ -270,6 +270,9 @@
       <div class="s-label" id="topBreakdown">기본 + 옵션 합계</div>
       <div class="s-total" id="topTotal">0원</div>
     </div>
+    <div class="summary-right">
+      <button type="button" id="btnResetAll" class="no-print no-share" style="border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.14);color:#fff;font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;">초기화</button>
+    </div>
   </div>
 </div>
 
@@ -346,7 +349,6 @@
         <button type="button" class="btn btn-blue" id="btnSaveReceipt">영수증 이미지 저장</button>
         <button type="button" class="btn" id="btnToggleShareText">카톡/문자 복사용 텍스트</button>
         <button type="button" class="btn" onclick="window.print()">PDF 저장</button>
-        <button type="button" class="btn" id="btnResetAll" style="color:#b91c1c;border-color:#fecaca;">0원 초기화</button>
       </div>
       <div class="action-row no-print" id="clientPrintRow" style="display:none;">
         <button type="button" class="btn btn-blue" id="btnSaveReceiptClient">영수증 이미지 저장</button>
@@ -924,17 +926,23 @@
     const btn = $('btnResetAll');
     if (btn.dataset.confirm !== '1') {
       btn.dataset.confirm = '1';
-      btn.textContent = '한 번 더 누르면 초기화';
+      btn.textContent = '한 번 더';
+      btn.style.background = '#dc2626';
+      btn.style.borderColor = '#fca5a5';
       clearTimeout(resetTimer);
       resetTimer = setTimeout(() => {
         btn.dataset.confirm = '';
-        btn.textContent = '0원 초기화';
+        btn.textContent = '초기화';
+        btn.style.background = 'rgba(255,255,255,0.14)';
+        btn.style.borderColor = 'rgba(255,255,255,0.28)';
       }, 3000);
       return;
     }
     clearTimeout(resetTimer);
     btn.dataset.confirm = '';
-    btn.textContent = '0원 초기화';
+    btn.textContent = '초기화';
+    btn.style.background = 'rgba(255,255,255,0.14)';
+    btn.style.borderColor = 'rgba(255,255,255,0.28)';
     state.clientName = '';
     state.siteName = '';
     state.living = null;

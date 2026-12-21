@@ -277,7 +277,10 @@
       <div class="s-label" id="topBreakdown">인건비 + 경비·소모품 합계</div>
       <div class="s-total" id="topTotal">0원</div>
     </div>
-    <div class="summary-right" id="topManDays">총 0품</div>
+    <div style="display:flex;align-items:center;gap:8px;">
+      <div class="summary-right" id="topManDays">총 0품</div>
+      <button type="button" id="btnResetAll" class="no-print no-share" style="border:1px solid rgba(255,255,255,0.28);background:rgba(255,255,255,0.14);color:#fff;font-size:12px;font-weight:700;padding:6px 11px;border-radius:999px;cursor:pointer;white-space:nowrap;">초기화</button>
+    </div>
   </div>
 </div>
 
@@ -354,8 +357,6 @@
         <button type="button" class="btn btn-blue" id="btnMakeShareLink">공유 링크</button>
         <button type="button" class="btn" id="btnSaveReceipt">영수증 저장</button>
         <button type="button" class="btn" id="btnToggleShareText">텍스트 복사</button>
-        <button type="button" class="btn" onclick="window.print()">PDF 저장</button>
-        <button type="button" class="btn" id="btnResetAll" style="color:#b91c1c;border-color:#fecaca;">0원 초기화</button>
       </div>
       <div class="no-print no-share" id="shareLinkWrap" style="display:none; margin-top:8px; padding:10px; border-radius:9px; background:#eff6ff; border:1px solid #bfdbfe;">
         <div id="shareLinkHint" style="font-size:11.5px; font-weight:700; color:#1e40af; margin-bottom:6px;">아래 칸을 누르면 품 견적서 링크만 딱 선택돼요</div>
@@ -744,17 +745,23 @@
     const btn = $('btnResetAll');
     if (btn.dataset.confirm !== '1') {
       btn.dataset.confirm = '1';
-      btn.textContent = '한 번 더 누르면 초기화';
+      btn.textContent = '한 번 더';
+      btn.style.background = '#dc2626';
+      btn.style.borderColor = '#fca5a5';
       clearTimeout(resetTimer);
       resetTimer = setTimeout(() => {
         btn.dataset.confirm = '';
-        btn.textContent = '0원 초기화';
+        btn.textContent = '초기화';
+        btn.style.background = 'rgba(255,255,255,0.14)';
+        btn.style.borderColor = 'rgba(255,255,255,0.28)';
       }, 3000);
       return;
     }
     clearTimeout(resetTimer);
     btn.dataset.confirm = '';
-    btn.textContent = '0원 초기화';
+    btn.textContent = '초기화';
+    btn.style.background = 'rgba(255,255,255,0.14)';
+    btn.style.borderColor = 'rgba(255,255,255,0.28)';
     state.clientName = '';
     state.siteName = '';
     state.roles = state.roles.map(r => ({ ...r, on: false }));
