@@ -508,15 +508,22 @@
           <div class="sub-label">레미탈 (40kg 포 · 바닥 몰탈/사모래용)</div>
           <div class="chip-row" id="remitalChips" style="margin-bottom:7px;">
             <button class="chip" type="button" data-remital="0">사용 안 함</button>
+            <button class="chip" type="button" data-remital="10">10mm</button>
             <button class="chip" type="button" data-remital="20">20mm</button>
             <button class="chip active" type="button" data-remital="30">30mm (평균)</button>
             <button class="chip" type="button" data-remital="40">40mm</button>
             <button class="chip" type="button" data-remital="50">50mm</button>
+            <button class="chip" type="button" data-remital="60">60mm</button>
+            <button class="chip" type="button" data-remital="80">80mm</button>
+            <button class="chip" type="button" data-remital="100">100mm</button>
           </div>
-          <div class="chip-row" id="floorModeChips" style="margin-bottom:8px;">
+          <div class="chip-row" id="floorModeChips" style="margin-bottom:6px;">
             <button class="chip" type="button" data-fmode="full">위 면적 전부 바닥 (100%)</button>
             <button class="chip active" type="button" data-fmode="bath">욕실 벽+바닥 중 바닥만 (약 25%)</button>
-            <button class="chip" type="button" data-fmode="custom">바닥 헤베 직접 입력</button>
+            <button class="chip" type="button" data-fmode="custom">바닥 헤베 직접 입력 (추천)</button>
+          </div>
+          <div style="font-size:11.5px; color:#646a76; line-height:1.5; background:#f8f7f4; border:1px solid #e4e1d8; border-radius:8px; padding:7px 10px; margin-bottom:8px;">
+            💡 <strong>레미탈 안내:</strong> 바닥 면적(헤베)은 <strong>직접 입력</strong>을 추천드려요. 현장 구배·방수 높이에 따라 타설 두께(20~50mm)가 달라져 레미탈 포 수 차이가 크게 납니다.
           </div>
           <div id="floorCustomWrap" class="field-row" style="grid-template-columns:1fr; display:none; margin-top:4px;">
             <div class="field">
@@ -580,7 +587,7 @@
             <div class="mat-row" id="remitalRow">
               <div>
                 <div class="mat-name">레미탈 (40kg 포)</div>
-                <div class="mat-desc" id="remitalDesc">30mm 두께 기준 약 0.65㎡/포 (1cm당 2㎡)</div>
+                <div class="mat-desc" id="remitalDesc">30mm 기준 약 0.65㎡/포 · 바닥 높이에 따라 수량 차이 있음</div>
               </div>
               <div class="mat-val" id="resRemital">28 포</div>
             </div>
@@ -729,7 +736,7 @@
         const cov = +(19.5 / state.remitalMm).toFixed(2);
         remitalCount = Math.max(1, Math.ceil(floorAreaSqm / cov));
         remitalRow.style.display = 'flex';
-        document.getElementById('remitalDesc').textContent = `바닥 ${floorAreaSqm.toFixed(1)}㎡ · ${state.remitalMm}mm 평균 기준 (약 ${cov}㎡/포)`;
+        document.getElementById('remitalDesc').textContent = `바닥 ${floorAreaSqm.toFixed(1)}㎡ · ${state.remitalMm}mm 기준 (약 ${cov}㎡/포 · 높이에 따라 차이 있음)`;
         document.getElementById('resRemital').textContent = `${remitalCount} 포`;
       } else {
         remitalRow.style.display = 'none';
