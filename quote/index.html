@@ -88,6 +88,7 @@
   body.share-mode .edit-col,
   body.share-mode .summary-strip,
   body.share-mode .no-share { display: none !important; }
+  body.client-locked .mode-switch { display: none !important; }
   body.share-mode .main-grid { grid-template-columns: minmax(0, 760px); justify-content: center; }
 
   .card {
@@ -333,11 +334,16 @@
 
       <div class="doc-note" id="vNote"></div>
 
-      <div class="action-row no-print">
-        <button type="button" class="btn btn-blue" id="btnToggleShareText">카톡/문자 복사용 텍스트</button>
+      <div class="action-row no-print no-share">
+        <button type="button" class="btn btn-blue" id="btnMakeShareLink">고객용 링크 만들기 (웹 주소)</button>
+        <button type="button" class="btn" id="btnToggleShareText">카톡/문자 복사용 텍스트</button>
         <button type="button" class="btn" onclick="window.print()">인쇄 · PDF 저장</button>
       </div>
-      <div class="share-text-box no-print" id="shareTextBox" style="display:none;"></div>
+      <div class="action-row no-print" id="clientPrintRow" style="display:none;">
+        <button type="button" class="btn btn-blue" onclick="window.print()">인쇄 · PDF 저장</button>
+      </div>
+      <div class="share-text-box no-print no-share" id="shareLinkBox" style="display:none;"></div>
+      <div class="share-text-box no-print no-share" id="shareTextBox" style="display:none;"></div>
     </section>
   </div>
 
@@ -775,6 +781,58 @@
   $('btnViewEdit').onclick = () => setMode('edit');
   $('btnShareMode').onclick = () => setMode('share');
 
+  const encodePayload = obj => {
+    const json = JSON.stringify(obj);
+    const b64 = btoa(unescape(encodeURIComponent(json)));
+    return b64.replace(/\+/g, '-').replace(/\//g, '_').replace(/=+$/, '');
+  };
+  const decodePayload = str => {
+    let b64 = str.replace(/-/g, '+').replace(/_/g, '/');
+    while (b64.length % 4) b64 += '=';
+    return JSON.parse(decodeURIComponent(escape(atob(b64))));
+  };
+
+  let isClientView = false;
+  const qParam = new URLSearchParams(location.search).get('q');
+  if (qParam) {
+    try {
+      const p = decodePayload(qParam);
+      if (p && typeof p === 'object') {
+        isClientView = true;
+        if (p.cn !== undefined) state.clientName = p.cn;
+        if (p.sn !== undefined) state.siteName = p.sn;
+        if (p.qd !== undefined) state.quoteDate = p.qd;
+        if (p.bn !== undefined) state.baseName = p.bn;
+        if (p.bs !== undefined) state.baseSqm = Number(p.bs);
+        if (p.bp !== undefined) state.basePrice = Number(p.bp);
+        if (p.bu !== undefined) state.baseUnit = p.bu;
+        if (Array.isArray(p.ao)) {
+          state.opts = state.opts.map(o => {
+            const found = p.ao.find(x => x.i === o.id);
+            return found ? { ...o, on: true, qty: Number(found.q), price: Number(found.p) } : { ...o, on: false };
+          });
+        }
+        if (Array.isArray(p.cs)) state.customs = p.cs.map(c => ({ name: c.n, price: Number(c.p), qty: Number(c.q) }));
+        if (p.vt !== undefined) state.vatOn = !!p.vt;
+        if (p.nt !== undefined) state.quoteNote = p.nt;
+      }
+    } catch (e) {}
+  }
+
+  $('btnMakeShareLink').onclick = () => {
+    const payload = {
+      cn: state.clientName, sn: state.siteName, qd: state.quoteDate,
+      bn: state.baseName, bs: state.baseSqm, bp: state.basePrice, bu: state.baseUnit || '㎡',
+      ao: state.opts.filter(o => o.on).map(o => ({ i: o.id, q: o.qty, p: o.price })),
+      cs: state.customs.map(c => ({ n: c.name, p: c.price, q: c.qty })),
+      vt: state.vatOn ? 1 : 0, nt: state.quoteNote
+    };
+    const url = 'https://eldk1022.github.io/tilemate/quote/?q=' + encodePayload(payload);
+    const box = $('shareLinkBox');
+    box.style.display = 'block';
+    box.textContent = '아래 주소를 길게 눌러 복사한 뒤 실장님께 보내세요:\n' + url;
+  };
+
   $('btnToggleShareText').onclick = () => {
     const box = $('shareTextBox');
     box.style.display = box.style.display === 'none' ? 'block' : 'none';
@@ -783,6 +841,11 @@
   renderOpts();
   renderCustoms();
   renderDoc();
+  if (isClientView) {
+    document.body.classList.remove('view-edit');
+    document.body.classList.add('view-doc', 'share-mode', 'client-locked');
+    $('clientPrintRow').style.display = 'flex';
+  }
 })();
 </script>
 </body>
