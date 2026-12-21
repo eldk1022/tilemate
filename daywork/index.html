@@ -352,11 +352,13 @@
 
       <div class="action-row no-print no-share">
         <button type="button" class="btn btn-blue" id="btnMakeShareLink">공유 링크</button>
+        <button type="button" class="btn" id="btnSaveReceipt">영수증 저장</button>
         <button type="button" class="btn" id="btnToggleShareText">텍스트 복사</button>
         <button type="button" class="btn" onclick="window.print()">PDF 저장</button>
+        <button type="button" class="btn" id="btnResetAll" style="color:#b91c1c;border-color:#fecaca;">0원 초기화</button>
       </div>
       <div class="no-print no-share" id="shareLinkWrap" style="display:none; margin-top:8px; padding:10px; border-radius:9px; background:#eff6ff; border:1px solid #bfdbfe;">
-        <div style="font-size:11.5px; font-weight:700; color:#1e40af; margin-bottom:6px;">아래 칸을 누르면 품 견적서 링크만 딱 선택돼요</div>
+        <div id="shareLinkHint" style="font-size:11.5px; font-weight:700; color:#1e40af; margin-bottom:6px;">아래 칸을 누르면 품 견적서 링크만 딱 선택돼요</div>
         <input type="text" id="shareLinkInput" readonly style="width:100%; padding:8px 10px; border:1px solid #93c5fd; border-radius:7px; font-size:12px; color:#1d4ed8; background:#fff;" onclick="this.select()">
       </div>
       <div class="share-text-box no-print no-share" id="shareTextBox" style="display:none;"></div>
@@ -735,6 +737,186 @@
   $('btnShareMode').onclick = () => setMode('share');
   $('btnToggleShareText').onclick = () => {
     const b = $('shareTextBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none';
+  };
+
+  let resetTimer = null;
+  $('btnResetAll').onclick = () => {
+    const btn = $('btnResetAll');
+    if (btn.dataset.confirm !== '1') {
+      btn.dataset.confirm = '1';
+      btn.textContent = '한 번 더 누르면 초기화';
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(() => {
+        btn.dataset.confirm = '';
+        btn.textContent = '0원 초기화';
+      }, 3000);
+      return;
+    }
+    clearTimeout(resetTimer);
+    btn.dataset.confirm = '';
+    btn.textContent = '0원 초기화';
+    state.clientName = '';
+    state.siteName = '';
+    state.roles = state.roles.map(r => ({ ...r, on: false }));
+    state.exps = state.exps.map(e => ({ ...e, on: false }));
+    state.customs = [];
+    state.vatOn = false;
+    $('clientName').value = '';
+    $('siteName').value = '';
+    $('vatOn').checked = false;
+    ['clientName','siteName','roles','exps','customs','vatOn'].forEach(k => {
+      try { localStorage.removeItem(KEY + k); } catch (e) {}
+    });
+    $('shareLinkWrap').style.display = 'none';
+    renderRoles();
+    renderExps();
+    renderCustoms();
+    renderDoc();
+  };
+
+  $('btnSaveReceipt').onclick = () => {
+    const rows = Array.from(document.querySelectorAll('#docRows tr')).map(tr => {
+      const tds = tr.querySelectorAll('td');
+      if (tds.length < 4) return null;
+      return { name: tds[0].textContent.trim(), qty: tds[1].textContent.trim(), price: tds[3].textContent.trim() };
+    }).filter(Boolean);
+    const W = 960;
+    const rowH = 54;
+    const H = 560 + Math.max(rows.length, 1) * rowH + 220;
+    const canvas = document.createElement('canvas');
+    canvas.width = W;
+    canvas.height = H;
+    const ctx = canvas.getContext('2d');
+    ctx.fillStyle = '#ffffff';
+    ctx.fillRect(0, 0, W, H);
+    ctx.fillStyle = '#0f172a';
+    ctx.fillRect(0, 0, W, 14);
+    ctx.fillStyle = '#8a6a3f';
+    ctx.fillRect(0, 0, 320, 14);
+
+    ctx.font = 'bold 42px sans-serif';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText('TILE', 56, 86);
+    const tileW = ctx.measureText('TILE').width;
+    ctx.fillStyle = '#0052cc';
+    ctx.fillText('MATE', 56 + tileW, 86);
+
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillStyle = '#0f172a';
+    ctx.textAlign = 'right';
+    ctx.fillText('품(일당) 시공 견적서 (영수증)', W - 56, 82);
+
+    ctx.font = '20px sans-serif';
+    ctx.fillStyle = '#64748b';
+    ctx.textAlign = 'left';
+    ctx.fillText('타일메이트  |  사업자 823-48-00462  |  eldk1022@naver.com', 56, 130);
+
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(56, 158); ctx.lineTo(W - 56, 158); ctx.stroke();
+
+    ctx.font = '22px sans-serif';
+    ctx.fillStyle = '#334155';
+    ctx.fillText(`수신: ${state.clientName || '고객님'}   ·   현장: ${state.siteName || '미정'}`, 56, 200);
+    ctx.textAlign = 'right';
+    ctx.fillText(`발행일: ${state.quoteDate || today}`, W - 56, 200);
+    ctx.textAlign = 'left';
+
+    ctx.beginPath(); ctx.moveTo(56, 224); ctx.lineTo(W - 56, 224); ctx.stroke();
+    ctx.setLineDash([]);
+
+    let y = 268;
+    ctx.font = 'bold 20px sans-serif';
+    ctx.fillStyle = '#64748b';
+    ctx.fillText('인력 · 경비 항목', 56, y);
+    ctx.textAlign = 'right';
+    ctx.fillText('수량', W - 240, y);
+    ctx.fillText('금액', W - 56, y);
+    ctx.textAlign = 'left';
+    y += 18;
+    ctx.strokeStyle = '#e2e8f0';
+    ctx.beginPath(); ctx.moveTo(56, y); ctx.lineTo(W - 56, y); ctx.stroke();
+    y += 38;
+
+    if (!rows.length) {
+      ctx.font = '22px sans-serif';
+      ctx.fillStyle = '#94a3b8';
+      ctx.fillText('선택된 항목이 없습니다.', 56, y);
+      y += rowH;
+    } else {
+      rows.forEach(r => {
+        ctx.font = '22px sans-serif';
+        ctx.fillStyle = '#0f172a';
+        const label = r.name.length > 26 ? r.name.slice(0, 25) + '…' : r.name;
+        ctx.fillText(label, 56, y);
+        ctx.textAlign = 'right';
+        ctx.fillStyle = '#475569';
+        ctx.fillText(r.qty, W - 240, y);
+        ctx.font = 'bold 22px sans-serif';
+        ctx.fillStyle = '#0f172a';
+        ctx.fillText(r.price, W - 56, y);
+        ctx.textAlign = 'left';
+        y += rowH;
+      });
+    }
+
+    y += 10;
+    ctx.setLineDash([8, 6]);
+    ctx.strokeStyle = '#cbd5e1';
+    ctx.beginPath(); ctx.moveTo(56, y); ctx.lineTo(W - 56, y); ctx.stroke();
+    ctx.setLineDash([]);
+    y += 46;
+
+    const supplyText = $('vSupply') ? $('vSupply').textContent : '0원';
+    const vatText = $('vVat') ? $('vVat').textContent : '0원';
+    const totalText = $('vTotal') ? $('vTotal').textContent : '0원';
+
+    ctx.font = '22px sans-serif';
+    ctx.fillStyle = '#475569';
+    ctx.fillText('공급가액', 56, y);
+    ctx.textAlign = 'right';
+    ctx.fillText(supplyText, W - 56, y);
+    ctx.textAlign = 'left';
+    y += 36;
+
+    ctx.fillText('부가세 (10%)', 56, y);
+    ctx.textAlign = 'right';
+    ctx.fillText(vatText, W - 56, y);
+    ctx.textAlign = 'left';
+    y += 48;
+
+    ctx.fillStyle = '#eef4ff';
+    ctx.fillRect(56, y - 34, W - 112, 66);
+    ctx.font = 'bold 26px sans-serif';
+    ctx.fillStyle = '#0f172a';
+    ctx.fillText('최종 견적 합계', 76, y + 8);
+    ctx.textAlign = 'right';
+    ctx.font = 'bold 34px sans-serif';
+    ctx.fillStyle = '#0052cc';
+    ctx.fillText(totalText, W - 76, y + 10);
+    ctx.textAlign = 'left';
+    y += 74;
+
+    ctx.font = '20px sans-serif';
+    ctx.fillStyle = '#334155';
+    ctx.fillText('• 일반 입금 (개인계좌) : 농협 352-0353-6274-13', 56, y);
+    y += 30;
+    ctx.fillText('• 세금계산서 발행 시 : 농협 302-1784-8548-41', 56, y);
+    y += 40;
+    ctx.font = '18px sans-serif';
+    ctx.fillStyle = '#64748b';
+    ctx.fillText('※ 타일·자재 현장 제공 기준 / 현장 상황에 따라 금액은 조율 및 변경될 수 있습니다.', 56, y);
+
+    canvas.toBlob(blob => {
+      if (!blob) return;
+      const a = document.createElement('a');
+      a.href = URL.createObjectURL(blob);
+      a.download = `타일메이트_품견적서_${state.quoteDate || today}.png`;
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }, 'image/png');
   };
 
   renderRoles();
