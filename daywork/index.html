@@ -416,6 +416,7 @@
     { id: 'leader', name: '팀장 (현장 총괄 · 대형/졸리컷)', desc: '도면 해석·난이도 공정·품질 책임', price: 400000, presets: [400000, 410000, 420000, 430000, 450000], qty: 2, on: false },
     { id: 'main', name: '기공 (정기술자)', desc: '벽·바닥 정밀 타일 시공 (35~38만)', price: 370000, presets: [350000, 360000, 370000, 380000], qty: 2, on: false },
     { id: 'semi', name: '준기공', desc: '일반 면 시공·재단·줄눈 보조 (25~30만)', price: 270000, presets: [250000, 260000, 270000, 280000, 290000, 300000], qty: 1, on: false },
+    { id: 'grout', name: '메지공 (줄눈 전문)', desc: '줄눈·실리콘 마감 (보통 일당 25만)', price: 250000, presets: [230000, 240000, 250000, 260000, 270000, 280000], qty: 1, on: false },
     { id: 'sub', name: '조공 (보조 · 양중 · 믹싱)', desc: '자재 운반·압착/몰탈 배합·정리 (20~25만)', price: 220000, presets: [200000, 210000, 220000, 230000, 240000, 250000], qty: 2, on: false }
   ];
 
@@ -429,7 +430,7 @@
   ];
 
   const today = new Date().toISOString().slice(0, 10);
-  const KEY = 'tm_daywork_v7_';
+  const KEY = 'tm_daywork_v8_';
   const load = (k, def) => {
     try { const v = localStorage.getItem(KEY + k); return v !== null ? JSON.parse(v) : def; } catch (e) { return def; }
   };
@@ -587,10 +588,10 @@
       el.oninput = e => { state.exps[+e.target.dataset.eprice].price = Number(e.target.value) || 0; save('exps', state.exps); renderDoc(); };
     });
     box.querySelectorAll('button[data-edec]').forEach(el => {
-      el.onclick = e => { const o = state.exps[+e.target.dataset.edec]; o.qty = Math.max(0.5, +(o.qty - 0.5).toFixed(1)); save('exps', state.exps); renderExps(); renderDoc(); };
+      el.onclick = e => { const o = state.exps[+e.target.dataset.edec]; o.qty = Math.max(1, Math.round(o.qty) - 1); save('exps', state.exps); renderExps(); renderDoc(); };
     });
     box.querySelectorAll('button[data-einc]').forEach(el => {
-      el.onclick = e => { const o = state.exps[+e.target.dataset.einc]; o.qty = +(o.qty + 0.5).toFixed(1); save('exps', state.exps); renderExps(); renderDoc(); };
+      el.onclick = e => { const o = state.exps[+e.target.dataset.einc]; o.qty = Math.round(o.qty) + 1; save('exps', state.exps); renderExps(); renderDoc(); };
     });
   }
 
