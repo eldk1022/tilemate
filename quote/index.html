@@ -409,7 +409,7 @@
           <input type="text" id="baseName">
         </label>
         <label class="field">수량 / 면적 (<span id="baseUnitLabel">㎡</span>)
-          <input type="number" id="baseSqm" min="1" step="0.5">
+          <input type="number" id="baseSqm" min="0" step="0.5">
         </label>
         <label class="field">단가 (원)
           <input type="number" id="basePrice" min="0" step="1000" readonly style="background:#f1f5f9;">
@@ -516,6 +516,11 @@
         </div>
       `;
       box.appendChild(row);
+      row.onclick = e => {
+        if (e.target.closest('input, button')) return;
+        state.opts[idx].on = !state.opts[idx].on;
+        save('opts', state.opts); renderOpts(); renderDoc();
+      };
     });
 
     box.querySelectorAll('input[data-idx]').forEach(el => {
@@ -597,7 +602,10 @@
         </tr>
       `;
     } else if (!activeOpts.length && !state.customs.length) {
-      html += `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:24px 8px;">시공 종류나 옵션을 선택하시면 예상 견적이 바로 계산됩니다.</td></tr>`;
+      html += `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:26px 8px;">
+        <div style="margin-bottom:10px;">시공 종류나 옵션을 선택하시면 예상 견적이 바로 계산됩니다.</div>
+        <button type="button" class="btn btn-blue" id="btnGoEditEmpty">+ 시공 종류 · 옵션 선택하기</button>
+      </td></tr>`;
     }
 
     if (activeOpts.length || state.customs.length) {
@@ -634,6 +642,8 @@
       `;
     }
     $('vRows').innerHTML = html;
+    const goEditBtn = $('btnGoEditEmpty');
+    if (goEditBtn) goEditBtn.onclick = () => setMode('edit');
     $('vTotalLabel').textContent = state.vatOn ? '총 시공 견적 금액 (부가세 포함)' : '총 시공 견적 금액 (부가세 별도)';
     $('vBreakdown').textContent = `기본 ${fmt(baseAmt)} + 옵션 ${fmt(optAmt)}`;
     $('vTotal').textContent = fmt(grand);
