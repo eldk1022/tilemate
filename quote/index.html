@@ -1,0 +1,789 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>타일메이트 | 공식 시공 견적서</title>
+<style>
+  :root {
+    --bg: #f3f1ec;
+    --card: #ffffff;
+    --card-sub: #f8f7f4;
+    --line: #e4e0d8;
+    --line-strong: #cfc9be;
+    --ink: #0f172a;
+    --muted: #5b6472;
+    --blue: #0052cc;
+    --blue-soft: #eef4ff;
+    --bronze: #8a6a3f;
+    --green: #0f766e;
+    --green-soft: #ecfdf5;
+    --red: #b91c1c;
+    --radius: 14px;
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0; padding: 0;
+    background: var(--bg); color: var(--ink);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, sans-serif;
+    line-height: 1.45;
+  }
+  body { padding-bottom: calc(36px + env(safe-area-inset-bottom)); }
+  .topbar {
+    position: sticky; top: 0; z-index: 30;
+    background: rgba(255,255,255,0.95);
+    backdrop-filter: blur(10px);
+    border-bottom: 1px solid var(--line);
+  }
+  .topbar-inner {
+    max-width: 1120px; margin: 0 auto;
+    padding: 10px 14px;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+    flex-wrap: wrap;
+  }
+  .brand { display: flex; align-items: baseline; gap: 7px; white-space: nowrap; }
+  .brand-word { font-weight: 800; font-size: 16px; letter-spacing: -0.02em; }
+  .brand-word .t { color: var(--ink); }
+  .brand-word .m { color: var(--blue); }
+  .brand-sub { font-size: 12.5px; color: var(--muted); font-weight: 600; }
+
+  .mode-switch {
+    display: inline-flex; background: var(--bg); padding: 3px;
+    border-radius: 999px; border: 1px solid var(--line);
+  }
+  .mode-btn {
+    border: 0; background: transparent; color: var(--muted);
+    font-size: 12.5px; font-weight: 700; padding: 7px 12px;
+    border-radius: 999px; cursor: pointer; min-height: 34px;
+  }
+  .mode-btn.active { background: var(--ink); color: #fff; }
+
+  .summary-strip { max-width: 1120px; margin: 12px auto 0; padding: 0 14px; }
+  .summary-bar {
+    background: var(--ink); color: #fff; border-radius: 12px;
+    padding: 12px 16px;
+    display: flex; align-items: center; justify-content: space-between; gap: 12px;
+    flex-wrap: wrap;
+  }
+  .summary-left .s-label { font-size: 11.5px; color: #94a3b8; }
+  .summary-left .s-total { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
+  .summary-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
+  .profit-pill {
+    background: rgba(16,185,129,0.18); color: #6ee7b7;
+    border: 1px solid rgba(110,231,183,0.35);
+    padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
+  }
+
+  .main-grid {
+    max-width: 1120px; margin: 12px auto 0; padding: 0 14px;
+    display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
+    gap: 14px; align-items: start;
+  }
+  .col { display: grid; gap: 12px; min-width: 0; }
+  @media (max-width: 860px) {
+    .main-grid { grid-template-columns: minmax(0, 1fr); }
+    body.view-doc .edit-col { display: none; }
+    body.view-edit .doc-col { display: none; }
+  }
+  body.share-mode .edit-col,
+  body.share-mode .summary-strip,
+  body.share-mode .no-share { display: none !important; }
+  body.share-mode .main-grid { grid-template-columns: minmax(0, 760px); justify-content: center; }
+
+  .card {
+    background: var(--card); border: 1px solid var(--line);
+    border-radius: var(--radius); padding: 15px;
+  }
+  .card-title {
+    margin: 0 0 10px; font-size: 14.5px; font-weight: 800;
+    display: flex; align-items: center; justify-content: space-between; gap: 8px;
+  }
+  .badge {
+    font-size: 11px; font-weight: 700; padding: 3px 8px;
+    border-radius: 999px; background: var(--blue-soft); color: var(--blue);
+  }
+  .grid-2 { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 8px; }
+  .grid-3 { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+  @media (max-width: 560px) {
+    .grid-2, .grid-3 { grid-template-columns: minmax(0, 1fr); }
+  }
+  label.field {
+    display: flex; flex-direction: column; gap: 4px;
+    font-size: 12px; color: var(--muted); font-weight: 600;
+  }
+  input[type="text"], input[type="number"], input[type="date"], textarea {
+    width: 100%; min-height: 40px; padding: 8px 10px;
+    border: 1px solid var(--line-strong); border-radius: 9px;
+    font-family: inherit; font-size: 13.5px; color: var(--ink); background: #fff;
+  }
+  input:focus, textarea:focus {
+    outline: 2px solid rgba(0,82,204,0.18); border-color: var(--blue);
+  }
+
+  .preset-sub { font-size: 11.5px; font-weight: 700; color: var(--muted); margin: 4px 0 6px; }
+  .preset-row { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 7px; margin-bottom: 10px; }
+  .preset-btn {
+    border: 1px solid var(--line-strong); background: var(--card-sub);
+    color: var(--ink); font-size: 12.5px; font-weight: 700;
+    padding: 8px 10px; border-radius: 9px; cursor: pointer; min-height: 42px; text-align: left;
+  }
+  .preset-btn.active { border-color: var(--blue); background: var(--blue-soft); color: var(--blue); }
+  .preset-btn small { display: block; font-size: 11px; font-weight: 500; color: var(--muted); }
+  .preset-btn.active small { color: #2b6cb0; }
+
+  .opt-list { display: grid; gap: 7px; }
+  .opt-row {
+    display: grid;
+    grid-template-columns: auto minmax(0, 1fr) 98px 92px;
+    align-items: center; gap: 8px;
+    padding: 9px 10px; border-radius: 10px;
+    border: 1px solid var(--line); background: var(--card-sub);
+  }
+  .opt-row.on { background: #fff; border-color: var(--blue); }
+  @media (max-width: 520px) {
+    .opt-row { grid-template-columns: auto minmax(0, 1fr); }
+    .opt-row .opt-price-wrap, .opt-row .opt-qty-wrap { grid-column: 2; }
+  }
+  .chk { width: 20px; height: 20px; accent-color: var(--blue); cursor: pointer; }
+  .opt-name { font-size: 13px; font-weight: 700; }
+  .opt-desc { font-size: 11px; color: var(--muted); }
+  .mini-input { min-height: 34px !important; padding: 4px 7px !important; font-size: 12.5px !important; text-align: right; }
+  .qty-box {
+    display: inline-flex; align-items: center; border: 1px solid var(--line-strong);
+    border-radius: 8px; background: #fff; overflow: hidden; height: 34px;
+  }
+  .qty-box button {
+    width: 28px; height: 100%; border: 0; background: transparent;
+    font-size: 15px; font-weight: 700; cursor: pointer; color: var(--ink);
+  }
+  .qty-box span { min-width: 32px; text-align: center; font-size: 12.5px; font-weight: 700; }
+
+  .custom-add-row {
+    display: grid; grid-template-columns: minmax(0, 1fr) 96px 64px auto; gap: 7px; margin-top: 8px;
+  }
+  @media (max-width: 520px) {
+    .custom-add-row { grid-template-columns: minmax(0, 1fr) 1fr; }
+  }
+  .btn {
+    min-height: 40px; padding: 0 13px; border-radius: 9px;
+    border: 1px solid var(--line-strong); background: #fff;
+    color: var(--ink); font-size: 13px; font-weight: 700; cursor: pointer;
+  }
+  .btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
+  .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
+
+  .profit-card { background: var(--green-soft); border: 1px solid #a7f3d0; }
+  .profit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
+  .stat-box { background: #fff; border: 1px solid #d1fae5; border-radius: 9px; padding: 9px 10px; }
+  .stat-box .k { font-size: 11px; color: var(--muted); font-weight: 600; }
+  .stat-box .v { font-size: 15.5px; font-weight: 800; margin-top: 2px; }
+  .stat-box .v.plus { color: var(--green); }
+  .stat-box .v.minus { color: var(--red); }
+
+  .doc {
+    background: #fff; border: 1px solid var(--line-strong);
+    border-radius: var(--radius); padding: 18px 16px;
+  }
+  .doc-head {
+    display: flex; justify-content: space-between; align-items: flex-start;
+    gap: 10px; padding-bottom: 10px; border-bottom: 2px solid var(--ink); flex-wrap: wrap;
+  }
+  .doc-title { font-size: 19px; font-weight: 800; letter-spacing: -0.02em; margin: 0; }
+  .doc-sub { font-size: 11.5px; color: var(--muted); margin-top: 2px; }
+  .doc-meta { text-align: right; font-size: 12px; color: var(--muted); }
+  .doc-meta strong { color: var(--ink); }
+  @media (max-width: 520px) { .doc-meta { text-align: left; } }
+
+  .doc-parties {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px;
+    padding: 10px 0; border-bottom: 1px solid var(--line); font-size: 12.5px;
+  }
+  .party-label { font-size: 11px; color: var(--muted); font-weight: 700; margin-bottom: 2px; }
+
+  table.qtable { width: 100%; border-collapse: collapse; margin-top: 10px; font-size: 12.5px; }
+  table.qtable th {
+    text-align: left; font-size: 11px; color: var(--muted); font-weight: 700;
+    padding: 7px 5px; border-bottom: 1px solid var(--line-strong); background: var(--card-sub);
+  }
+  table.qtable td { padding: 7px 5px; border-bottom: 1px solid var(--line); vertical-align: top; }
+  table.qtable .num { text-align: right; white-space: nowrap; font-variant-numeric: tabular-nums; }
+  .sec-row td {
+    background: #f8f7f4; font-weight: 700; font-size: 11.5px; color: var(--bronze); padding: 5px 7px;
+  }
+
+  .total-box {
+    margin-top: 12px; padding: 12px 14px; border-radius: 11px;
+    background: var(--ink); color: #fff;
+    display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap;
+  }
+  .total-box .tl { font-size: 12.5px; color: #cbd5e1; }
+  .total-box .tv { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
+
+  .standards {
+    margin-top: 12px; padding: 12px; border-radius: 10px;
+    background: var(--card-sub); border: 1px solid var(--line);
+  }
+  .standards-title { font-size: 12px; font-weight: 800; color: var(--ink); margin-bottom: 6px; }
+  .standards-grid {
+    display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 5px 10px;
+    font-size: 11.5px; color: var(--muted);
+  }
+  @media (max-width: 520px) { .standards-grid { grid-template-columns: minmax(0, 1fr); } }
+  .standards-grid div::before { content: "✓ "; color: var(--blue); font-weight: 800; }
+  .doc-note { margin-top: 10px; font-size: 11.5px; color: var(--muted); white-space: pre-line; }
+  .share-text-box {
+    margin-top: 10px; padding: 10px; border-radius: 9px;
+    background: var(--card-sub); border: 1px dashed var(--line-strong);
+    font-size: 12px; white-space: pre-wrap; user-select: all;
+  }
+  .action-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+
+  @media print {
+    body { background: #fff; padding: 0; }
+    .topbar, .summary-strip, .edit-col, .no-print { display: none !important; }
+    .main-grid { margin: 0; max-width: 100%; padding: 0; display: block; }
+    .doc { border: 0; padding: 0; }
+  }
+</style>
+</head>
+<body class="view-doc">
+
+<header class="topbar">
+  <div class="topbar-inner">
+    <div class="brand">
+      <div class="brand-word"><span class="t">TILE</span><span class="m">MATE</span></div>
+      <span class="brand-sub">공식 시공 견적서</span>
+    </div>
+    <div class="mode-switch">
+      <button type="button" class="mode-btn active" id="btnViewDoc">한눈에 견적서</button>
+      <button type="button" class="mode-btn" id="btnViewEdit">항목·단가 수정</button>
+      <button type="button" class="mode-btn" id="btnShareMode">공유 전용</button>
+    </div>
+  </div>
+</header>
+
+<div class="summary-strip">
+  <div class="summary-bar">
+    <div class="summary-left">
+      <div class="s-label" id="topBreakdown">기본 + 옵션 합계</div>
+      <div class="s-total" id="topTotal">0원</div>
+    </div>
+    <div class="summary-right">
+      <span class="profit-pill" id="topProfit">예상 순수익 +0원</span>
+    </div>
+  </div>
+</div>
+
+<main class="main-grid">
+  <div class="col doc-col" style="order:2;">
+    <section class="doc" id="quoteDoc">
+      <div class="doc-head">
+        <div>
+          <h1 class="doc-title">타일 시공 견적서</h1>
+          <div class="doc-sub">TILEMATE · 수입·대형 포세린·졸리컷 전문 시공팀</div>
+        </div>
+        <div class="doc-meta">
+          <div>견적일자: <strong id="vDate"></strong></div>
+          <div>문의: <strong>010-2613-7989</strong> · @tilemate_</div>
+        </div>
+      </div>
+
+      <div class="doc-parties">
+        <div>
+          <div class="party-label">수신 (발주처)</div>
+          <div id="vClient" style="font-weight:700;">-</div>
+          <div id="vSite" style="color:var(--muted);font-size:12px;margin-top:2px;">-</div>
+        </div>
+        <div>
+          <div class="party-label">시공팀 (발신)</div>
+          <div style="font-weight:700;">타일메이트 (TILEMATE)</div>
+          <div style="color:var(--muted);font-size:12px;margin-top:2px;">eldk1022.github.io/tilemate</div>
+        </div>
+      </div>
+
+      <table class="qtable">
+        <thead>
+          <tr>
+            <th>공정 · 품목</th>
+            <th class="num">수량/면적</th>
+            <th class="num">단가</th>
+            <th class="num">금액</th>
+          </tr>
+        </thead>
+        <tbody id="vRows"></tbody>
+      </table>
+
+      <div class="total-box">
+        <div>
+          <div class="tl" id="vTotalLabel">총 시공 견적 금액 (부가세 별도)</div>
+          <div style="font-size:11px;color:#94a3b8;margin-top:2px;" id="vBreakdown"></div>
+        </div>
+        <div class="tv" id="vTotal">0원</div>
+      </div>
+
+      <div class="standards">
+        <div class="standards-title">타일메이트 4대 시공 품질 기준 (기본 적용)</div>
+        <div class="standards-grid">
+          <div>레이저 레벨링 &amp; 평탄클립 전 현장 적용</div>
+          <div>도면 기준 사전 공정 · 줄눈 라인 협의</div>
+          <div>코너 비드 없는 정밀 졸리컷 · 매립 가공</div>
+          <div>시공 완료 후 1년 무상 하자보수 보증</div>
+        </div>
+      </div>
+
+      <div class="doc-note" id="vNote"></div>
+
+      <div class="action-row no-print">
+        <button type="button" class="btn btn-blue" id="btnToggleShareText">카톡/문자 복사용 텍스트</button>
+        <button type="button" class="btn" onclick="window.print()">인쇄 · PDF 저장</button>
+      </div>
+      <div class="share-text-box no-print" id="shareTextBox" style="display:none;"></div>
+    </section>
+  </div>
+
+  <div class="col edit-col" style="order:1;">
+    <section class="card">
+      <h2 class="card-title">1. 현장 · 수신처</h2>
+      <div class="grid-3">
+        <label class="field">수신처
+          <input type="text" id="clientName" placeholder="예: 에이치디자인 실장님">
+        </label>
+        <label class="field">현장명
+          <input type="text" id="siteName" placeholder="예: 노원구 중계동 욕실">
+        </label>
+        <label class="field">견적 일자
+          <input type="date" id="quoteDate">
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">
+        2. 기본 시공 (헤베 ㎡ · 소규모 1식 정액)
+        <span class="badge">부자재·에폭시 제외</span>
+      </h2>
+      <div class="preset-sub">욕실 · 넓은 바닥 (헤베 ㎡ 기준)</div>
+      <div class="preset-row" id="basePresets">
+        <button type="button" class="preset-btn" data-name="일반 욕실 기본 시공 (300×600 세라픽스)" data-sqm="24" data-price="38000" data-unit="㎡" data-days="1.5">
+          300×600 세라픽스
+          <small>㎡당 38,000원 · 24㎡=91.2만</small>
+        </button>
+        <button type="button" class="preset-btn" data-name="욕실 압착·에폭시 시공 (300×600 기준)" data-sqm="24" data-price="43000" data-unit="㎡" data-days="2">
+          300×600 에폭시·압착
+          <small>㎡당 43,000원 · 24㎡=103.2만</small>
+        </button>
+        <button type="button" class="preset-btn active" data-name="포세린 욕실 기본 시공 (600×600 기준)" data-sqm="24" data-price="46000" data-unit="㎡" data-days="2">
+          포세린 욕실 (600각)
+          <small>㎡당 46,000원 · 24㎡=110.4만</small>
+        </button>
+        <button type="button" class="preset-btn" data-name="대형 포세린 욕실 시공 (600×1200 기준)" data-sqm="24" data-price="55000" data-unit="㎡" data-days="2">
+          대형 욕실 (600×1200)
+          <small>㎡당 55,000원 · 24㎡=132만</small>
+        </button>
+        <button type="button" class="preset-btn" data-name="거실·주방 포세린 바닥 시공 (600각 기준)" data-sqm="43" data-price="41000" data-unit="㎡" data-days="3">
+          거실·주방 바닥
+          <small>㎡당 41,000원 · 43㎡=176.3만</small>
+        </button>
+      </div>
+      <div class="preset-sub">현관 · 주방 · 베란다 단독 시공 (1식 정액)</div>
+      <div class="preset-row" id="partPresets">
+        <button type="button" class="preset-btn" data-name="현관 바닥 타일 시공 (600각 기준)" data-sqm="1" data-price="210000" data-unit="식" data-days="0.5">
+          현관 바닥 (1식)
+          <small>평균 210,000원 (대형 26~31만)</small>
+        </button>
+        <button type="button" class="preset-btn" data-name="주방 벽 타일 시공 (미드웨이)" data-sqm="1" data-price="210000" data-unit="식" data-days="0.5">
+          주방 벽 (1식)
+          <small>평균 210,000원 (타공·졸리컷 별도)</small>
+        </button>
+        <button type="button" class="preset-btn" data-name="베란다 · 세탁실 바닥 구배 시공" data-sqm="1" data-price="260000" data-unit="식" data-days="1">
+          베란다 바닥 (1식)
+          <small>평균 260,000원 (2곳 42만~)</small>
+        </button>
+      </div>
+      <div class="grid-3">
+        <label class="field">기본 시공명
+          <input type="text" id="baseName">
+        </label>
+        <label class="field">수량 / 면적 (<span id="baseUnitLabel">㎡</span>)
+          <input type="number" id="baseSqm" min="1" step="0.5">
+        </label>
+        <label class="field">단가 (원)
+          <input type="number" id="basePrice" min="0" step="1000">
+        </label>
+      </div>
+    </section>
+
+    <section class="card">
+      <h2 class="card-title">
+        3. 별도 옵션 · 부분 공간 추가
+        <span class="badge">졸리컷 m당 4만</span>
+      </h2>
+      <div class="opt-list" id="optList"></div>
+
+      <div class="custom-add-row">
+        <input type="text" id="customName" placeholder="직접 추가 (예: 철거·방수)">
+        <input type="number" id="customPrice" placeholder="단가(원)" step="10000">
+        <input type="number" id="customQty" placeholder="수량" value="1" min="1">
+        <button type="button" class="btn btn-primary" id="btnAddCustom">+ 추가</button>
+      </div>
+      <div id="customList" class="opt-list" style="margin-top:8px;"></div>
+    </section>
+
+    <section class="card profit-card">
+      <h2 class="card-title">
+        4. 사장님 예상 손익 (공유 시 숨김)
+        <span class="badge" style="background:#fff;color:#0f766e;">기공35+조공20+식비4</span>
+      </h2>
+      <div class="grid-2">
+        <label class="field">투입 일수 (일)
+          <input type="number" id="workDays" min="0.5" step="0.5" value="2">
+        </label>
+        <label class="field">1일 식대·음료 (원)
+          <input type="number" id="mealCost" step="5000" value="40000">
+        </label>
+        <label class="field">기공 일당 (원)
+          <input type="number" id="wageMain" step="10000" value="350000">
+        </label>
+        <label class="field">조공 일당 (원)
+          <input type="number" id="wageSub" step="10000" value="200000">
+        </label>
+      </div>
+      <div class="profit-grid">
+        <div class="stat-box">
+          <div class="k">인건비 원가</div>
+          <div class="v" id="statCost">0원</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">예상 순수익</div>
+          <div class="v plus" id="statProfit">0원</div>
+        </div>
+        <div class="stat-box">
+          <div class="k">마진율</div>
+          <div class="v" id="statMargin">0%</div>
+        </div>
+      </div>
+      <div style="margin-top:8px;font-size:12.5px;">
+        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
+          <input type="checkbox" id="vatOn" class="chk"> 부가세(10%) 별도 합산 표시
+        </label>
+      </div>
+      <label class="field" style="margin-top:8px;">안내 메모
+        <textarea id="quoteNote" rows="2"></textarea>
+      </label>
+    </section>
+  </div>
+</main>
+
+<script>
+(function() {
+  const DEFAULT_OPTS = [
+    { id: 'jolly', name: '졸리컷 가공 · 정밀 마감', desc: '코너·젠다이·니치 연귀 가공 (미터당 4만)', unit: 'm', price: 40000, qty: 5, on: true },
+    { id: 'partition', name: '조적 파티션 · 젠다이 신설', desc: '조적 쌓기 및 타일 마감 포함', unit: '개소', price: 200000, qty: 1, on: false },
+    { id: 'tub_std', name: '일반 욕조 시공', desc: '욕조 수평 세팅 및 측면·주변부 마감', unit: '개소', price: 250000, qty: 1, on: false },
+    { id: 'tub_brick', name: '조적 욕조 시공', desc: '방수·조적·구배·타일 마감 일체', unit: '개소', price: 600000, qty: 1, on: false },
+    { id: 'basin', name: '타일 일체형 세면대 제작', desc: '대형 타일 재단·졸리컷 접합·배수 타공', unit: '개소', price: 350000, qty: 1, on: false },
+    { id: 'faucet', name: '매립수전 · 배관 타공 가공', desc: '원형/사각 정밀 타공', unit: '개소', price: 30000, qty: 2, on: false },
+    { id: 'remital', name: '레미탈 (시공 투입량)', desc: '현장 사용 수량 기준 (포당 10,000원)', unit: '포', price: 10000, qty: 6, on: true },
+    { id: 'entry', name: '현관 바닥 타일 시공 (부분 1식)', desc: '평균 21만 (1200×600 대형 26~31만)', unit: '식', price: 210000, qty: 1, on: false },
+    { id: 'kitchen', name: '주방 벽 타일 시공 (부분 1식)', desc: '평균 21만 (졸리컷·타공 옵션 별도)', unit: '식', price: 210000, qty: 1, on: false },
+    { id: 'veranda', name: '베란다 · 세탁실 바닥 (부분 1식)', desc: '구배 포함 평균 26만 (앞뒤 2곳 42만~)', unit: '식', price: 260000, qty: 1, on: false }
+  ];
+
+  const today = new Date().toISOString().slice(0, 10);
+  const KEY = 'tm_quote_v8_';
+
+  const load = (k, def) => {
+    try {
+      const v = localStorage.getItem(KEY + k);
+      return v !== null ? JSON.parse(v) : def;
+    } catch (e) { return def; }
+  };
+  const save = (k, val) => {
+    try { localStorage.setItem(KEY + k, JSON.stringify(val)); } catch (e) {}
+  };
+
+  let state = {
+    clientName: load('clientName', '인테리어 실장님'),
+    siteName: load('siteName', '아파트 30평대 욕실 1칸'),
+    quoteDate: load('quoteDate', today),
+    baseName: load('baseName', '포세린 욕실 기본 시공 (600×600 기준)'),
+    baseSqm: load('baseSqm', 24),
+    basePrice: load('basePrice', 46000),
+    baseUnit: load('baseUnit', '㎡'),
+    opts: load('opts', DEFAULT_OPTS),
+    customs: load('customs', []),
+    workDays: load('workDays', 2),
+    mealCost: load('mealCost', 40000),
+    wageMain: load('wageMain', 350000),
+    wageSub: load('wageSub', 200000),
+    vatOn: load('vatOn', false),
+    quoteNote: load('quoteNote', '• 타일 자재 및 에폭시·본드 등 부자재는 현장 제공 기준입니다.\n• 현장 바탕면 상태 및 추가 공정 발생 시 사전 협의 후 진행합니다.')
+  };
+
+  const fmt = n => Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원';
+  const $ = id => document.getElementById(id);
+
+  $('clientName').value = state.clientName;
+  $('siteName').value = state.siteName;
+  $('quoteDate').value = state.quoteDate;
+  $('baseName').value = state.baseName;
+  $('baseSqm').value = state.baseSqm;
+  $('basePrice').value = state.basePrice;
+  $('baseUnitLabel').textContent = state.baseUnit || '㎡';
+  $('workDays').value = state.workDays;
+  $('mealCost').value = state.mealCost;
+  $('wageMain').value = state.wageMain;
+  $('wageSub').value = state.wageSub;
+  $('vatOn').checked = state.vatOn;
+  $('quoteNote').value = state.quoteNote;
+
+  function renderOpts() {
+    const box = $('optList');
+    box.innerHTML = '';
+    state.opts.forEach((o, idx) => {
+      const row = document.createElement('div');
+      row.className = 'opt-row' + (o.on ? ' on' : '');
+      row.innerHTML = `
+        <input type="checkbox" class="chk" ${o.on ? 'checked' : ''} data-idx="${idx}">
+        <div>
+          <div class="opt-name">${o.name}</div>
+          <div class="opt-desc">${o.desc}</div>
+        </div>
+        <div class="opt-price-wrap">
+          <input type="number" class="mini-input" value="${o.price}" step="5000" data-pidx="${idx}" aria-label="단가">
+        </div>
+        <div class="opt-qty-wrap">
+          <div class="qty-box">
+            <button type="button" data-qdec="${idx}">−</button>
+            <span>${o.qty}${o.unit}</span>
+            <button type="button" data-qinc="${idx}">+</button>
+          </div>
+        </div>
+      `;
+      box.appendChild(row);
+    });
+
+    box.querySelectorAll('input[data-idx]').forEach(el => {
+      el.onchange = e => {
+        state.opts[+e.target.dataset.idx].on = e.target.checked;
+        save('opts', state.opts); renderOpts(); renderDoc();
+      };
+    });
+    box.querySelectorAll('input[data-pidx]').forEach(el => {
+      el.oninput = e => {
+        state.opts[+e.target.dataset.pidx].price = Number(e.target.value) || 0;
+        save('opts', state.opts); renderDoc();
+      };
+    });
+    box.querySelectorAll('button[data-qdec]').forEach(el => {
+      el.onclick = e => {
+        const o = state.opts[+e.target.dataset.qdec];
+        o.qty = Math.max(1, o.qty - 1);
+        save('opts', state.opts); renderOpts(); renderDoc();
+      };
+    });
+    box.querySelectorAll('button[data-qinc]').forEach(el => {
+      el.onclick = e => {
+        const o = state.opts[+e.target.dataset.qinc];
+        o.qty += 1;
+        save('opts', state.opts); renderOpts(); renderDoc();
+      };
+    });
+  }
+
+  function renderCustoms() {
+    const box = $('customList');
+    box.innerHTML = '';
+    state.customs.forEach((c, idx) => {
+      const row = document.createElement('div');
+      row.className = 'opt-row on';
+      row.innerHTML = `
+        <button type="button" class="btn" style="min-height:30px;padding:0 8px;font-size:11.5px;" data-cdel="${idx}">삭제</button>
+        <div class="opt-name">${c.name}</div>
+        <div style="text-align:right;font-size:12.5px;font-weight:700;">${fmt(c.price)}</div>
+        <div style="text-align:right;font-size:12.5px;">× ${c.qty}</div>
+      `;
+      box.appendChild(row);
+    });
+    box.querySelectorAll('button[data-cdel]').forEach(el => {
+      el.onclick = e => {
+        state.customs.splice(+e.target.dataset.cdel, 1);
+        save('customs', state.customs); renderCustoms(); renderDoc();
+      };
+    });
+  }
+
+  function renderDoc() {
+    $('vDate').textContent = state.quoteDate || today;
+    $('vClient').textContent = state.clientName || '-';
+    $('vSite').textContent = state.siteName ? '현장: ' + state.siteName : '';
+    $('vNote').textContent = state.quoteNote || '';
+
+    const unit = state.baseUnit || '㎡';
+    const baseAmt = (Number(state.baseSqm) || 0) * (Number(state.basePrice) || 0);
+    let optAmt = 0;
+    const activeOpts = state.opts.filter(o => o.on);
+    activeOpts.forEach(o => optAmt += (Number(o.price) || 0) * (Number(o.qty) || 0));
+    state.customs.forEach(c => optAmt += (Number(c.price) || 0) * (Number(c.qty) || 0));
+
+    const supply = baseAmt + optAmt;
+    const vat = state.vatOn ? Math.round(supply * 0.1) : 0;
+    const grand = supply + vat;
+
+    let html = `
+      <tr class="sec-row"><td colspan="4">기본 시공 (${unit === '식' ? '소규모 1식 정액' : '헤베 기준'})</td></tr>
+      <tr>
+        <td>${state.baseName}</td>
+        <td class="num">${state.baseSqm}${unit}</td>
+        <td class="num">${fmt(state.basePrice)}</td>
+        <td class="num"><strong>${fmt(baseAmt)}</strong></td>
+      </tr>
+    `;
+
+    if (activeOpts.length || state.customs.length) {
+      html += `<tr class="sec-row"><td colspan="4">별도 옵션 · 추가 공정</td></tr>`;
+      activeOpts.forEach(o => {
+        const sub = (Number(o.price) || 0) * (Number(o.qty) || 0);
+        html += `
+          <tr>
+            <td>${o.name}</td>
+            <td class="num">${o.qty}${o.unit}</td>
+            <td class="num">${fmt(o.price)}</td>
+            <td class="num"><strong>${fmt(sub)}</strong></td>
+          </tr>
+        `;
+      });
+      state.customs.forEach(c => {
+        const sub = (Number(c.price) || 0) * (Number(c.qty) || 0);
+        html += `
+          <tr>
+            <td>${c.name}</td>
+            <td class="num">${c.qty}식</td>
+            <td class="num">${fmt(c.price)}</td>
+            <td class="num"><strong>${fmt(sub)}</strong></td>
+          </tr>
+        `;
+      });
+    }
+    if (state.vatOn) {
+      html += `
+        <tr>
+          <td colspan="3" style="text-align:right;color:var(--muted);">부가가치세 (10%)</td>
+          <td class="num"><strong>${fmt(vat)}</strong></td>
+        </tr>
+      `;
+    }
+    $('vRows').innerHTML = html;
+    $('vTotalLabel').textContent = state.vatOn ? '총 시공 견적 금액 (부가세 포함)' : '총 시공 견적 금액 (부가세 별도)';
+    $('vBreakdown').textContent = `기본 ${fmt(baseAmt)} + 옵션 ${fmt(optAmt)}`;
+    $('vTotal').textContent = fmt(grand);
+
+    $('topBreakdown').textContent = `기본 ${fmt(baseAmt)} + 옵션 ${fmt(optAmt)} (${state.vatOn ? '부가세 포함' : '부가세 별도'})`;
+    $('topTotal').textContent = fmt(grand);
+
+    const cost = (Number(state.workDays) || 0) * ((Number(state.wageMain) || 0) + (Number(state.wageSub) || 0) + (Number(state.mealCost) || 0));
+    const profit = supply - cost;
+    const margin = supply > 0 ? Math.round((profit / supply) * 100) : 0;
+    $('statCost').textContent = fmt(cost);
+    $('statProfit').textContent = (profit >= 0 ? '+' : '') + fmt(profit);
+    $('statProfit').className = 'v ' + (profit >= 0 ? 'plus' : 'minus');
+    $('statMargin').textContent = margin + '%';
+    $('topProfit').textContent = `예상 순수익 ${profit >= 0 ? '+' : ''}${fmt(profit)} (${margin}%)`;
+
+    let txt = `[타일메이트 시공 견적서]\n`;
+    txt += `• 수신: ${state.clientName} / 현장: ${state.siteName}\n`;
+    txt += `• 일자: ${state.quoteDate}\n\n`;
+    txt += `[기본 시공]\n- ${state.baseName}: ${state.baseSqm}${unit} × ${fmt(state.basePrice)} = ${fmt(baseAmt)}\n`;
+    if (activeOpts.length || state.customs.length) {
+      txt += `\n[별도 옵션]\n`;
+      activeOpts.forEach(o => txt += `- ${o.name} (${o.qty}${o.unit}): ${fmt(o.price * o.qty)}\n`);
+      state.customs.forEach(c => txt += `- ${c.name} (${c.qty}식): ${fmt(c.price * c.qty)}\n`);
+    }
+    txt += `\n▶ 합계: ${fmt(grand)} (${state.vatOn ? '부가세 포함' : '부가세 별도'})\n`;
+    txt += `\n※ 레이저 레벨링·평탄클립 기본 적용 · 1년 하자보수 보증\n문의: 타일메이트 010-2613-7989`;
+    $('shareTextBox').textContent = txt;
+  }
+
+  ['clientName','siteName','quoteDate','baseName','baseSqm','basePrice','workDays','mealCost','wageMain','wageSub','quoteNote'].forEach(id => {
+    $(id).oninput = e => {
+      state[id] = e.target.type === 'number' ? Number(e.target.value) : e.target.value;
+      save(id, state[id]);
+      renderDoc();
+    };
+  });
+  $('vatOn').onchange = e => {
+    state.vatOn = e.target.checked;
+    save('vatOn', state.vatOn);
+    renderDoc();
+  };
+
+  document.querySelectorAll('#basePresets .preset-btn, #partPresets .preset-btn').forEach(btn => {
+    btn.onclick = () => {
+      document.querySelectorAll('#basePresets .preset-btn, #partPresets .preset-btn').forEach(b => b.classList.remove('active'));
+      btn.classList.add('active');
+      state.baseName = btn.dataset.name;
+      state.baseSqm = Number(btn.dataset.sqm);
+      state.basePrice = Number(btn.dataset.price);
+      state.baseUnit = btn.dataset.unit || '㎡';
+      if (btn.dataset.days) {
+        state.workDays = Number(btn.dataset.days);
+        $('workDays').value = state.workDays;
+        save('workDays', state.workDays);
+      }
+      $('baseName').value = state.baseName;
+      $('baseSqm').value = state.baseSqm;
+      $('basePrice').value = state.basePrice;
+      $('baseUnitLabel').textContent = state.baseUnit;
+      save('baseName', state.baseName);
+      save('baseSqm', state.baseSqm);
+      save('basePrice', state.basePrice);
+      save('baseUnit', state.baseUnit);
+      renderDoc();
+    };
+  });
+
+  $('btnAddCustom').onclick = () => {
+    const name = $('customName').value.trim();
+    const price = Number($('customPrice').value) || 0;
+    const qty = Math.max(1, Number($('customQty').value) || 1);
+    if (!name) return;
+    state.customs.push({ name, price, qty });
+    save('customs', state.customs);
+    $('customName').value = '';
+    $('customPrice').value = '';
+    $('customQty').value = '1';
+    renderCustoms(); renderDoc();
+  };
+
+  const setMode = mode => {
+    document.body.classList.remove('view-doc', 'view-edit', 'share-mode');
+    $('btnViewDoc').classList.remove('active');
+    $('btnViewEdit').classList.remove('active');
+    $('btnShareMode').classList.remove('active');
+    if (mode === 'doc') {
+      document.body.classList.add('view-doc');
+      $('btnViewDoc').classList.add('active');
+    } else if (mode === 'edit') {
+      document.body.classList.add('view-edit');
+      $('btnViewEdit').classList.add('active');
+    } else {
+      document.body.classList.add('view-doc', 'share-mode');
+      $('btnShareMode').classList.add('active');
+    }
+  };
+  $('btnViewDoc').onclick = () => setMode('doc');
+  $('btnViewEdit').onclick = () => setMode('edit');
+  $('btnShareMode').onclick = () => setMode('share');
+
+  $('btnToggleShareText').onclick = () => {
+    const box = $('shareTextBox');
+    box.style.display = box.style.display === 'none' ? 'block' : 'none';
+  };
+
+  renderOpts();
+  renderCustoms();
+  renderDoc();
+})();
+</script>
+</body>
+</html>
