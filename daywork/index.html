@@ -429,7 +429,7 @@
   ];
 
   const today = new Date().toISOString().slice(0, 10);
-  const KEY = 'tm_daywork_v5_';
+  const KEY = 'tm_daywork_v7_';
   const load = (k, def) => {
     try { const v = localStorage.getItem(KEY + k); return v !== null ? JSON.parse(v) : def; } catch (e) { return def; }
   };
@@ -653,13 +653,18 @@
       });
     }
     if (!html) {
-      html = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:20px 8px;">인력 또는 경비 항목을 선택해 주세요.</td></tr>`;
+      html = `<tr><td colspan="4" style="text-align:center;color:var(--muted);padding:26px 8px;">
+        <div style="margin-bottom:10px;">아직 선택된 인력·경비 항목이 없습니다.</div>
+        <button type="button" class="btn btn-blue" id="btnGoEditEmpty">+ 인력 · 경비 선택하기</button>
+      </td></tr>`;
     }
     if (state.vatOn && supply > 0) {
       html += `<tr><td colspan="3" style="text-align:right;color:var(--muted);">공급가액 소계</td><td class="num">${fmt(supply)}</td></tr>
                <tr><td colspan="3" style="text-align:right;color:var(--muted);">부가가치세 (10%)</td><td class="num">${fmt(vat)}</td></tr>`;
     }
     $('vRows').innerHTML = html;
+    const goEditBtn = $('btnGoEditEmpty');
+    if (goEditBtn) goEditBtn.onclick = () => setMode('edit');
 
     const vatLabel = state.vatOn ? '부가세 포함' : '부가세 별도';
     $('vTotalSub').textContent = `인건비 ${fmt(laborAmt)} + 경비 ${fmt(expAmt)} (${vatLabel})`;
