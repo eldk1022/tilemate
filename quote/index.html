@@ -475,7 +475,7 @@
   ];
 
   const today = new Date().toISOString().slice(0, 10);
-  const KEY = 'tm_quote_web_v6_';
+  const KEY = 'tm_quote_web_v7_';
 
   const load = (k, def) => {
     try {
@@ -501,7 +501,7 @@
     opts: load('opts', DEFAULT_OPTS),
     customs: load('customs', []),
     vatOn: load('vatOn', false),
-    quoteNote: load('quoteNote', '• 타일 자재 및 에폭시·본드 등 부자재는 현장 제공 기준입니다.\n• 현장 바탕면 상태 및 추가 공정 발생 시 사전 협의 후 진행합니다.')
+    quoteNote: load('quoteNote', '• 타일 자재 및 에폭시·본드 등 부자재는 현장 제공 기준입니다.\n• 현장 여건(바탕면 상태·난이도·추가 공정 등)에 따라 시공 금액은 조율 및 변경될 수 있습니다.')
   };
 
   const fmt = n => Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원';
@@ -540,13 +540,27 @@
     $('livingSqmWrap').style.display = 'inline-flex';
     $('masterSqmWrap').style.display = 'inline-flex';
     $('floorSqmWrap').style.display = 'inline-flex';
+    const lSqm = Number(state.livingSqm) || 0;
+    const mSqm = Number(state.masterSqm) || 0;
+    const fSqm = Number(state.floorSqm) || 0;
     document.querySelectorAll('#livingPresets .preset-btn').forEach(btn => {
+      const p = Number(btn.dataset.price) || 0;
+      const sm = btn.querySelector('small');
+      if (sm) sm.innerHTML = lSqm > 0 ? `㎡당 ${p.toLocaleString('ko-KR')}원<br><strong style="color:var(--blue);">= ${Math.round(p*lSqm).toLocaleString('ko-KR')}원</strong>` : `㎡당 ${p.toLocaleString('ko-KR')}원`;
       btn.classList.toggle('active', !!(state.living && state.living.name === btn.dataset.name));
     });
     document.querySelectorAll('#masterPresets .preset-btn').forEach(btn => {
+      const p = Number(btn.dataset.price) || 0;
+      const sm = btn.querySelector('small');
+      if (sm) sm.innerHTML = mSqm > 0 ? `㎡당 ${p.toLocaleString('ko-KR')}원<br><strong style="color:var(--blue);">= ${Math.round(p*mSqm).toLocaleString('ko-KR')}원</strong>` : `㎡당 ${p.toLocaleString('ko-KR')}원`;
       btn.classList.toggle('active', !!(state.master && state.master.name === btn.dataset.name));
     });
     document.querySelectorAll('#partPresets .preset-btn').forEach(btn => {
+      if (btn.dataset.id === 'floor') {
+        const p = Number(btn.dataset.price) || 0;
+        const sm = btn.querySelector('small');
+        if (sm) sm.innerHTML = fSqm > 0 ? `㎡당 ${p.toLocaleString('ko-KR')}원<br><strong style="color:var(--blue);">= ${Math.round(p*fSqm).toLocaleString('ko-KR')}원</strong>` : `㎡당 ${p.toLocaleString('ko-KR')}원`;
+      }
       btn.classList.toggle('active', state.parts.some(p => p.id === btn.dataset.id));
     });
   }
@@ -741,6 +755,7 @@
     el.oninput = e => {
       state[id] = e.target.type === 'number' ? Number(e.target.value) : e.target.value;
       save(id, state[id]);
+      if (id === 'livingSqm' || id === 'masterSqm' || id === 'floorSqm') renderBases();
       renderDoc();
     };
   });
