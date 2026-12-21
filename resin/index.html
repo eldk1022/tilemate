@@ -1,0 +1,849 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<title>타일메이트 | 레진 조색·마감 가이드</title>
+<meta property="og:type" content="website">
+<meta property="og:title" content="타일메이트 | 졸리컷 레진 조색 · 마감 가이드 (16종)">
+<meta property="og:description" content="소량(1스푼)·보통(1/3컵)·대량(1컵) 손계량 레시피와 타일별 조색·사포 마감 팁">
+<meta property="og:image" content="https://eldk1022.github.io/tilemate/resin/og-resin.png">
+<meta property="og:url" content="https://eldk1022.github.io/tilemate/resin/">
+<style>
+  :root {
+    --bg: #f6f6f3;
+    --card: #ffffff;
+    --text: #18181b;
+    --muted: #64748b;
+    --border: #e4e4df;
+    --accent: #0052cc;
+    --accent-soft: #eef4ff;
+    --warm: #8a6a3f;
+    --warm-soft: #f9f5ee;
+    --dark-chip: #1e293b;
+    --shadow: 0 2px 10px rgba(24, 24, 27, 0.05);
+  }
+  * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+  html, body {
+    margin: 0;
+    padding: 0;
+    background: var(--bg);
+    color: var(--text);
+    font-family: Pretendard, -apple-system, BlinkMacSystemFont, "Apple SD Gothic Neo", "Noto Sans KR", sans-serif;
+    line-height: 1.5;
+  }
+  body {
+    padding-bottom: calc(40px + env(safe-area-inset-bottom));
+  }
+  .wrap {
+    max-width: 1040px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+  header {
+    background: #fff;
+    border-bottom: 1px solid var(--border);
+    position: sticky;
+    top: 0;
+    z-index: 30;
+  }
+  .header-top {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+    padding: 12px 0 10px;
+  }
+  .brand {
+    display: flex;
+    flex-direction: column;
+    gap: 1px;
+    min-width: 0;
+  }
+  .brand-mark {
+    font-size: 12px;
+    font-weight: 800;
+    letter-spacing: 0.14em;
+    color: var(--accent);
+  }
+  .brand-title {
+    font-size: 17px;
+    font-weight: 800;
+    color: var(--text);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+  }
+  .share-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--text);
+    font-size: 13px;
+    font-weight: 700;
+    padding: 8px 12px;
+    border-radius: 10px;
+    cursor: pointer;
+    flex-shrink: 0;
+    min-height: 40px;
+    display: inline-flex;
+    align-items: center;
+    gap: 5px;
+  }
+  .share-btn:active { background: var(--bg); }
+
+  .controls {
+    padding: 8px 0 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+  }
+  .amt-row {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 6px;
+  }
+  .amt-btn {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    color: var(--muted);
+    border-radius: 10px;
+    padding: 8px 6px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+    min-height: 44px;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    line-height: 1.25;
+  }
+  .amt-btn span.sub {
+    font-size: 11px;
+    font-weight: 500;
+    opacity: 0.85;
+  }
+  .amt-btn.active {
+    background: var(--accent);
+    border-color: var(--accent);
+    color: #fff;
+  }
+  .filter-row {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    min-width: 0;
+  }
+  .cats {
+    display: flex;
+    gap: 6px;
+    overflow-x: auto;
+    scrollbar-width: none;
+    flex: 1;
+    min-width: 0;
+    padding-bottom: 2px;
+  }
+  .cats::-webkit-scrollbar { display: none; }
+  .cat-btn {
+    border: 1px solid var(--border);
+    background: #fff;
+    color: var(--muted);
+    border-radius: 999px;
+    padding: 7px 12px;
+    font-size: 12.5px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    min-height: 36px;
+    flex-shrink: 0;
+  }
+  .cat-btn.active {
+    background: var(--dark-chip);
+    border-color: var(--dark-chip);
+    color: #fff;
+  }
+  .yellow-toggle {
+    border: 1px solid #e5d2a7;
+    background: var(--warm-soft);
+    color: var(--warm);
+    border-radius: 999px;
+    padding: 7px 11px;
+    font-size: 12px;
+    font-weight: 700;
+    white-space: nowrap;
+    cursor: pointer;
+    min-height: 36px;
+    flex-shrink: 0;
+  }
+  .yellow-toggle.active {
+    background: #d97706;
+    border-color: #d97706;
+    color: #fff;
+  }
+
+  .search-wrap {
+    margin: 14px 0 10px;
+    display: flex;
+    gap: 8px;
+    align-items: center;
+  }
+  .search-input {
+    width: 100%;
+    height: 44px;
+    border: 1px solid var(--border);
+    border-radius: 12px;
+    background: #fff;
+    padding: 0 14px;
+    font-size: 14px;
+    color: var(--text);
+    outline: none;
+  }
+  .search-input:focus { border-color: var(--accent); }
+
+  .rule-banner {
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 12px 14px;
+    margin-bottom: 14px;
+    font-size: 13px;
+    color: #334155;
+  }
+  .rule-banner strong { color: var(--text); }
+  .size-scale {
+    margin-top: 6px;
+    font-size: 12px;
+    color: var(--muted);
+    background: var(--bg);
+    padding: 7px 10px;
+    border-radius: 8px;
+  }
+
+  .grid {
+    display: grid;
+    grid-template-columns: 1fr;
+    gap: 14px;
+  }
+  @media (min-width: 680px) {
+    .grid { grid-template-columns: repeat(2, 1fr); }
+  }
+  @media (min-width: 980px) {
+    .grid { grid-template-columns: repeat(3, 1fr); }
+  }
+
+  .tile-card {
+    background: var(--card);
+    border: 1px solid var(--border);
+    border-radius: 16px;
+    overflow: hidden;
+    box-shadow: var(--shadow);
+    display: flex;
+    flex-direction: column;
+  }
+  .tile-head {
+    display: flex;
+    gap: 12px;
+    padding: 12px;
+    align-items: center;
+    border-bottom: 1px solid #f1f1ec;
+  }
+  .tile-img {
+    width: 78px;
+    height: 78px;
+    border-radius: 12px;
+    object-fit: cover;
+    border: 1px solid var(--border);
+    flex-shrink: 0;
+    cursor: zoom-in;
+  }
+  .tile-meta {
+    min-width: 0;
+    flex: 1;
+  }
+  .tile-title {
+    font-size: 15.5px;
+    font-weight: 800;
+    color: var(--text);
+    margin: 0 0 6px;
+    line-height: 1.3;
+  }
+  .badges {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 5px;
+  }
+  .badge {
+    font-size: 11.5px;
+    font-weight: 700;
+    padding: 3px 8px;
+    border-radius: 6px;
+    background: var(--bg);
+    color: #334155;
+  }
+  .badge.base-white { background: #f1f5f9; color: #0f172a; }
+  .badge.base-clear { background: #e0f2fe; color: #0369a1; }
+  .badge.base-mix { background: #ede9fe; color: #5b21b6; }
+  .badge.grit { background: var(--warm-soft); color: var(--warm); }
+
+  .tile-body {
+    padding: 12px;
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    flex: 1;
+  }
+  .active-recipe {
+    background: var(--accent-soft);
+    border: 1px solid #cfe0ff;
+    border-radius: 11px;
+    padding: 10px 12px;
+  }
+  .active-recipe .lbl {
+    font-size: 11.5px;
+    font-weight: 800;
+    color: var(--accent);
+    margin-bottom: 3px;
+  }
+  .active-recipe .val {
+    font-size: 14.5px;
+    font-weight: 700;
+    color: #0f172a;
+    line-height: 1.4;
+  }
+  .other-recipes {
+    display: flex;
+    flex-direction: column;
+    gap: 3px;
+    font-size: 12px;
+    color: var(--muted);
+    padding: 0 2px;
+  }
+  .yellow-box {
+    background: #fffbeb;
+    border: 1px solid #fde68a;
+    border-radius: 9px;
+    padding: 7px 10px;
+    font-size: 12.5px;
+    color: #92400e;
+    display: none;
+  }
+  .yellow-box.show { display: block; }
+  .tips {
+    border-top: 1px dashed var(--border);
+    padding-top: 8px;
+    display: flex;
+    flex-direction: column;
+    gap: 5px;
+    font-size: 12.5px;
+    color: #334155;
+  }
+  .tips strong { color: var(--text); }
+
+  .share-box {
+    margin-top: 20px;
+    background: #fff;
+    border: 1px solid var(--border);
+    border-radius: 14px;
+    padding: 14px;
+    display: none;
+  }
+  .share-box.show { display: block; }
+  .share-box p {
+    margin: 0 0 8px;
+    font-size: 13px;
+    font-weight: 700;
+  }
+  .share-url {
+    width: 100%;
+    height: 40px;
+    border: 1px solid var(--border);
+    border-radius: 9px;
+    padding: 0 10px;
+    font-size: 13px;
+    background: var(--bg);
+    color: var(--text);
+  }
+
+  footer {
+    margin-top: 24px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--muted);
+  }
+  footer a { color: var(--accent); text-decoration: none; font-weight: 700; }
+
+  .modal {
+    position: fixed;
+    inset: 0;
+    background: rgba(15, 23, 42, 0.85);
+    display: none;
+    align-items: center;
+    justify-content: center;
+    z-index: 60;
+    padding: 20px;
+  }
+  .modal.open { display: flex; }
+  .modal-inner {
+    background: #fff;
+    border-radius: 16px;
+    max-width: 440px;
+    width: 100%;
+    overflow: hidden;
+  }
+  .modal-inner img {
+    width: 100%;
+    aspect-ratio: 1 / 1;
+    object-fit: cover;
+    display: block;
+  }
+  .modal-cap {
+    padding: 12px 14px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    gap: 10px;
+    font-size: 14px;
+    font-weight: 700;
+  }
+  .modal-close {
+    border: 1px solid var(--border);
+    background: var(--bg);
+    border-radius: 8px;
+    padding: 6px 12px;
+    font-size: 13px;
+    font-weight: 700;
+    cursor: pointer;
+  }
+</style>
+</head>
+<body>
+<header>
+  <div class="wrap">
+    <div class="header-top">
+      <div class="brand">
+        <span class="brand-mark">TILEMATE</span>
+        <span class="brand-title">졸리컷 레진 조색 · 마감 가이드</span>
+      </div>
+      <button class="share-btn" id="btnShare" type="button">🔗 팀 공유</button>
+    </div>
+    <div class="controls">
+      <div class="amt-row" role="group" aria-label="작업 양 선택">
+        <button class="amt-btn" data-amt="small" type="button">소량<span class="sub">큰 1스푼</span></button>
+        <button class="amt-btn active" data-amt="medium" type="button">보통<span class="sub">종이컵 1/3</span></button>
+        <button class="amt-btn" data-amt="large" type="button">대량<span class="sub">종이컵 1컵</span></button>
+      </div>
+      <div class="filter-row">
+        <div class="cats" id="catRow">
+          <button class="cat-btn active" data-cat="all" type="button">전체 16</button>
+          <button class="cat-btn" data-cat="white" type="button">화이트·베이지</button>
+          <button class="cat-btn" data-cat="grey" type="button">그레이·스톤</button>
+          <button class="cat-btn" data-cat="dark" type="button">다크·차콜</button>
+          <button class="cat-btn" data-cat="pattern" type="button">마블·우드·테라조</button>
+        </div>
+        <button class="yellow-toggle" id="btnYellow" type="button">🟡 옐로우 대체</button>
+      </div>
+    </div>
+  </div>
+</header>
+
+<main class="wrap">
+  <div class="search-wrap">
+    <input class="search-input" id="searchInput" type="search" placeholder="타일 이름이나 색감 검색 (예: 이모션, 쿨그레이, 우드, 마블)">
+  </div>
+
+  <div class="rule-banner">
+    <strong>기본 순서:</strong> 경화제 빼고 ① 밝은 색 먼저 섞기 → ② 어두운 색(브라운·블랙·블루) 조금씩 찍어 톤 깎기! (대량은 주제만 먼저 조색 후 1/3컵씩 덜어서 경화제 섞기)
+    <div class="size-scale">크기 감 잡기: <strong>먼지만큼 &lt; 좁쌀 1알 &lt; 참깨 1알 &lt; 팥알 1개 &lt; 강낭콩 1개</strong></div>
+  </div>
+
+  <div class="grid" id="tileGrid"></div>
+
+  <div class="share-box" id="shareBox">
+    <p>팀 카톡방에 아래 주소를 복사해 붙여넣으세요</p>
+    <input class="share-url" id="shareUrlInput" type="text" readonly value="https://eldk1022.github.io/tilemate/resin/" onclick="this.select()">
+  </div>
+
+  <footer>
+    <div>타일메이트 현장 공유용 매뉴얼 · <a href="https://eldk1022.github.io/tilemate/" target="_blank" rel="noopener">tilemate 홈페이지</a></div>
+  </footer>
+</main>
+
+<div class="modal" id="imgModal">
+  <div class="modal-inner">
+    <img id="modalImg" src="" alt="">
+    <div class="modal-cap">
+      <span id="modalTitle"></span>
+      <button class="modal-close" id="modalClose" type="button">닫기</button>
+    </div>
+  </div>
+</div>
+
+<script>
+const TILES = [
+  {
+    id: 1,
+    name: "1. 이모션 화이트 (국민 포세린)",
+    cat: "white",
+    img: "tiles/01_emotion_white.jpg",
+    base: "티타늄 화이트",
+    baseType: "white",
+    grit: "무광 #200→#400",
+    small: "아이보리 참깨 1알 + 블랙·브라운 먼지만큼",
+    medium: "아이보리 팥알 1개 + 블랙·브라운 좁쌀 1알",
+    large: "아이보리 강낭콩 1개 + 블랙·브라운 참깨 1알",
+    yellow: "아이보리 대신 옐로우 (소량 먼지 / 보통 좁쌀 1알 / 대량 참깨 1알)",
+    point: "전구색/주광색에 따라 색이 확 바뀌니 욕실 불을 켜고 자투리에서 비교하세요. 아이보리만 넣으면 누래지니 블랙·브라운 극소량이 핵심!",
+    sand: "무광 포세린이라 물 묻혀 #200 → #400 핸드패드로 광만 살짝 죽여주세요."
+  },
+  {
+    id: 2,
+    name: "2. 퓨어 화이트 (순백색)",
+    cat: "white",
+    img: "tiles/02_pure_white.jpg",
+    base: "티타늄 화이트",
+    baseType: "white",
+    grit: "무광 #400 / 유광 #1500",
+    small: "색소 없이 티타늄 화이트 그대로 (미색 시 아이보리 먼지)",
+    medium: "색소 없이 티타늄 화이트 그대로 (미색 시 아이보리 좁쌀 1알)",
+    large: "색소 없이 티타늄 화이트 그대로 (미색 시 아이보리 참깨 1알)",
+    yellow: "",
+    point: "하얀 타일에 클리어 베이스 쓰면 칙칙해지니 무조건 화이트 베이스! 사포질할 때 속살(비스킷) 비치지 않게 주의하세요.",
+    sand: "무광은 #200 → #400, 유광은 #400 → #800 → #1500 습식 연마!"
+  },
+  {
+    id: 3,
+    name: "3. 내추럴 아이보리 (우유·크림)",
+    cat: "white",
+    img: "tiles/03_ivory.jpg",
+    base: "티타늄 화이트",
+    baseType: "white",
+    grit: "무광 #200→#400",
+    small: "아이보리 참깨 1~2알",
+    medium: "아이보리 팥알 1~2개",
+    large: "아이보리 강낭콩 1~2개",
+    yellow: "소량 먼지 / 보통 좁쌀 1~2알 / 대량 참깨 1알",
+    point: "레진이 굳으면 살짝 더 밝아 보여서, 조색 시 타일보다 아주 미세하게 반 톤만 진하게 맞추면 마른 뒤 딱 떨어져요.",
+    sand: "물 묻혀 #200 → #400으로 모서리 턱만 부드럽게 잡아주세요."
+  },
+  {
+    id: 4,
+    name: "4. 스톤 웜 아이보리",
+    cat: "white",
+    img: "tiles/04_stone_ivory.jpg",
+    base: "티타늄 화이트",
+    baseType: "white",
+    grit: "무광 #200→#400",
+    small: "아이보리 참깨 1~2알 + 베이지 좁쌀 1~2알",
+    medium: "아이보리 팥알 1~2개 + 베이지 참깨 2알",
+    large: "아이보리 강낭콩 1~2개 + 베이지 팥알 1개",
+    yellow: "옐로우(소량 좁쌀 / 보통 참깨 1알 / 대량 팥알 반 개) + 브라운 먼지만큼",
+    point: "표면에 미세한 모래 알갱이가 있어서 완전 단색보다 베이지로 살짝 톤을 눌러줘야 모서리만 붕 뜨지 않아요.",
+    sand: "논슬립/스톤 질감이라 #200 → #400으로 광택 없이 매트하게 끝내세요."
+  },
+  {
+    id: 5,
+    name: "5. 크림 라임스톤 (돌 무늬)",
+    cat: "white",
+    img: "tiles/05_limestone.jpg",
+    base: "티타늄 화이트",
+    baseType: "white",
+    grit: "무광 #200→#400",
+    small: "아이보리 참깨 2알 + 베이지 좁쌀 2알 + 브라운 먼지만큼",
+    medium: "아이보리 팥알 2개 + 베이지 참깨 2알 + 브라운 좁쌀 1알",
+    large: "아이보리 강낭콩 2개 + 베이지 팥알 1개 + 브라운 참깨 1알",
+    yellow: "옐로우(소량 좁쌀 / 보통 참깨 1알 / 대량 팥알 반 개) + 브라운 절반",
+    point: "돌 무늬가 섞여 있을 땐 밝은 부분에 맞추면 선이 도드라져 보여요. 중간 어두운 얼룩 톤에 맞추면 시선이 안 걸려요.",
+    sand: "#200 → #400 습식 마감 (굳기 전에 테이프를 떼야 돌 요철에 레진이 안 남아요)."
+  },
+  {
+    id: 6,
+    name: "6. 트래버틴 · 샌드 베이지",
+    cat: "white",
+    img: "tiles/06_travertine.jpg",
+    base: "티타늄 화이트",
+    baseType: "white",
+    grit: "무광 #200→#400",
+    small: "베이지 참깨 2알 + 브라운 참깨 1알",
+    medium: "베이지 팥알 2개 + 브라운 참깨 2~3알",
+    large: "베이지 강낭콩 2개 + 브라운 팥알 1~2개",
+    yellow: "옐로우(소량 좁쌀 2알 / 보통 참깨 1~2알 / 대량 팥알 1개) + 브라운 동일",
+    point: "줄무늬가 있는 트래버틴은 밝은 줄 말고 두 걸음 떨어져 봤을 때의 평균 베이지 톤에 맞추는 게 감쪽같아요.",
+    sand: "무광 트래버틴은 #200 → #400, 반광(라파토)이면 #600~#800까지 살짝!"
+  },
+  {
+    id: 7,
+    name: "7. 스톤 라이트 그레이",
+    cat: "grey",
+    img: "tiles/07_stone_lgrey.jpg",
+    base: "티타늄 화이트",
+    baseType: "white",
+    grit: "무광 #200→#400",
+    small: "블랙 좁쌀 1~2알 + 아이보리 좁쌀 1알",
+    medium: "블랙 참깨 1~2알 + 아이보리 참깨 1알",
+    large: "블랙 팥알 1개 + 아이보리 팥알 반 개",
+    yellow: "아이보리 대신 옐로우(소량 먼지 / 보통 좁쌀 1알 / 대량 참깨 반 알)",
+    point: "화이트+블랙만 섞으면 페인트처럼 쨍한 회색이 돼요. 아이보리 소량을 꼭 넣어야 모래알 돌 질감에 부드럽게 묻힙니다.",
+    sand: "#200 → #400 습식 사포로 매트하게 눌러주세요."
+  },
+  {
+    id: 8,
+    name: "8. 연한 뉴트럴 스톤 그레이",
+    cat: "grey",
+    img: "tiles/08_neutral_grey.jpg",
+    base: "화이트 (짙으면 클리어 반반)",
+    baseType: "mix",
+    grit: "무광 #200→#400",
+    small: "블랙 좁쌀 2알 + 아이보리 좁쌀 1알",
+    medium: "블랙 참깨 2알 + 아이보리 참깨 1알",
+    large: "블랙 팥알 1개 + 아이보리 팥알 반 개",
+    yellow: "아이보리 대신 옐로우(소량 먼지 / 보통 좁쌀 1알 / 대량 참깨 반 알)",
+    point: "젠다이·선반처럼 눈높이에 걸리는 곳은 타일보다 반 톤만 어둡게 맞춰야 흰 선이 안 떠 보이고 한 덩어리처럼 보여요.",
+    sand: "#200 → #400으로 미세 라운드를 살짝만 죽여야 깨짐도 없고 이음매도 사라집니다."
+  },
+  {
+    id: 9,
+    name: "9. 스톤 미디엄 그레이",
+    cat: "grey",
+    img: "tiles/09_stone_mgrey.jpg",
+    base: "클리어 2 : 화이트 1",
+    baseType: "mix",
+    grit: "무광 #200→#400",
+    small: "블랙 좁쌀 2알 + 브라운 먼지만큼",
+    medium: "블랙 팥알 반 개 + 브라운 좁쌀 1알",
+    large: "블랙 강낭콩 반 개 + 브라운 참깨 1알",
+    yellow: "",
+    point: "중간 회색부터는 화이트만 쓰면 뿌옇게 뜰 수 있어 클리어 비중을 높여야 묵직한 돌 색감이 살아요.",
+    sand: "물 묻혀 #200 → #400 마감 (건식으로 갈면 회색 레진이 하얗게 뜰 수 있으니 꼭 습식!)."
+  },
+  {
+    id: 10,
+    name: "10. 따뜻한 웜그레이 · 그레이지",
+    cat: "grey",
+    img: "tiles/10_warm_grey.jpg",
+    base: "티타늄 화이트",
+    baseType: "white",
+    grit: "무광 #200→#400",
+    small: "베이지 참깨 1알 + 블랙·브라운 좁쌀 1~2알씩",
+    medium: "베이지 팥알 1개 + 블랙·브라운 참깨 1~2알씩",
+    large: "베이지 강낭콩 1개 + 블랙·브라운 팥알 1개씩",
+    yellow: "베이지 대신 옐로우(소량 좁쌀 / 보통 참깨 반 알 / 대량 팥알 반 개)",
+    point: "웜그레이인데 블랙을 먼저 많이 넣으면 시멘트 색이 돼요. 베이지부터 푼 뒤 블랙·브라운을 넣어야 고급스러운 그레이지가 나옵니다.",
+    sand: "#200 → #400 습식 마감."
+  },
+  {
+    id: 11,
+    name: "11. 차가운 쿨그레이 · 시멘트",
+    cat: "grey",
+    img: "tiles/11_cool_grey.jpg",
+    base: "연하면 화이트 / 짙으면 클리어",
+    baseType: "clear",
+    grit: "무광 #200→#400",
+    small: "블랙 좁쌀 2~3알 + 블루 먼지만큼",
+    medium: "블랙 참깨 2~3알 + 블루 좁쌀 1알",
+    large: "블랙 팥알 1~2개 + 블루 참깨 반 알",
+    yellow: "",
+    point: "브라운·베이지 절대 금지! 차가운 시멘트 톤에 갈색이 들어가면 칙칙해져요. 블루를 극소량만 넣어 서늘한 느낌을 맞추세요.",
+    sand: "물 묻혀 #200 → #400 마감."
+  },
+  {
+    id: 12,
+    name: "12. 스톤 다크 그레이",
+    cat: "dark",
+    img: "tiles/12_stone_dgrey.jpg",
+    base: "엑스트라 클리어",
+    baseType: "clear",
+    grit: "무광 #400",
+    small: "블랙 참깨 2알 + 브라운 좁쌀 1~2알",
+    medium: "블랙 팥알 2개 + 브라운 참깨 1~2알",
+    large: "블랙 강낭콩 2개 + 브라운 팥알 1개",
+    yellow: "",
+    point: "어두운 타일일수록 자른 단면이 밝으면 티가 많이 나요. 자른 단면 바로 밑까지 빈틈없이 채우고 약간 더 어둡게 조색하세요.",
+    sand: "#400 위주로 가볍게 (짙은 색을 거친 사포로 오래 갈면 표면이 하얗게 긁혀 보일 수 있음)."
+  },
+  {
+    id: 13,
+    name: "13. 다크 차콜 · 바살티나",
+    cat: "dark",
+    img: "tiles/13_basaltina.jpg",
+    base: "엑스트라 클리어",
+    baseType: "clear",
+    grit: "무광 #400",
+    small: "블랙 참깨 2알 + 브라운 좁쌀 2알",
+    medium: "블랙 팥알 2개 + 브라운 참깨 2알",
+    large: "블랙 강낭콩 2개 + 브라운 팥알 1개",
+    yellow: "",
+    point: "완전 순블랙은 플라스틱처럼 떠 보여요. 브라운을 조금 섞어야 현무암 특유의 자연스러운 먹색이 살아납니다.",
+    sand: "물 충분히 묻혀 #400으로 살살 마감 (마찰열 백화 현상 주의)."
+  },
+  {
+    id: 14,
+    name: "14. 테라조 (도끼다시 패턴)",
+    cat: "pattern",
+    img: "tiles/14_terrazzo.jpg",
+    base: "티타늄 화이트",
+    baseType: "white",
+    grit: "무광 #200→#400",
+    small: "아이보리 참깨 1알 + 블랙 먼지만큼",
+    medium: "아이보리 팥알 1개 + 블랙 좁쌀 1알",
+    large: "아이보리 강낭콩 1개 + 블랙 참깨 1알",
+    yellow: "아이보리 대신 옐로우(소량 먼지 / 보통 좁쌀 1알 / 대량 참깨 반 알)",
+    point: "큰 돌 알갱이 색이 아니라 가장 면적이 넓은 바탕 배경색에 맞춰야 코너 전체가 자연스럽게 이어집니다.",
+    sand: "무광 테라조 #200 → #400, 유광 연마 테라조면 #800 → #1500까지!"
+  },
+  {
+    id: 15,
+    name: "15. 우드 (오크) 타일",
+    cat: "pattern",
+    img: "tiles/15_wood_oak.jpg",
+    base: "오크 화이트 / 월넛 클리어",
+    baseType: "mix",
+    grit: "무광 #200→#400",
+    small: "베이지 참깨 2알 + 브라운 참깨 1알",
+    medium: "베이지 팥알 2개 + 브라운 참깨 2~3알",
+    large: "베이지 강낭콩 2개 + 브라운 팥알 1~2개",
+    yellow: "옐로우(소량 좁쌀 1~2알 / 보통 참깨 1~2알 / 대량 팥알 1개) + 브라운 약간 늘리기",
+    point: "나무결 중 밝은 면보다 중간~어두운 나뭇결 톤에 맞추면 코너 각이 훨씬 깔끔하고 고급스러워요.",
+    sand: "나뭇결 요철이 있어 경화 전 테이프 떼기가 중요! #200 → #400 가볍게 마감."
+  },
+  {
+    id: 16,
+    name: "16. 칼라카타 골드 · 비앙코 마블",
+    cat: "pattern",
+    img: "tiles/16_calacatta.jpg",
+    base: "클리어 2 : 화이트 1 (반투명)",
+    baseType: "mix",
+    grit: "유광 #400→#1500",
+    small: "칼라카타: 아이보리 참깨 1알 / 비앙코: 블랙 먼지만큼",
+    medium: "칼라카타: 아이보리 팥알 1개 / 비앙코: 블랙 좁쌀 1알",
+    large: "칼라카타: 아이보리 강낭콩 1개 / 비앙코: 블랙 참깨 1알",
+    yellow: "칼라카타일 때 아이보리 대신 옐로우(소량 먼지 / 보통 좁쌀 1알 / 대량 참깨 반 알)",
+    point: "유광 마블은 완전 불투명보다 클리어를 섞어 살짝 반투명하게 만들어야 대리석 깊이감이 그대로 이어져요.",
+    sand: "유광 타일이 많으므로 물 묻혀 #400 → #800 → #1500(필요 시 #3000)까지 광택을 꼭 올려주세요!"
+  }
+];
+
+let curAmt = sessionStorage.getItem("tm_resin_amt") || "medium";
+let curCat = sessionStorage.getItem("tm_resin_cat") || "all";
+let showYellow = sessionStorage.getItem("tm_resin_yellow") === "1";
+
+const amtLabel = {
+  small: "소량 · 큰 1스푼 기준",
+  medium: "보통 · 종이컵 1/3컵 기준",
+  large: "대량 · 종이컵 1컵 기준"
+};
+
+function render() {
+  const q = document.getElementById("searchInput").value.trim().toLowerCase();
+  const grid = document.getElementById("tileGrid");
+  const filtered = TILES.filter(t => {
+    const catOk = curCat === "all" || t.cat === curCat;
+    const qOk = !q || t.name.toLowerCase().includes(q) || t.point.toLowerCase().includes(q) || t.base.toLowerCase().includes(q);
+    return catOk && qOk;
+  });
+
+  grid.innerHTML = filtered.map(t => {
+    const baseCls = t.baseType === "white" ? "base-white" : (t.baseType === "clear" ? "base-clear" : "base-mix");
+    const others = [];
+    if (curAmt !== "small") others.push(`<span>• 소량(1스푼): ${t.small}</span>`);
+    if (curAmt !== "medium") others.push(`<span>• 보통(1/3컵): ${t.medium}</span>`);
+    if (curAmt !== "large") others.push(`<span>• 대량(1컵): ${t.large}</span>`);
+
+    return `
+      <article class="tile-card">
+        <div class="tile-head">
+          <img class="tile-img" src="${t.img}" alt="${t.name}" data-title="${t.name}">
+          <div class="tile-meta">
+            <h2 class="tile-title">${t.name}</h2>
+            <div class="badges">
+              <span class="badge ${baseCls}">${t.base}</span>
+              <span class="badge grit">${t.grit}</span>
+            </div>
+          </div>
+        </div>
+        <div class="tile-body">
+          <div class="active-recipe">
+            <div class="lbl">${amtLabel[curAmt]}</div>
+            <div class="val">${t[curAmt]}</div>
+          </div>
+          <div class="other-recipes">${others.join("")}</div>
+          ${t.yellow ? `<div class="yellow-box ${showYellow ? "show" : ""}"><strong>🟡 옐로우 대체:</strong> ${t.yellow}</div>` : ""}
+          <div class="tips">
+            <div><strong>조색 포인트:</strong> ${t.point}</div>
+            <div><strong>사포 마감:</strong> ${t.sand}</div>
+          </div>
+        </div>
+      </article>
+    `;
+  }).join("");
+
+  document.querySelectorAll(".tile-img").forEach(img => {
+    img.addEventListener("click", () => {
+      document.getElementById("modalImg").src = img.src;
+      document.getElementById("modalTitle").textContent = img.dataset.title;
+      document.getElementById("imgModal").classList.add("open");
+    });
+  });
+}
+
+document.querySelectorAll(".amt-btn").forEach(btn => {
+  btn.classList.toggle("active", btn.dataset.amt === curAmt);
+  btn.addEventListener("click", () => {
+    curAmt = btn.dataset.amt;
+    sessionStorage.setItem("tm_resin_amt", curAmt);
+    document.querySelectorAll(".amt-btn").forEach(b => b.classList.toggle("active", b === btn));
+    render();
+  });
+});
+
+document.querySelectorAll(".cat-btn").forEach(btn => {
+  btn.classList.toggle("active", btn.dataset.cat === curCat);
+  btn.addEventListener("click", () => {
+    curCat = btn.dataset.cat;
+    sessionStorage.setItem("tm_resin_cat", curCat);
+    document.querySelectorAll(".cat-btn").forEach(b => b.classList.toggle("active", b === btn));
+    render();
+  });
+});
+
+const btnYellow = document.getElementById("btnYellow");
+btnYellow.classList.toggle("active", showYellow);
+btnYellow.addEventListener("click", () => {
+  showYellow = !showYellow;
+  sessionStorage.setItem("tm_resin_yellow", showYellow ? "1" : "0");
+  btnYellow.classList.toggle("active", showYellow);
+  render();
+});
+
+document.getElementById("searchInput").addEventListener("input", render);
+
+document.getElementById("btnShare").addEventListener("click", async () => {
+  const url = "https://eldk1022.github.io/tilemate/resin/";
+  if (navigator.share) {
+    try {
+      await navigator.share({
+        title: "타일메이트 | 졸리컷 레진 조색·마감 가이드",
+        text: "현장에서 타일 보고 바로 맞춰 쓰는 16종 레진 조색·사포 마감 가이드예요.",
+        url
+      });
+      return;
+    } catch (_) {}
+  }
+  const box = document.getElementById("shareBox");
+  box.classList.toggle("show");
+  if (box.classList.contains("show")) {
+    box.scrollIntoView({ behavior: "smooth", block: "nearest" });
+    document.getElementById("shareUrlInput").select();
+  }
+});
+
+document.getElementById("modalClose").addEventListener("click", () => {
+  document.getElementById("imgModal").classList.remove("open");
+});
+document.getElementById("imgModal").addEventListener("click", (e) => {
+  if (e.target.id === "imgModal") document.getElementById("imgModal").classList.remove("open");
+});
+
+render();
+</script>
+</body>
+</html>
