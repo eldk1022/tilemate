@@ -4,6 +4,13 @@
 <meta charset="UTF-8" />
 <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
 <title>타일메이트 | 품(일당) 시공 견적서</title>
+<meta property="og:type" content="website">
+<meta property="og:site_name" content="타일메이트 · TILEMATE">
+<meta property="og:title" content="타일메이트 | 품(일당) 시공 견적서">
+<meta property="og:description" content="수입·대형 포세린 타일 전문 시공 | 품(일당) 견적을 확인해 주세요.">
+<meta property="og:image" content="https://eldk1022.github.io/tilemate/daywork/og-daywork.png">
+<meta property="og:image:width" content="1200">
+<meta property="og:image:height" content="630">
 <style>
   :root {
     --bg: #f3f1ec;
@@ -496,14 +503,23 @@
   $('quoteNote').value = state.quoteNote;
 
   $('btnMakeShareLink').onclick = () => {
-    const payload = {
-      cn: state.clientName, sn: state.siteName, qd: state.quoteDate,
-      rl: state.roles.filter(r => r.on).map(r => ({ i: r.id, q: r.qty, p: r.price })),
-      ex: state.exps.filter(e => e.on).map(e => ({ i: e.id, q: e.qty, p: e.price })),
-      cs: state.customs.map(c => ({ n: c.name, p: c.price, q: c.qty })),
-      vt: state.vatOn ? 1 : 0, nt: state.quoteNote
-    };
-    const url = 'https://eldk1022.github.io/tilemate/daywork/?q=' + encodePayload(payload);
+    const defNote = '• 타일 및 접착제·줄눈재·레미탈 등 자재는 현장 제공 기준입니다.\n• 현장 상황(작업 난이도·바탕면·추가 인력/일수 등)에 따라 금액은 조율 및 변경될 수 있습니다.';
+    const payload = {};
+    if (state.clientName) payload.cn = state.clientName;
+    if (state.siteName) payload.sn = state.siteName;
+    if (state.quoteDate && state.quoteDate !== today) payload.qd = state.quoteDate;
+    const rl = state.roles.filter(r => r.on).map(r => ({ i: r.id, q: r.qty, p: r.price }));
+    if (rl.length) payload.rl = rl;
+    const ex = state.exps.filter(e => e.on).map(e => ({ i: e.id, q: e.qty, p: e.price }));
+    if (ex.length) payload.ex = ex;
+    const cs = state.customs.map(c => ({ n: c.name, p: c.price, q: c.qty }));
+    if (cs.length) payload.cs = cs;
+    if (state.vatOn) payload.vt = 1;
+    if (state.quoteNote && state.quoteNote.trim() !== defNote) payload.nt = state.quoteNote;
+    const hasData = Object.keys(payload).length > 0;
+    const url = hasData
+      ? 'https://eldk1022.github.io/tilemate/daywork/?q=' + encodePayload(payload)
+      : 'https://eldk1022.github.io/tilemate/daywork/';
     $('shareLinkWrap').style.display = 'block';
     const inp = $('shareLinkInput');
     inp.value = url;
