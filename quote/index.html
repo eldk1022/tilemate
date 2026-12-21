@@ -68,12 +68,6 @@
   .summary-left .s-label { font-size: 11.5px; color: #94a3b8; }
   .summary-left .s-total { font-size: 21px; font-weight: 800; font-variant-numeric: tabular-nums; }
   .summary-right { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; }
-  .profit-pill {
-    background: rgba(16,185,129,0.18); color: #6ee7b7;
-    border: 1px solid rgba(110,231,183,0.35);
-    padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
-  }
-
   .main-grid {
     max-width: 1120px; margin: 12px auto 0; padding: 0 14px;
     display: grid; grid-template-columns: minmax(0, 1.05fr) minmax(0, 0.95fr);
@@ -88,7 +82,9 @@
   body.share-mode .edit-col,
   body.share-mode .summary-strip,
   body.share-mode .no-share { display: none !important; }
-  body.client-locked .mode-switch { display: none !important; }
+
+
+
   body.share-mode .main-grid { grid-template-columns: minmax(0, 760px); justify-content: center; }
 
   .card {
@@ -172,9 +168,6 @@
   }
   .btn-primary { background: var(--ink); color: #fff; border-color: var(--ink); }
   .btn-blue { background: var(--blue); color: #fff; border-color: var(--blue); }
-
-  .profit-card { background: var(--green-soft); border: 1px solid #a7f3d0; }
-  .profit-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; margin-top: 8px; }
   .stat-box { background: #fff; border: 1px solid #d1fae5; border-radius: 9px; padding: 9px 10px; }
   .stat-box .k { font-size: 11px; color: var(--muted); font-weight: 600; }
   .stat-box .v { font-size: 15.5px; font-weight: 800; margin-top: 2px; }
@@ -257,8 +250,8 @@
     </div>
     <div class="mode-switch">
       <button type="button" class="mode-btn active" id="btnViewDoc">한눈에 견적서</button>
-      <button type="button" class="mode-btn" id="btnViewEdit">항목·단가 수정</button>
-      <button type="button" class="mode-btn" id="btnShareMode">공유 전용</button>
+      <button type="button" class="mode-btn" id="btnViewEdit">직접 견적 맞춰보기</button>
+      
     </div>
   </div>
 </header>
@@ -268,9 +261,6 @@
     <div class="summary-left">
       <div class="s-label" id="topBreakdown">기본 + 옵션 합계</div>
       <div class="s-total" id="topTotal">0원</div>
-    </div>
-    <div class="summary-right">
-      <span class="profit-pill" id="topProfit">예상 순수익 +0원</span>
     </div>
   </div>
 </div>
@@ -335,14 +325,12 @@
       <div class="doc-note" id="vNote"></div>
 
       <div class="action-row no-print no-share">
-        <button type="button" class="btn btn-blue" id="btnMakeShareLink">고객용 링크 만들기 (웹 주소)</button>
         <button type="button" class="btn" id="btnToggleShareText">카톡/문자 복사용 텍스트</button>
         <button type="button" class="btn" onclick="window.print()">인쇄 · PDF 저장</button>
       </div>
       <div class="action-row no-print" id="clientPrintRow" style="display:none;">
         <button type="button" class="btn btn-blue" onclick="window.print()">인쇄 · PDF 저장</button>
       </div>
-      <div class="share-text-box no-print no-share" id="shareLinkBox" style="display:none;"></div>
       <div class="share-text-box no-print no-share" id="shareTextBox" style="display:none;"></div>
     </section>
   </div>
@@ -414,7 +402,7 @@
           <input type="number" id="baseSqm" min="1" step="0.5">
         </label>
         <label class="field">단가 (원)
-          <input type="number" id="basePrice" min="0" step="1000">
+          <input type="number" id="basePrice" min="0" step="1000" readonly style="background:#f1f5f9;">
         </label>
       </div>
     </section>
@@ -433,49 +421,6 @@
         <button type="button" class="btn btn-primary" id="btnAddCustom">+ 추가</button>
       </div>
       <div id="customList" class="opt-list" style="margin-top:8px;"></div>
-    </section>
-
-    <section class="card profit-card">
-      <h2 class="card-title">
-        4. 사장님 예상 손익 (공유 시 숨김)
-        <span class="badge" style="background:#fff;color:#0f766e;">기공35+조공20+식비4</span>
-      </h2>
-      <div class="grid-2">
-        <label class="field">투입 일수 (일)
-          <input type="number" id="workDays" min="0.5" step="0.5" value="2">
-        </label>
-        <label class="field">1일 식대·음료 (원)
-          <input type="number" id="mealCost" step="5000" value="40000">
-        </label>
-        <label class="field">기공 일당 (원)
-          <input type="number" id="wageMain" step="10000" value="350000">
-        </label>
-        <label class="field">조공 일당 (원)
-          <input type="number" id="wageSub" step="10000" value="200000">
-        </label>
-      </div>
-      <div class="profit-grid">
-        <div class="stat-box">
-          <div class="k">인건비 원가</div>
-          <div class="v" id="statCost">0원</div>
-        </div>
-        <div class="stat-box">
-          <div class="k">예상 순수익</div>
-          <div class="v plus" id="statProfit">0원</div>
-        </div>
-        <div class="stat-box">
-          <div class="k">마진율</div>
-          <div class="v" id="statMargin">0%</div>
-        </div>
-      </div>
-      <div style="margin-top:8px;font-size:12.5px;">
-        <label style="display:inline-flex;align-items:center;gap:6px;cursor:pointer;font-weight:600;">
-          <input type="checkbox" id="vatOn" class="chk"> 부가세(10%) 별도 합산 표시
-        </label>
-      </div>
-      <label class="field" style="margin-top:8px;">안내 메모
-        <textarea id="quoteNote" rows="2"></textarea>
-      </label>
     </section>
   </div>
 </main>
@@ -496,7 +441,7 @@
   ];
 
   const today = new Date().toISOString().slice(0, 10);
-  const KEY = 'tm_quote_v8_';
+  const KEY = 'tm_quote_web_v1_';
 
   const load = (k, def) => {
     try {
@@ -518,10 +463,6 @@
     baseUnit: load('baseUnit', '㎡'),
     opts: load('opts', DEFAULT_OPTS),
     customs: load('customs', []),
-    workDays: load('workDays', 2),
-    mealCost: load('mealCost', 40000),
-    wageMain: load('wageMain', 350000),
-    wageSub: load('wageSub', 200000),
     vatOn: load('vatOn', false),
     quoteNote: load('quoteNote', '• 타일 자재 및 에폭시·본드 등 부자재는 현장 제공 기준입니다.\n• 현장 바탕면 상태 및 추가 공정 발생 시 사전 협의 후 진행합니다.')
   };
@@ -536,12 +477,10 @@
   $('baseSqm').value = state.baseSqm;
   $('basePrice').value = state.basePrice;
   $('baseUnitLabel').textContent = state.baseUnit || '㎡';
-  $('workDays').value = state.workDays;
-  $('mealCost').value = state.mealCost;
-  $('wageMain').value = state.wageMain;
-  $('wageSub').value = state.wageSub;
-  $('vatOn').checked = state.vatOn;
-  $('quoteNote').value = state.quoteNote;
+  const vatEl = $('vatOn');
+  if (vatEl) vatEl.checked = state.vatOn;
+  const noteEl = $('quoteNote');
+  if (noteEl) noteEl.value = state.quoteNote;
 
   function renderOpts() {
     const box = $('optList');
@@ -687,15 +626,6 @@
     $('topBreakdown').textContent = `기본 ${fmt(baseAmt)} + 옵션 ${fmt(optAmt)} (${state.vatOn ? '부가세 포함' : '부가세 별도'})`;
     $('topTotal').textContent = fmt(grand);
 
-    const cost = (Number(state.workDays) || 0) * ((Number(state.wageMain) || 0) + (Number(state.wageSub) || 0) + (Number(state.mealCost) || 0));
-    const profit = supply - cost;
-    const margin = supply > 0 ? Math.round((profit / supply) * 100) : 0;
-    $('statCost').textContent = fmt(cost);
-    $('statProfit').textContent = (profit >= 0 ? '+' : '') + fmt(profit);
-    $('statProfit').className = 'v ' + (profit >= 0 ? 'plus' : 'minus');
-    $('statMargin').textContent = margin + '%';
-    $('topProfit').textContent = `예상 순수익 ${profit >= 0 ? '+' : ''}${fmt(profit)} (${margin}%)`;
-
     let txt = `[타일메이트 시공 견적서]\n`;
     txt += `• 수신: ${state.clientName} / 현장: ${state.siteName}\n`;
     txt += `• 일자: ${state.quoteDate}\n\n`;
@@ -710,14 +640,16 @@
     $('shareTextBox').textContent = txt;
   }
 
-  ['clientName','siteName','quoteDate','baseName','baseSqm','basePrice','workDays','mealCost','wageMain','wageSub','quoteNote'].forEach(id => {
-    $(id).oninput = e => {
+  ['clientName','siteName','quoteDate','baseName','baseSqm','basePrice','quoteNote'].forEach(id => {
+    const el = $(id);
+    if (!el) return;
+    el.oninput = e => {
       state[id] = e.target.type === 'number' ? Number(e.target.value) : e.target.value;
       save(id, state[id]);
       renderDoc();
     };
   });
-  $('vatOn').onchange = e => {
+  if (vatEl) vatEl.onchange = e => {
     state.vatOn = e.target.checked;
     save('vatOn', state.vatOn);
     renderDoc();
@@ -731,11 +663,7 @@
       state.baseSqm = Number(btn.dataset.sqm);
       state.basePrice = Number(btn.dataset.price);
       state.baseUnit = btn.dataset.unit || '㎡';
-      if (btn.dataset.days) {
-        state.workDays = Number(btn.dataset.days);
-        $('workDays').value = state.workDays;
-        save('workDays', state.workDays);
-      }
+      
       $('baseName').value = state.baseName;
       $('baseSqm').value = state.baseSqm;
       $('basePrice').value = state.basePrice;
@@ -765,21 +693,16 @@
     document.body.classList.remove('view-doc', 'view-edit', 'share-mode');
     $('btnViewDoc').classList.remove('active');
     $('btnViewEdit').classList.remove('active');
-    $('btnShareMode').classList.remove('active');
     if (mode === 'doc') {
       document.body.classList.add('view-doc');
       $('btnViewDoc').classList.add('active');
     } else if (mode === 'edit') {
       document.body.classList.add('view-edit');
       $('btnViewEdit').classList.add('active');
-    } else {
-      document.body.classList.add('view-doc', 'share-mode');
-      $('btnShareMode').classList.add('active');
     }
   };
   $('btnViewDoc').onclick = () => setMode('doc');
   $('btnViewEdit').onclick = () => setMode('edit');
-  $('btnShareMode').onclick = () => setMode('share');
 
   const encodePayload = obj => {
     const json = JSON.stringify(obj);
@@ -792,8 +715,9 @@
     return JSON.parse(decodeURIComponent(escape(atob(b64))));
   };
 
-  let isClientView = false;
-  const qParam = new URLSearchParams(location.search).get('q');
+  const params = new URLSearchParams(location.search);
+  let isClientView = params.get('client') === '1';
+  const qParam = params.get('q');
   if (qParam) {
     try {
       const p = decodePayload(qParam);
@@ -819,20 +743,6 @@
     } catch (e) {}
   }
 
-  $('btnMakeShareLink').onclick = () => {
-    const payload = {
-      cn: state.clientName, sn: state.siteName, qd: state.quoteDate,
-      bn: state.baseName, bs: state.baseSqm, bp: state.basePrice, bu: state.baseUnit || '㎡',
-      ao: state.opts.filter(o => o.on).map(o => ({ i: o.id, q: o.qty, p: o.price })),
-      cs: state.customs.map(c => ({ n: c.name, p: c.price, q: c.qty })),
-      vt: state.vatOn ? 1 : 0, nt: state.quoteNote
-    };
-    const url = 'https://eldk1022.github.io/tilemate/quote/?q=' + encodePayload(payload);
-    const box = $('shareLinkBox');
-    box.style.display = 'block';
-    box.textContent = '아래 주소를 길게 눌러 복사한 뒤 실장님께 보내세요:\n' + url;
-  };
-
   $('btnToggleShareText').onclick = () => {
     const box = $('shareTextBox');
     box.style.display = box.style.display === 'none' ? 'block' : 'none';
@@ -841,11 +751,6 @@
   renderOpts();
   renderCustoms();
   renderDoc();
-  if (isClientView) {
-    document.body.classList.remove('view-edit');
-    document.body.classList.add('view-doc', 'share-mode', 'client-locked');
-    $('clientPrintRow').style.display = 'flex';
-  }
 })();
 </script>
 </body>
