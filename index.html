@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
-  <title>타일메이트 | 수입·대형타일 전문 시공</title>
+  <title>타일메이트 | 수입·대형 타일 전문 시공</title>
   <style>
     /*
      * Three materials this page could be:
@@ -224,17 +224,12 @@
     .hero-tag {
       display: inline-flex;
       align-items: center;
-      gap: 8px;
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-family: var(--font-sans);
+      font-size: 0.82rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
       color: var(--accent);
       margin-bottom: 18px;
-    }
-
-    .hero-tag::before {
-      content: "+";
-      font-weight: 700;
-      color: var(--accent);
     }
 
     .hero-title {
@@ -316,10 +311,10 @@
       color: #f5f2eb;
     }
 
-    .hero-media-caption span:last-child {
-      font-family: var(--font-mono);
+    .hero-media-caption span + span {
+      font-family: var(--font-sans);
       color: #dfc192;
-      font-size: 0.75rem;
+      font-size: 0.78rem;
     }
 
     /* Section Commons */
@@ -336,8 +331,10 @@
     }
 
     .section-num {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
       color: var(--accent);
     }
 
@@ -377,8 +374,10 @@
     }
 
     .pillar-code {
-      font-family: var(--font-mono);
-      font-size: 0.78rem;
+      font-family: var(--font-sans);
+      font-size: 0.8rem;
+      font-weight: 600;
+      letter-spacing: 0.01em;
       color: var(--accent);
       margin-bottom: 12px;
     }
@@ -571,8 +570,9 @@
       padding: 4px 10px;
       background: rgba(18, 18, 17, 0.82);
       border: 1px solid var(--line-strong);
-      font-family: var(--font-mono);
-      font-size: 0.72rem;
+      font-family: var(--font-sans);
+      font-size: 0.75rem;
+      font-weight: 600;
       color: #f5f2eb;
     }
 
@@ -710,6 +710,18 @@
       gap: 10px;
     }
 
+    @media (min-width: 900px) {
+      body {
+        padding-bottom: 0;
+      }
+      .bottom-bar {
+        display: none;
+      }
+      .toast {
+        bottom: 24px;
+      }
+    }
+
     /* Lightbox Modal */
     .modal {
       position: fixed;
@@ -832,14 +844,14 @@
   <section class="hero">
     <div class="hero-grid">
       <div class="hero-copy">
-        <div class="hero-tag">수입 · 대형 포세린 타일 마감 스튜디오</div>
-        <h1 class="hero-title">도면의 의도를<br>마감으로 완성합니다.</h1>
+        <div class="hero-tag">수입·대형 포세린 타일 전문 시공</div>
+        <h1 class="hero-title">도면 그대로,<br>현장에서 완성합니다.</h1>
         <p class="hero-desc">
-          조적 파티션, 졸리컷, 매립 유가와 대형 포세린까지.
-          정확한 도면 해석과 약속된 공정 준수로 인테리어 업체가 믿고 맡기는 타일 마감 파트너입니다.
+          조적 파티션, 졸리컷, 매립 유가, 대형 포세린까지.
+          도면 검토부터 자재 선발주 치수 안내, 공정 조율까지 책임 시공합니다.
         </p>
         <div class="hero-cta-row">
-          <a class="btn-accent" href="#inquiry">업체 협업 · 견적 문의하기</a>
+          <a class="btn-accent" href="#inquiry">업체 협업, 견적 문의</a>
           <a class="btn-ghost" style="min-height:44px; padding:0 16px; gap:7px;" href="https://eldk1022.github.io/tilemate/match/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>메지 시뮬레이터</a>
           <a class="btn-ghost" style="min-height:44px; padding:0 16px; gap:7px;" href="https://eldk1022.github.io/tilemate/calc/"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>물량 계산기</a>
         </div>
@@ -850,19 +862,18 @@
           </div>
           <div>
             <div class="metric-val">대형·박판</div>
-            <div class="metric-label">600각~2400 슬랩 대응</div>
+            <div class="metric-label">600각부터 2400 슬랩까지 대응</div>
           </div>
           <div>
             <div class="metric-val">현장</div>
-            <div class="metric-label">서울·경기 및 전국 출장</div>
+            <div class="metric-label">서울·경기, 전국 출장 시공</div>
           </div>
         </div>
       </div>
       <div class="hero-media">
         <img src="img/hero_bath.jpg" alt="타일메이트 완성 욕실 조적 파티션 및 매립 수전 시공" />
         <div class="hero-media-caption">
-          <span>완성 욕실 · 조적 파티션 &amp; 매립 수전</span>
-          <span>TILEMATE ARCHIVE</span>
+          <span>조적 파티션과 매립 수전 시공을 마친 욕실</span>
         </div>
       </div>
     </div>
@@ -872,25 +883,25 @@
   <section class="section">
     <div class="container">
       <div class="section-head">
-        <span class="section-num">01 / STANDARD</span>
-        <h2 class="section-title">타일메이트가 선택받는 이유</h2>
-        <p class="section-sub">단순 시공을 넘어, 다음 공정이 편해지는 마감 기준을 지킵니다.</p>
+        <span class="section-num">시공 기준</span>
+        <h2 class="section-title">인테리어 업체가 다시 찾는 이유</h2>
+        <p class="section-sub">타일 시공에서 끝내지 않습니다. 도면 검토부터 자재 발주, 후속 공정까지 함께 확인합니다.</p>
       </div>
       <div class="pillars">
         <div class="pillar">
-          <div class="pillar-code">01 · DRAWING &amp; PRE-CHECK</div>
-          <h3 class="pillar-title">도면 기준 시공 · 기구 선발주 치수 안내</h3>
-          <p class="pillar-text">줄눈 라인과 수전·배관 타공 위치를 시공 전에 확인하는 것은 물론, 타일을 붙이기 전에도 마감 두께를 반영해 슬라이드장·하부장 등 기성품 가능 치수를 미리 알려드려 자재 선발주와 공정 단축을 돕습니다.</p>
+          <div class="pillar-code">도면 검토, 기구 치수</div>
+          <h3 class="pillar-title">도면 기준 시공, 기구 선발주 치수 안내</h3>
+          <p class="pillar-text">줄눈 라인과 수전, 배관 타공 위치를 시공 전에 확인합니다. 마감 두께를 미리 계산해 슬라이드장·하부장 등 기성품 허용 치수를 먼저 안내합니다. 자재 선발주와 공정 단축에 직결됩니다.</p>
         </div>
         <div class="pillar">
-          <div class="pillar-code">02 · JOLLY CUT &amp; DETAIL</div>
+          <div class="pillar-code">졸리컷, 조적 마감</div>
           <h3 class="pillar-title">졸리컷과 조적 일체 마감</h3>
-          <p class="pillar-text">졸리컷, 조적 파티션, 매립 니치까지 돌출 없는 정밀 면치기와 에폭시·레진 충진으로 하이엔드 면을 구현합니다.</p>
+          <p class="pillar-text">졸리컷, 조적 파티션, 매립 니치까지 돌출 없는 정밀 면치기와 에폭시·레진 충진으로 깔끔한 마감선을 유지합니다.</p>
         </div>
         <div class="pillar">
-          <div class="pillar-code">03 · SCHEDULE &amp; SYNC</div>
-          <h3 class="pillar-title">일정과 소통 · 약속된 공정 준수</h3>
-          <p class="pillar-text">설비·방수·도기 등 앞뒤 공정을 고려해 일정을 맞추고, 현장 변수가 생기면 바로 알려드려 지연을 막습니다.</p>
+          <div class="pillar-code">일정 조율, 현장 소통</div>
+          <h3 class="pillar-title">일정 조율과 현장 소통</h3>
+          <p class="pillar-text">설비, 방수, 도기 등 전후 공정을 고려해 일정을 조율합니다. 현장 변수가 생기면 즉시 공유해 다음 공정이 밀리지 않게 관리합니다.</p>
         </div>
       </div>
     </div>
@@ -900,80 +911,74 @@
   <section class="section" id="portfolio">
     <div class="container">
       <div class="section-head">
-        <span class="section-num">02 / ARCHIVE</span>
-        <h2 class="section-title">실제 시공 아카이브</h2>
-        <p class="section-sub">사진을 누르면 마감 디테일을 큰 화면으로 확인할 수 있습니다.</p>
+        <span class="section-num">시공 사례</span>
+        <h2 class="section-title">실제 시공 사례</h2>
+        <p class="section-sub">사진을 누르면 크게 보고, 한 번 더 누르면 마감 디테일까지 확대됩니다.</p>
       </div>
 
       <div class="filter-row">
         <button class="filter-btn active" data-filter="all">전체 보기</button>
         <button class="filter-btn" data-filter="bath">완성 욕실</button>
-        <button class="filter-btn" data-filter="detail">조적 · 졸리컷</button>
+        <button class="filter-btn" data-filter="detail">조적, 졸리컷</button>
       </div>
 
       <div class="gallery-grid" id="galleryGrid">
-        <article class="work-card" data-cat="bath" data-img="img/work_hotel_bath.jpg" data-title="모던 호텔형 욕실 · 톤온톤 포세린" data-meta="유리 파티션 · 하부장 · 간접거울 완성 마감">
+        <article class="work-card" data-cat="bath" data-img="img/work_hotel_bath.jpg" data-title="모던 호텔형 욕실, 톤온톤 포세린" data-meta="유리 파티션, 하부장, 간접거울 마감">
           <div class="work-thumb">
             <img src="img/work_hotel_bath.jpg" alt="모던 호텔형 욕실 포세린 마감" />
-            <span class="work-spec-badge">HOTEL STYLE</span>
           </div>
           <div class="work-body">
             <h3 class="work-title">모던 호텔형 욕실</h3>
-            <p class="work-meta">톤온톤 대형 포세린 · 간접거울 일체감</p>
+            <p class="work-meta">톤온톤 대형 포세린, 간접거울 마감</p>
           </div>
         </article>
 
-        <article class="work-card" data-cat="bath" data-img="img/work_pattern_bath.jpg" data-title="기하학 패턴 포인트 · 파우더 욕실" data-meta="포인트 패턴 월 · 대형 포세린 바닥 · 상판 세면대">
+        <article class="work-card" data-cat="bath" data-img="img/work_pattern_bath.jpg" data-title="기하학 패턴 포인트 월, 파우더 욕실" data-meta="포인트 패턴 월, 대형 포세린 바닥, 상판 세면대">
           <div class="work-thumb">
             <img src="img/work_pattern_bath.jpg" alt="기하학 패턴 포인트 타일 욕실" />
-            <span class="work-spec-badge">PATTERN</span>
           </div>
           <div class="work-body">
             <h3 class="work-title">기하학 패턴 포인트 월</h3>
-            <p class="work-meta">패턴 대칭 정렬 · 젠다이 상판 마감</p>
+            <p class="work-meta">패턴 대칭 정렬, 젠다이 상판 마감</p>
           </div>
         </article>
 
-        <article class="work-card" data-cat="detail" data-img="img/work_tub_jolly.jpg" data-title="테라조 포세린 · 코너 졸리컷" data-meta="무몰딩 코너 면치기 · 수평·수직 줄눈 라인 일치">
+        <article class="work-card" data-cat="detail" data-img="img/work_tub_jolly.jpg" data-title="테라조 포세린, 코너 졸리컷" data-meta="몰딩 없는 코너 면치기, 가로세로 줄눈선 일치">
           <div class="work-thumb">
             <img src="img/work_tub_jolly.jpg" alt="테라조 포세린 코너 졸리컷 디테일" />
-            <span class="work-spec-badge">JOLLY CUT</span>
           </div>
           <div class="work-body">
-            <h3 class="work-title">테라조 포세린 · 코너 졸리컷</h3>
-            <p class="work-meta">코너 비드 없는 칼각 면치기 마감</p>
+            <h3 class="work-title">테라조 포세린, 코너 졸리컷</h3>
+            <p class="work-meta">코너 비드 없는 정밀 면치기 마감</p>
           </div>
         </article>
 
-        <article class="work-card" data-cat="detail" data-img="img/work_bench_shower.jpg" data-title="샤워부스 조적 벤치 · 매립 니치" data-meta="조적 벤치 · 매립 선반 · 사각 유가 배수 구배">
+        <article class="work-card" data-cat="detail" data-img="img/work_bench_shower.jpg" data-title="샤워부스 조적 벤치, 매립 니치" data-meta="조적 벤치, 매립 선반, 사각 유가 배수 구배">
           <div class="work-thumb">
             <img src="img/work_bench_shower.jpg" alt="샤워부스 조적 벤치와 매립 니치" />
-            <span class="work-spec-badge">BENCH &amp; NICHE</span>
           </div>
           <div class="work-body">
-            <h3 class="work-title">조적 벤치 · 매립 니치</h3>
-            <p class="work-meta">수전·선반 간섭 없는 맞춤 설계 시공</p>
+            <h3 class="work-title">조적 벤치, 매립 니치</h3>
+            <p class="work-meta">수전과 선반 간섭 없는 맞춤 시공</p>
           </div>
         </article>
 
-        <article class="work-card" data-cat="detail" data-img="img/work_stripe_partition.jpg" data-title="스트라이프 패턴 · 조적 파티션 &amp; 트렌치 유가" data-meta="연속 패턴 졸리컷 · 트렌치 배수구 라인 정렬">
+        <article class="work-card" data-cat="detail" data-img="img/work_stripe_partition.jpg" data-title="스트라이프 패턴 조적 파티션, 트렌치 유가" data-meta="연속 패턴 졸리컷, 트렌치 배수구 라인 정렬">
           <div class="work-thumb">
             <img src="img/work_stripe_partition.jpg" alt="스트라이프 패턴 타일 조적 파티션" />
-            <span class="work-spec-badge">HIGH DETAIL</span>
           </div>
           <div class="work-body">
-            <h3 class="work-title">스트라이프 패턴 · 트렌치 유가</h3>
-            <p class="work-meta">파티션 삼면 패턴 결을 잇는 정밀 컷팅</p>
+            <h3 class="work-title">스트라이프 패턴, 트렌치 유가</h3>
+            <p class="work-meta">파티션 세 면의 패턴 결을 이어 붙이는 정밀 컷팅</p>
           </div>
         </article>
 
-        <article class="work-card" data-cat="detail" data-img="img/work_niche_detail.jpg" data-title="석재 질감 포세린 · 매립 선반 클로즈업" data-meta="원판 결 유지 · 1mm 수준 메지 라인 일치">
+        <article class="work-card" data-cat="detail" data-img="img/work_niche_detail.jpg" data-title="석재 질감 포세린, 매립 선반" data-meta="원판 결 유지, 1mm 수준 메지 라인 일치">
           <div class="work-thumb">
             <img src="img/work_niche_detail.jpg" alt="석재 질감 포세린 매립 선반 디테일" />
-            <span class="work-spec-badge">DETAIL</span>
           </div>
           <div class="work-body">
-            <h3 class="work-title">석재 포세린 · 매립 선반</h3>
+            <h3 class="work-title">석재 포세린, 매립 선반</h3>
             <p class="work-meta">줄눈 오차 없이 이어지는 내부 박스 마감</p>
           </div>
         </article>
@@ -985,9 +990,9 @@
   <section class="section">
     <div class="container">
       <div class="section-head">
-        <span class="section-num">03 / BEFORE &amp; AFTER</span>
+        <span class="section-num">시공 전후</span>
         <h2 class="section-title">거친 기초면에서 완성된 마감까지</h2>
-        <p class="section-sub">아래 슬라이더를 좌우로 움직여 시공 전·후 변화를 직접 비교해 보세요.</p>
+        <p class="section-sub">좌우로 밀어 기초면과 마감면을 비교해 보세요.</p>
       </div>
 
       <div class="compare-wrap">
@@ -998,8 +1003,8 @@
           </div>
           <div class="compare-divider" id="compareDivider"></div>
           <div class="compare-handle" id="compareHandle">↔</div>
-          <span class="compare-label left">BEFORE</span>
-          <span class="compare-label right">AFTER</span>
+          <span class="compare-label left">시공 전</span>
+          <span class="compare-label right">시공 후</span>
         </div>
         <input class="compare-range" id="compareRange" type="range" min="5" max="95" value="50" aria-label="시공 전후 비교 슬라이더" />
       </div>
@@ -1010,13 +1015,13 @@
   <section class="section">
     <div class="container">
       <div class="section-head">
-        <span class="section-num">04 / SPECIFICATION</span>
-        <h2 class="section-title">시공 스펙 및 업체 협업 기준</h2>
+        <span class="section-num">시공 안내</span>
+        <h2 class="section-title">시공 범위와 업체 협업 기준</h2>
       </div>
       <div class="spec-table">
         <div class="spec-row">
           <div class="spec-key">시공 경력</div>
-          <div class="spec-val">16년 경력 · 수입·대형 포세린 전문 시공팀</div>
+          <div class="spec-val">16년 경력, 수입·대형 포세린 전문 시공팀</div>
         </div>
         <div class="spec-row">
           <div class="spec-key">대응 규격</div>
@@ -1024,27 +1029,27 @@
         </div>
         <div class="spec-row">
           <div class="spec-key">핵심 공법</div>
-          <div class="spec-val">조적 파티션·젠다이, 졸리컷, 매립 수전·유가 타공, 에폭시·레진 줄눈</div>
+          <div class="spec-val">조적 파티션, 젠다이, 졸리컷, 매립 수전·유가 타공, 에폭시·레진 줄눈</div>
         </div>
         <div class="spec-row">
           <div class="spec-key">대상 현장</div>
-          <div class="spec-val">고급 주거(아파트·빌라·주택), 상업 공간(매장·오피스·병원), 신축 및 리모델링</div>
+          <div class="spec-val">주거 공간(아파트, 빌라, 주택), 상업 공간(매장, 오피스, 병원), 신축 및 리모델링</div>
         </div>
         <div class="spec-row">
           <div class="spec-key">대응 지역</div>
-          <div class="spec-val">서울 · 경기 전 지역 및 현장 협의 시 전국 출장 시공 가능</div>
+          <div class="spec-val">서울·경기 전역, 전국은 현장 협의 후 출장 시공합니다.</div>
         </div>
         <div class="spec-row">
           <div class="spec-key">협업 방식</div>
-          <div class="spec-val">인테리어 디자인 스튜디오·시공사 전속 파트너십 및 건별 도급 시공</div>
+          <div class="spec-val">인테리어 업체, 시공사와 전속 또는 건별 도급 시공</div>
         </div>
         <div class="spec-row">
           <div class="spec-key">협업 절차</div>
-          <div class="spec-val">도면·사진 전달 → 현장 확인 → 견적 → 시공 → 마감 점검</div>
+          <div class="spec-val">도면, 사진 전달 → 현장 확인 → 견적 → 시공 → 마감 점검</div>
         </div>
         <div class="spec-row">
           <div class="spec-key">A/S 안내</div>
-          <div class="spec-val">시공 완료일부터 1년간 시공 원인의 타일 들뜸·탈락 무상 보수</div>
+          <div class="spec-val">시공 완료일부터 1년간 시공 원인으로 인한 타일 들뜸, 탈락 무상 보수</div>
         </div>
       </div>
     </div>
@@ -1057,17 +1062,15 @@
       <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px;">
         <div style="background:var(--surface); border:1px solid var(--accent); border-radius:8px; padding:22px 20px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; box-shadow:0 4px 16px rgba(24,22,19,0.05);">
           <div>
-            <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--accent); font-weight:700; letter-spacing:0.08em; margin-bottom:5px;">INTERACTIVE COLOR LAB</div>
-            <h3 style="margin:0 0 6px; font-size:1.15rem; font-weight:700; color:var(--text);">타일 · 메지 조합 시뮬레이터</h3>
-            <p style="margin:0; font-size:0.85rem; color:var(--text-muted); line-height:1.55;">인기 타일 33종과 아덱스 FG4 · 마페이 메지 색상, 1.0~5.0mm 줄눈 간격까지 화면에서 직접 맞춰보세요.</p>
+            <h3 style="margin:0 0 6px; font-size:1.15rem; font-weight:700; color:var(--text);">타일, 메지 조합 시뮬레이터</h3>
+            <p style="margin:0; font-size:0.85rem; color:var(--text-muted); line-height:1.55;">인기 타일 33종, 아덱스 FG4, 마페이 메지 색상, 1.0~5.0mm 줄눈 간격을 화면에서 직접 조정합니다.</p>
           </div>
           <a class="btn-accent" href="https://eldk1022.github.io/tilemate/match/" style="min-height:44px; padding:0 18px; align-self:flex-start; gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>시뮬레이터 열기</a>
         </div>
         <div style="background:var(--surface); border:1px solid var(--line-strong); border-radius:8px; padding:22px 20px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; box-shadow:0 4px 16px rgba(24,22,19,0.05);">
           <div>
-            <div style="font-family:var(--font-mono); font-size:0.72rem; color:var(--accent); font-weight:700; letter-spacing:0.08em; margin-bottom:5px;">FIELD QUANTITY LAB</div>
-            <h3 style="margin:0 0 6px; font-size:1.15rem; font-weight:700; color:var(--text);">타일 물량 · 부자재 계산기</h3>
-            <p style="margin:0; font-size:0.85rem; color:var(--text-muted); line-height:1.55;">평수·헤베만 넣으면 필요 박스 수, 벽 에폭시 본드, 바닥 압착·레미탈, 메지·평탄클립까지 공법 기준으로 산출합니다.</p>
+            <h3 style="margin:0 0 6px; font-size:1.15rem; font-weight:700; color:var(--text);">타일 물량, 부자재 계산기</h3>
+            <p style="margin:0; font-size:0.85rem; color:var(--text-muted); line-height:1.55;">평수나 헤베만 입력하면 필요 박스 수, 벽 에폭시 본드, 바닥 압착과 레미탈, 메지와 평탄클립까지 공법 기준으로 산출합니다.</p>
           </div>
           <a class="btn-ghost" href="https://eldk1022.github.io/tilemate/calc/" style="min-height:44px; padding:0 18px; align-self:flex-start; border-color:var(--accent); color:var(--text); gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>물량 계산기 열기</a>
         </div>
@@ -1078,15 +1081,15 @@
   <section class="section" id="inquiry" style="border-bottom:none;">
     <div class="container">
       <div class="section-head">
-        <span class="section-num">05 / CONTACT</span>
-        <h2 class="section-title">업체 협업 · 현장 견적 문의</h2>
-        <p class="section-sub">현장 조건을 선택하시면 카톡이나 문자에 바로 붙여넣을 수 있는 문의 문구가 완성됩니다.</p>
+        <span class="section-num">문의</span>
+        <h2 class="section-title">업체 협업, 현장 견적 문의</h2>
+        <p class="section-sub">현장 조건을 선택하면 카톡이나 문자에 바로 붙여넣을 문의 문구가 생성됩니다.</p>
       </div>
 
       <div style="background:rgba(194,158,108,0.08); border:1px solid rgba(194,158,108,0.32); border-radius:4px; padding:14px 16px; margin-bottom:18px; display:flex; flex-direction:column; gap:4px;">
-        <div style="font-size:0.86rem; font-weight:600; color:var(--accent);">수도권 · 지방 출장 협의 가능 · 단건 / 전속 협업 환영</div>
-        <div style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">도면·현장 사진과 희망 투입 시기만 보내주시면 공정에 맞춰 빠르게 일정과 견적을 잡아드립니다.</div>
-        <p class="inquiry-soft-note" style="margin:8px 0 0; padding-top:10px; border-top:1px dashed rgba(194,158,108,0.35); font-size:0.84rem; color:var(--text); line-height:1.6;">아직 도면이나 일정이 확정되지 않으셨어도 괜찮습니다. 현장 사진 몇 장만 카톡으로 편하게 보내주시면, 시공 가능 여부부터 대략적인 방향까지 부담 없이 먼저 안내해 드릴게요.</p>
+        <div style="font-size:0.86rem; font-weight:600; color:var(--accent);">수도권·지방 출장 가능, 단건과 전속 협업 모두 진행합니다.</div>
+        <div style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">도면이나 현장 사진, 희망 투입 시기만 보내주시면 공정에 맞춰 일정과 견적을 보내드립니다.</div>
+        <p class="inquiry-soft-note" style="margin:8px 0 0; padding-top:10px; border-top:1px dashed rgba(194,158,108,0.35); font-size:0.84rem; color:var(--text); line-height:1.6;">도면이나 일정이 정해지지 않아도 됩니다. 현장 사진 몇 장만 카톡으로 보내주시면 시공 가능 여부부터 먼저 검토합니다.</p>
       </div>
 
       <div class="inquiry-box">
@@ -1098,8 +1101,8 @@
 
         <p class="chip-group-label">2. 현장 공간</p>
         <div class="chips" data-group="space">
-          <button class="chip selected" data-val="주거 공간(욕실·거실 등)">주거 공간</button>
-          <button class="chip" data-val="상업 공간(매장·오피스 등)">상업 공간</button>
+          <button class="chip selected" data-val="주거 공간(욕실, 거실 등)">주거 공간</button>
+          <button class="chip" data-val="상업 공간(매장, 오피스 등)">상업 공간</button>
           <button class="chip" data-val="신축 현장">신축 현장</button>
         </div>
 
@@ -1111,7 +1114,7 @@
         </div>
 
         <div class="inquiry-preview" id="inquiryPreview" style="user-select:text; -webkit-user-select:text;"></div>
-        <p style="font-size:0.78rem; color:var(--text-muted); margin:-10px 0 16px;">위 문구를 길게 눌러 복사하거나, 아래 버튼으로 바로 연결하세요.</p>
+        <p style="font-size:0.78rem; color:var(--text-muted); margin:-10px 0 16px;">위 문구는 길게 눌러 복사합니다. 아래 버튼으로 바로 연결됩니다.</p>
 
         <div class="inquiry-actions" style="grid-template-columns: 1fr 1fr;">
           <a class="btn-accent" href="https://open.kakao.com/o/sz0rdg2i" style="min-height:46px;">카카오톡 오픈채팅 연결</a>
@@ -1128,7 +1131,7 @@
   <div class="bottom-bar">
     <div class="bottom-bar-inner">
       <a class="btn-ghost" href="tel:01026137989" style="min-height:44px;">전화 문의</a>
-      <a class="btn-accent" href="https://open.kakao.com/o/sz0rdg2i" style="min-height:44px;">카톡 견적·협업 문의</a>
+      <a class="btn-accent" href="https://open.kakao.com/o/sz0rdg2i" style="min-height:44px;">카톡으로 견적, 협업 문의</a>
     </div>
   </div>
 
@@ -1152,7 +1155,7 @@
   </div>
 
   <!-- Toast -->
-  <div class="toast" id="toast">문의 문구를 복사했어요!</div>
+  <div class="toast" id="toast">문의 문구를 복사했습니다.</div>
 
   <script>
     // Portfolio Filter
@@ -1202,14 +1205,14 @@
       modalImg.src = src;
       modalImg.alt = title;
       modalTitle.textContent = title;
-      modalMeta.textContent = meta + ' · 사진을 누르면 확대됩니다';
+      modalMeta.textContent = meta + ' / 사진을 누르면 확대됩니다';
       modal.classList.add('open');
     }
 
     if (heroMedia) {
       heroMedia.style.cursor = 'pointer';
       heroMedia.addEventListener('click', () => {
-        openLightbox('img/hero_bath.jpg', '완성 욕실 · 조적 파티션 & 매립 수전', '600×600 포세린 · 원형 간접거울 완성 마감');
+        openLightbox('img/hero_bath.jpg', '조적 파티션과 매립 수전을 마친 욕실', '600×600 포세린, 원형 간접거울 마감');
       });
     }
 
@@ -1271,7 +1274,7 @@
     // Inquiry Builder
     const state = {
       type: '인테리어 업체 협업(전속/건별)',
-      space: '주거 공간(욕실·거실 등)',
+      space: '주거 공간(욕실, 거실 등)',
       timing: '이번 달 내 투입'
     };
 
@@ -1279,10 +1282,10 @@
     function updatePreview() {
       previewEl.textContent =
         `안녕하세요, 타일메이트에 시공 문의드립니다.\n` +
-        `• 문의 유형: ${state.type}\n` +
-        `• 현장 공간: ${state.space}\n` +
-        `• 희망 시기: ${state.timing}\n` +
-        `도면 및 현장 위치 전달 가능하니 확인 부탁드립니다.`;
+        `- 문의 유형: ${state.type}\n` +
+        `- 현장 공간: ${state.space}\n` +
+        `- 희망 시기: ${state.timing}\n` +
+        `도면과 현장 위치를 전달드릴 수 있습니다. 확인 부탁드립니다.`;
     }
     updatePreview();
 
