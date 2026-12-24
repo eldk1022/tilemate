@@ -656,115 +656,14 @@
   };
   const buildKakaoMessage = url => buildKakaoLead() + '\n' + url;
 
-  // ---- 짧은 주소(is.gd → 실패 시 v.gd 폴백) ----
-  // 같은 입력 상태(원본 URL)면 캐시를 써서 중복 API 호출을 막는다.
-  const SHORT_URL_CACHE = new Map();
-  const SHORT_URL_ENDPOINTS = [
-    'https://is.gd/create.php?format=json&url=',
-    'https://v.gd/create.php?format=json&url='
-  ];
-  const SHORT_URL_TIMEOUT_MS = 6000;
-  let shareFullUrl = '';       // 공유 박스가 현재 가리키는 원본 URL
-  let shareShortUrl = '';      // 그 URL의 짧은 주소(''면 아직 없음/실패)
-  let sharePendingFor = '';    // 변환 요청이 진행 중인 원본 URL
-  let shareReqSeq = 0;         // 늦게 도착한 응답 무시용
-  let shareDebounceTimer = null;
-
-  const getShareUrl = () => shareShortUrl || shareFullUrl || $('shareLinkInput').value;
-
-  const applyShareUrlToBox = url => {
+  const showShareLink = () => {
+    const url = buildShareUrl();
+    $('shareLinkWrap').style.display = 'block';
+    $('shareLinkStatus').style.display = 'none';
+    $('shareLinkStatus').textContent = '';
     $('shareLinkInput').value = url;
     $('shareMsgPreview').textContent = buildKakaoMessage(url);
-  };
-
-  const fetchShortUrl = async fullUrl => {
-    for (const endpoint of SHORT_URL_ENDPOINTS) {
-      const ctrl = new AbortController();
-      const tid = setTimeout(() => ctrl.abort(), SHORT_URL_TIMEOUT_MS);
-      try {
-        const res = await fetch(endpoint + encodeURIComponent(fullUrl), { method: 'GET', cache: 'no-store', signal: ctrl.signal });
-        const data = await res.json().catch(() => null);
-        if (res.ok && data && !data.errorcode && typeof data.shorturl === 'string' && data.shorturl.startsWith('http')) {
-          return data.shorturl;
-        }
-      } catch (e) {
-        // 네트워크 오프라인·CORS·타임아웃 → 다음 서비스로 폴백
-      } finally {
-        clearTimeout(tid);
-      }
-    }
-    return '';
-  };
-
-  const requestShortUrl = async fullUrl => {
-    if (sharePendingFor === fullUrl) return;
-    if (SHORT_URL_CACHE.has(fullUrl)) {
-      shareShortUrl = SHORT_URL_CACHE.get(fullUrl);
-      if (shareFullUrl === fullUrl) {
-        applyShareUrlToBox(shareShortUrl);
-        setShareStatus('짧은 주소를 만들었어요.');
-      }
-      return;
-    }
-    const seq = ++shareReqSeq;
-    sharePendingFor = fullUrl;
-    setShareStatus('짧은 주소를 만들고 있어요...');
-    const shortUrl = await fetchShortUrl(fullUrl);
-    if (seq !== shareReqSeq) return; // 그 사이 입력값이 바뀌어 무시
-    sharePendingFor = '';
-    if (shareFullUrl !== fullUrl) return;
-    if (shortUrl) {
-      SHORT_URL_CACHE.set(fullUrl, shortUrl);
-      shareShortUrl = shortUrl;
-      applyShareUrlToBox(shortUrl);
-      setShareStatus('짧은 주소를 만들었어요.');
-    } else {
-      // 오프라인·API 오류: 원본 주소를 그대로 두고 조용히 안내만 남긴다.
-      shareShortUrl = '';
-      applyShareUrlToBox(fullUrl);
-      setShareStatus('오프라인 환경이라 기본 공유 주소를 표시했어요.');
-    }
-  };
-
-  const showShareLink = () => {
-    const fullUrl = buildShareUrl();
-    $('shareLinkWrap').style.display = 'block';
-    clearTimeout(shareDebounceTimer);
-    if (shareFullUrl !== fullUrl) {
-      shareReqSeq++;
-      sharePendingFor = '';
-      shareFullUrl = fullUrl;
-      shareShortUrl = SHORT_URL_CACHE.get(fullUrl) || '';
-    }
-    if (shareShortUrl) {
-      applyShareUrlToBox(shareShortUrl);
-      setShareStatus('짧은 주소를 만들었어요.');
-      return fullUrl;
-    }
-    applyShareUrlToBox(fullUrl);
-    requestShortUrl(fullUrl);
-    return fullUrl;
-  };
-
-  // 공유 박스가 열린 상태에서 입력값이 바뀌면: 캐시를 버리고 500ms 디바운스 후 새 짧은 주소를 만든다.
-  const syncOpenShareBox = () => {
-    const fullUrl = buildShareUrl();
-    if (fullUrl === shareFullUrl) return;
-    clearTimeout(shareDebounceTimer);
-    shareReqSeq++;
-    sharePendingFor = '';
-    shareFullUrl = fullUrl;
-    shareShortUrl = SHORT_URL_CACHE.get(fullUrl) || '';
-    if (shareShortUrl) {
-      applyShareUrlToBox(shareShortUrl);
-      setShareStatus('짧은 주소를 만들었어요.');
-      return;
-    }
-    applyShareUrlToBox(fullUrl);
-    setShareStatus('짧은 주소를 만들고 있어요...');
-    shareDebounceTimer = setTimeout(() => {
-      if ($('shareLinkWrap').style.display !== 'none' && shareFullUrl === fullUrl) requestShortUrl(fullUrl);
-    }, 500);
+    return url;
   };
 
   $('btnMakeShareLink').onclick = () => {
@@ -956,8 +855,12 @@
     $('shareTextBox').textContent = txt;
 
     // 공유 링크 박스가 열려 있으면 금액·메모 변경을 링크와 안내문에도 바로 반영한다.
-    // (내용이 바뀌면 짧은 주소 캐시를 버리고 500ms 디바운스 후 다시 만든다)
-    if ($('shareLinkWrap').style.display !== 'none') syncOpenShareBox();
+    if ($('shareLinkWrap').style.display !== 'none') {
+      const url = buildShareUrl();
+      $('shareLinkInput').value = url;
+      $('shareMsgPreview').textContent = buildKakaoMessage(url);
+      $('shareLinkStatus').style.display = 'none';
+    }
   }
 
   ['clientName','siteName','quoteDate','quoteNote'].forEach(id => {
@@ -1029,23 +932,21 @@
     el.style.display = 'block';
   };
   $('btnCopyShareLink').onclick = async () => {
-    const url = getShareUrl();
-    if (!url) return;
-    if (await copyText(url)) { setShareStatus('공유 링크를 복사했어요.'); return; }
     const inp = $('shareLinkInput');
+    if (!inp.value) return;
+    if (await copyText(inp.value)) { setShareStatus('공유 링크를 복사했어요.'); return; }
     inp.focus(); inp.select();
     setShareStatus('복사가 안 되면 위 칸을 눌러 선택한 뒤 길게 눌러 복사해 주세요.');
   };
   $('btnCopyKakaoText').onclick = async () => {
-    const url = getShareUrl();
-    if (!url) return;
-    const msg = buildKakaoMessage(url);
+    const msg = $('shareMsgPreview').textContent;
+    if (!msg) return;
     if (await copyText(msg)) { setShareStatus('카톡에 붙여넣을 안내문+링크를 복사했어요.'); return; }
     selectEl($('shareMsgPreview'));
     setShareStatus('복사가 안 되면 안내문을 길게 눌러 복사해 주세요.');
   };
   $('btnShareKakao').onclick = async () => {
-    const url = getShareUrl();
+    const url = $('shareLinkInput').value;
     if (!url) return;
     if (navigator.share) {
       try {
@@ -1116,11 +1017,6 @@
       try { localStorage.removeItem(KEY + k); } catch (e) {}
     });
     $('shareLinkWrap').style.display = 'none';
-    clearTimeout(shareDebounceTimer);
-    shareReqSeq++;
-    sharePendingFor = '';
-    shareFullUrl = '';
-    shareShortUrl = '';
     renderRoles();
     renderExps();
     renderCustoms();
