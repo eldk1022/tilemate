@@ -85,6 +85,10 @@
       border-radius: 3px;
     }
 
+    @media (max-width: 560px) {
+      .brand-tag.preview-tag { display: none; }
+    }
+
     .top-link {
       font-size: 0.82rem;
       color: var(--text);
@@ -217,6 +221,7 @@
       max-height: 430px;
       overflow: hidden;
       background: #e3dfd7;
+      --caption-h: 38px;
     }
 
     .wall-canvas {
@@ -240,11 +245,11 @@
       opacity: 0;
     }
 
-    /* Floating Cross-Joint Loupe PIP */
+    /* Floating Cross-Joint Loupe PIP (하단 품명 바 위로 띄움) */
     .loupe-pip {
       position: absolute;
       right: 12px;
-      bottom: 12px;
+      bottom: calc(var(--caption-h, 38px) + 12px);
       width: clamp(132px, 35%, 184px);
       aspect-ratio: 4 / 3;
       border-radius: 6px;
@@ -287,6 +292,140 @@
     .preview-note strong {
       color: var(--text);
     }
+
+    /* 조합 이미지 저장 */
+    .preview-actions {
+      padding: 10px 14px 11px;
+      border-top: 1px solid var(--line);
+      background: var(--surface);
+      display: flex;
+      flex-direction: column;
+      gap: 6px;
+    }
+
+    .save-card-btn {
+      width: 100%;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      min-height: 44px;
+      padding: 0 14px;
+      border-radius: 4px;
+      border: 1px solid var(--accent);
+      background: var(--surface);
+      color: var(--accent);
+      font-family: inherit;
+      font-size: 0.88rem;
+      font-weight: 700;
+      cursor: pointer;
+      transition: background 0.15s ease;
+    }
+
+    .save-card-btn:hover,
+    .save-card-btn:active {
+      background: var(--accent-bg);
+    }
+
+    .save-card-btn:disabled {
+      opacity: 0.6;
+      cursor: default;
+    }
+
+    .save-card-ico {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 20px;
+      height: 20px;
+      flex: 0 0 20px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.72rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .save-card-status {
+      font-size: 0.7rem;
+      line-height: 1.4;
+      color: var(--text-muted);
+      text-align: center;
+      min-height: 1em;
+      overflow-wrap: anywhere;
+    }
+
+    .save-card-status.ok {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    /* 저장된 조합 이미지 미리보기 (웹뷰·모바일 길게 눌러 저장 대안) */
+    .saved-card-preview {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      margin-top: 2px;
+      padding: 10px;
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      background: var(--surface-2);
+    }
+
+    .saved-card-preview[hidden] { display: none; }
+
+    .saved-card-preview img {
+      display: block;
+      width: 100%;
+      max-width: 400px;
+      height: auto;
+      margin: 0 auto;
+      border-radius: 4px;
+      border: 1px solid var(--line);
+      -webkit-touch-callout: default;
+    }
+
+    .saved-card-guide {
+      margin: 0;
+      font-size: 0.74rem;
+      line-height: 1.45;
+      color: var(--text);
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .saved-card-links {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .saved-card-link,
+    .saved-card-share {
+      flex: 1 1 140px;
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 40px;
+      padding: 0 12px;
+      border-radius: 4px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 0.78rem;
+      font-weight: 700;
+      cursor: pointer;
+      text-align: center;
+    }
+
+    .saved-card-share {
+      border-color: var(--accent);
+      color: var(--accent);
+    }
+
+    .saved-card-share[hidden] { display: none; }
 
     /* Real-time Advice Comment Box */
     .advice-box {
@@ -662,6 +801,57 @@
       min-width: 0;
     }
 
+    /* 타일 품명 · 품번 입력 */
+    .tile-name-field {
+      display: flex;
+      flex-direction: column;
+      gap: 5px;
+      margin-bottom: 9px;
+      min-width: 0;
+    }
+
+    .tile-name-label {
+      font-size: 0.76rem;
+      font-weight: 700;
+      color: var(--text);
+      display: flex;
+      align-items: baseline;
+      gap: 4px;
+    }
+
+    .tile-name-label small {
+      font-size: 0.68rem;
+      font-weight: 500;
+      color: var(--text-muted);
+    }
+
+    .tile-name-input {
+      width: 100%;
+      min-width: 0;
+      min-height: 40px;
+      padding: 8px 11px;
+      border-radius: 4px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-family: inherit;
+      font-size: 1rem;
+      line-height: 1.35;
+      -webkit-appearance: none;
+      appearance: none;
+    }
+
+    .tile-name-input::placeholder {
+      color: rgba(102, 97, 89, 0.6);
+      font-size: 0.86rem;
+    }
+
+    .tile-name-input:focus {
+      outline: none;
+      border-color: var(--accent);
+      box-shadow: 0 0 0 2px var(--accent-bg);
+    }
+
     .upload-btn {
       display: inline-flex;
       align-items: center;
@@ -853,6 +1043,93 @@
       color: var(--text-muted);
     }
 
+    /* 정확한 색상 추출 팁 (촬영 · 캡처) */
+    .shoot-tip {
+      margin-top: 8px;
+      padding: 9px 10px 9px 11px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      background: var(--surface);
+      min-width: 0;
+    }
+
+    .shoot-tip-title {
+      display: flex;
+      align-items: center;
+      gap: 6px;
+      margin: 0 0 5px;
+      font-size: 0.73rem;
+      font-weight: 700;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      line-height: 1.35;
+    }
+
+    .shoot-tip-title::before {
+      content: '';
+      width: 6px;
+      height: 6px;
+      flex: 0 0 6px;
+      border-radius: 1px;
+      background: var(--accent);
+    }
+
+    .shoot-tip-list {
+      counter-reset: shoot-tip;
+      list-style: none;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+      font-size: 0.68rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+      min-width: 0;
+    }
+
+    .shoot-tip-list li {
+      counter-increment: shoot-tip;
+      position: relative;
+      padding-left: 17px;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .shoot-tip-list li::before {
+      content: counter(shoot-tip);
+      position: absolute;
+      left: 0;
+      top: 1px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: var(--accent-bg);
+      color: var(--accent);
+      font-family: var(--font-mono);
+      font-size: 0.56rem;
+      font-weight: 700;
+      line-height: 12px;
+      text-align: center;
+    }
+
+    .shoot-tip-list strong {
+      color: var(--text);
+      font-weight: 700;
+    }
+
+    .shoot-tip-chip {
+      display: inline;
+      padding: 1px 5px;
+      border-radius: 3px;
+      background: var(--accent-bg);
+      color: var(--text);
+      font-weight: 700;
+      -webkit-box-decoration-break: clone;
+      box-decoration-break: clone;
+    }
+
     /* 사진 톤 기반 아덱스 메지 추천 */
     .reco-box {
       margin-top: 11px;
@@ -953,6 +1230,194 @@
       background: var(--accent-bg);
       box-shadow: 0 0 0 1px var(--accent) inset;
     }
+
+    /* ===== 타일 색 자동 추출 모드 ===== */
+    .extract-modes {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-top: 9px;
+      min-width: 0;
+    }
+
+    .mode-chip {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 5px;
+      min-height: 32px;
+      padding: 0 10px;
+      border-radius: 999px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.72rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      max-width: 100%;
+      text-align: left;
+    }
+
+    .mode-chip .mode-num {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--accent);
+      flex: 0 0 auto;
+    }
+
+    .mode-chip.active {
+      background: var(--accent-bg);
+      border-color: var(--accent);
+      color: var(--text);
+    }
+
+    .mode-explain {
+      margin-top: 7px;
+      padding: 7px 9px 7px 10px;
+      border: 1px solid var(--line);
+      border-left: 3px solid var(--accent);
+      border-radius: 4px;
+      background: var(--surface);
+      font-size: 0.72rem;
+      line-height: 1.45;
+      color: var(--text);
+      font-weight: 500;
+      min-width: 0;
+      overflow-wrap: anywhere;
+    }
+
+    .extract-result {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 9px;
+      padding: 8px 9px;
+      border: 1px solid var(--line-strong);
+      border-radius: 5px;
+      background: var(--surface);
+      min-width: 0;
+    }
+
+    .extract-result[hidden] { display: none; }
+
+    .extract-swatch {
+      width: 34px;
+      height: 34px;
+      flex: 0 0 34px;
+      border-radius: 6px;
+      border: 1px solid rgba(24, 22, 19, 0.25);
+      box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.35);
+    }
+
+    .extract-result-text {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1 1 auto;
+      line-height: 1.32;
+    }
+
+    .extract-result-text strong {
+      font-size: 0.78rem;
+      color: var(--text);
+      letter-spacing: -0.01em;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .extract-result-text span {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      line-height: 1.35;
+    }
+
+    .extract-rgb {
+      flex: 0 0 auto;
+      font-family: var(--font-mono);
+      font-size: 0.59rem;
+      color: var(--text-muted);
+      text-align: right;
+      line-height: 1.4;
+      white-space: nowrap;
+    }
+
+    .extract-preview {
+      margin-top: 9px;
+      padding: 8px;
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      background: var(--surface);
+      min-width: 0;
+    }
+
+    .extract-preview[hidden] { display: none; }
+
+    .extract-preview-head {
+      display: flex;
+      align-items: baseline;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 6px;
+      min-width: 0;
+    }
+
+    .extract-preview-head strong {
+      font-size: 0.73rem;
+      color: var(--text);
+    }
+
+    .extract-preview-head span {
+      font-size: 0.65rem;
+      color: var(--text-muted);
+    }
+
+    .extract-stage {
+      position: relative;
+      width: 100%;
+      border-radius: 4px;
+      overflow: hidden;
+      background: #e6e2db;
+      border: 1px solid var(--line);
+      cursor: crosshair;
+      touch-action: manipulation;
+      min-width: 0;
+    }
+
+    .extract-stage canvas {
+      display: block;
+      width: 100%;
+      height: auto;
+    }
+
+    .crop-size-row {
+      display: flex;
+      align-items: center;
+      gap: 8px;
+      margin-top: 7px;
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      min-width: 0;
+    }
+
+    .crop-size-row[hidden] { display: none; }
+
+    .crop-size-row input[type="range"] {
+      flex: 1 1 auto;
+      min-width: 0;
+      accent-color: var(--accent);
+    }
+
+    .crop-size-row b {
+      font-family: var(--font-mono);
+      font-size: 0.64rem;
+      color: var(--text);
+      font-weight: 600;
+      min-width: 32px;
+      text-align: right;
+    }
   </style>
 </head>
 <body>
@@ -962,6 +1427,7 @@
       <div class="brand">
         <span>타일메이트 · TILEMATE</span>
         <span class="brand-tag">COLOR LAB</span>
+        <span class="brand-tag preview-tag">PREVIEW 자동 추출</span>
       </div>
       <a class="top-link" href="https://tilemate.co.kr/">포트폴리오 보기</a>
     </div>
@@ -1001,6 +1467,21 @@
         <div class="preview-note" id="previewNote">
           타일 <strong>600×600mm</strong> · 메지 <strong>100 화이트 (2.0mm)</strong> · 오른쪽 아래 확대창에서 메지 두께 차이를 크게 볼 수 있습니다. 실제 타일·메지 색과는 화면에서 차이가 있을 수 있습니다.
         </div>
+        <div class="preview-actions">
+          <button class="save-card-btn" type="button" id="saveCardBtn" aria-label="품명·타일·메지 조합 이미지를 PNG로 저장">
+            <span class="save-card-ico" aria-hidden="true">↓</span>
+            <span>조합 이미지 저장</span>
+          </button>
+          <span class="save-card-status" id="saveCardStatus" role="status" aria-live="polite">품명 · 타일 · 메지가 한 장에 담긴 이미지로 저장돼요</span>
+          <div class="saved-card-preview" id="savedCardPreviewWrap" hidden>
+            <img id="savedCardPreview" alt="품명 · 타일 · 메지 조합 이미지 (길게 눌러 갤러리에 저장)" />
+            <p class="saved-card-guide">위 이미지를 길게 눌러 갤러리에 바로 저장하거나 공유할 수 있어요</p>
+            <div class="saved-card-links">
+              <a class="saved-card-link" id="savedCardDownload" href="#" download="tilemate-match-조합.png" role="button">이미지 다시 다운로드</a>
+              <button class="saved-card-share" id="shareCardBtn" type="button" hidden>공유 시트로 보내기</button>
+            </div>
+          </div>
+        </div>
       </div>
 
       <!-- Controls -->
@@ -1034,12 +1515,22 @@
 
           <!-- 내 타일 사진 업로드 -->
           <div class="upload-box" id="uploadBox">
+            <div class="tile-name-field">
+              <label class="tile-name-label" for="tileProductInput">타일 품명 / 품번 <small>(선택)</small></label>
+              <input class="tile-name-input" type="text" id="tileProductInput" placeholder="예: 미떼화이트 600×600" maxlength="40" autocomplete="off" enterkeyhint="done" aria-label="타일 품명 또는 품번 (선택)" />
+            </div>
             <div class="upload-row">
               <input class="file-hidden" type="file" id="photoInput" accept="image/*" aria-label="내 타일 사진 올리기" />
               <label class="upload-btn" for="photoInput" id="photoUploadLabel"><span class="upload-plus">+</span><span id="photoUploadText">내 타일 사진 올리기</span></label>
               <button class="upload-side-btn apply" type="button" id="photoApplyBtn" hidden>내 사진으로 보기</button>
               <button class="upload-side-btn remove" type="button" id="photoRemoveBtn" hidden>사진 빼기</button>
             </div>
+            <div class="extract-modes" id="extractModes" role="group" aria-label="사진에서 타일을 뽑는 방식">
+              <button class="mode-chip active" type="button" data-pmode="auto" aria-pressed="true"><span class="mode-num">1</span><span>자동 색 추출</span></button>
+              <button class="mode-chip" type="button" data-pmode="pick" aria-pressed="false"><span class="mode-num">2</span><span>콕 찍어 추출</span></button>
+              <button class="mode-chip" type="button" data-pmode="crop" aria-pressed="false"><span class="mode-num">3</span><span>타일 무늬·결 잘라쓰기</span></button>
+            </div>
+            <p class="mode-explain" id="modeExplain" role="status" aria-live="polite">글자·평탄클립은 빼고 타일 대표 색만 뽑아요 (단색·무광 포세린 추천)</p>
             <div class="photo-badge" id="photoBadge" hidden>
               <img class="photo-thumb" id="photoThumb" alt="업로드한 타일 사진 썸네일" />
               <div class="photo-info">
@@ -1048,11 +1539,42 @@
               </div>
               <span class="photo-live" id="photoLive">적용 중</span>
             </div>
+            <div class="extract-result" id="extractResult" hidden>
+              <span class="extract-swatch" id="extractSwatch" aria-hidden="true"></span>
+              <div class="extract-result-text">
+                <strong id="extractResultTitle">추출된 타일 색</strong>
+                <span id="extractResultDesc">주변 UI·클립 제외하고 타일 색만 추출했어요</span>
+              </div>
+              <span class="extract-rgb" id="extractRgb"></span>
+            </div>
+            <div class="extract-preview" id="extractPreview" hidden>
+              <div class="extract-preview-head">
+                <strong id="extractPreviewTitle">사진에서 타일 부위를 콕 찍어보세요</strong>
+                <span id="extractPreviewHint">누른 지점 주변 패치의 색·질감을 적용해요</span>
+              </div>
+              <div class="extract-stage" id="extractStage">
+                <canvas id="extractCanvas" aria-label="업로드한 사진 미리보기 (눌러서 타일 부위 선택)"></canvas>
+              </div>
+              <div class="crop-size-row" id="cropSizeRow" hidden>
+                <span>잘라낼 정사각형 크기</span>
+                <input type="range" id="cropSizeRange" min="25" max="70" step="1" value="42" aria-label="잘라낼 정사각형 크기" />
+                <b id="cropSizeLabel">42%</b>
+              </div>
+            </div>
             <button class="mix-toggle active" type="button" id="photoMixToggle" aria-pressed="true" hidden>
               <span class="mix-dot"></span>
               <span>결 자연스럽게 교차 (미러·회전)</span>
             </button>
-            <p class="upload-hint" id="uploadHint">제가 찍은 타일 사진을 올리면 타일 칸마다 그 사진을 채우고, 아래에서 고른 메지 색·두께·규격·배열을 그대로 입혀 보여줍니다.</p>
+            <p class="upload-hint" id="uploadHint">사진을 올리면 글자·쇼핑몰 UI·평탄클립·주변 벽을 빼고 타일 색만 자동 추출해 타일 칸에 입혀요. 쇼핑몰 캡처도, 현장 시공 사진도 그대로 올려보세요.</p>
+            <div class="shoot-tip" id="shootTip" aria-label="정확한 색상 추출 팁 (촬영 · 캡처)">
+              <p class="shoot-tip-title">정확한 색상 추출 팁 (촬영 · 캡처)</p>
+              <ol class="shoot-tip-list">
+                <li><strong>직접 촬영</strong>: 주변 벽·평탄클립이 빠지도록 타일 면만 가까이 정면에서 찍어 주세요.</li>
+                <li><strong>화면 캡처</strong>: 쇼핑몰·카탈로그를 캡처할 때는 타일 이미지만 터치해 크게 확대한 뒤 버튼·글자가 안 겹치게 캡처하세요.</li>
+                <li><strong>조명·그림자</strong>: 노란 전구색이나 그림자를 피해 밝은 흰 조명(주광색)·자연광 아래에서 찍을수록 정확해요.</li>
+                <li><strong>어둡거나 다르면</strong>: <span class="shoot-tip-chip">② 콕 찍어 추출</span>로 그림자 없는 밝은 타일 부분을 직접 터치하세요.</li>
+              </ol>
+            </div>
           </div>
 
           <div class="chip-row" id="texCatChips" style="margin-bottom:10px;">
@@ -1189,7 +1711,7 @@
           <div class="swatch-grid" id="groutSwatches"></div>
           <div class="reco-box" id="recoBox" hidden>
             <div class="reco-head">
-              <span class="reco-title">내 사진 톤에 어울리는 아덱스 메지 3가지</span>
+              <span class="reco-title">추출된 타일 색에 어울리는 아덱스 메지 3가지</span>
               <span class="reco-tone"><span class="reco-tone-dot" id="recoToneDot"></span><span id="recoToneText"></span></span>
             </div>
             <div class="reco-row" id="recoRow"></div>
@@ -1406,6 +1928,7 @@
       mode: 'photo',
       texKey: 'solid_grey',
       tileName: '애쉬 그레이',
+      productName: '',
       isZellige: false,
       solidColor: '#b9bab5',
       groutBrand: 'ardex',
@@ -1420,7 +1943,8 @@
       zoomMult: 1,
       customPhoto: null,
       photoMix: true,
-      beforeUpload: null
+      beforeUpload: null,
+      extractMode: 'auto'
     };
 
     const textures = {};
@@ -1538,15 +2062,20 @@
 
     function drawSingleTileTo(targetCtx, x, y, drawW, drawH, seed, rotateVein) {
       const own = state.mode === 'upload' ? state.customPhoto : null;
-      const ownImg = own && own.img && own.img.complete && own.img.naturalWidth > 0 ? own.img : null;
-      const img = ownImg ? null : textures[state.texKey];
+      const surf = own && own.surface ? own.surface : null;
+      const ownDrawable = surf
+        ? (surf.kind === 'crop'
+            ? (surf.img && surf.img.complete && surf.img.naturalWidth > 0 ? surf.img : null)
+            : (surf.canvas && surf.canvas.width > 0 ? surf.canvas : null))
+        : null;
+      const img = ownDrawable ? null : textures[state.texKey];
       targetCtx.save();
       targetCtx.beginPath();
       targetCtx.rect(x, y, drawW, drawH);
       targetCtx.clip();
 
-      if (ownImg) {
-        // 내 타일 사진: 비율 유지 cover 크롭으로 타일 칸을 가득 채움
+      if (ownDrawable) {
+        // 내 타일 사진 → 추출한 타일 표면(자동 추출·콕 찍기 텍스처 / 무늬 크롭): 비율 유지 cover 크롭으로 타일 칸을 가득 채움
         let flipX = 1, flipY = 1, quarter = 0, zoomVar = 1;
         if (state.photoMix) {
           flipX = rand(seed * 1.3) > 0.5 ? -1 : 1;
@@ -1562,12 +2091,12 @@
         const swapped = totalQuarter % 2 === 1;
         const targetW = swapped ? drawH : drawW;
         const targetH = swapped ? drawW : drawH;
-        const iw = ownImg.naturalWidth;
-        const ih = ownImg.naturalHeight;
-        const cover = Math.max(targetW / iw, targetH / ih) * zoomVar;
-        const dw = iw * cover;
-        const dh = ih * cover;
-        targetCtx.drawImage(ownImg, -dw / 2, -dh / 2, dw, dh);
+        const sw = surf.sw || surf.canvas.width;
+        const sh = surf.sh || surf.canvas.height;
+        const cover = Math.max(targetW / sw, targetH / sh) * zoomVar;
+        const dw = sw * cover;
+        const dh = sh * cover;
+        targetCtx.drawImage(ownDrawable, surf.sx || 0, surf.sy || 0, sw, sh, -dw / 2, -dh / 2, dw, dh);
       } else if (img && img.complete && img.naturalWidth > 0) {
         const flipX = rand(seed * 1.3) > 0.5 ? -1 : 1;
         const flipY = rand(seed * 2.7) > 0.5 ? -1 : 1;
@@ -1618,17 +2147,128 @@
       }
     }
 
-    function drawWall() {
+    /* ===== 타일 시뮬레이션 하단 품명 바 ===== */
+    let captionBarRatio = 0;
+
+    function captionBarCssFor(stageW) {
+      return Math.round(Math.min(38, Math.max(28, (stageW || 360) * 0.085)));
+    }
+
+    // 품명이 있으면 품명을, 없으면 타일명(업로드 사진은 '내 타일 사진')을 사용
+    function getCaptionParts() {
+      const p = getProductName();
+      const tileText = p || (state.mode === 'upload' && state.customPhoto ? '내 타일 사진' : state.tileName);
+      const groutText = `${state.groutName} ${state.gap.toFixed(1)}mm`;
+      return { tileText, groutText };
+    }
+
+    function ellipsizeCanvasText(c, text, maxW) {
+      const s = String(text);
+      if (c.measureText(s).width <= maxW) return s;
+      if (maxW <= c.measureText('…').width) return '…';
+      let t = s;
+      while (t.length > 1 && c.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+      return t + '…';
+    }
+
+    // wallCanvas 맨 아래 띠에 "[품명] · 메지 [메지명 간격]" 을 직접 그린다(화면 캡처·저장 모두 포함)
+    function drawWallCaption(c, w, h, barH, dpr) {
+      const { tileText, groutText } = getCaptionParts();
+      const barY = h - barH;
+      c.save();
+      const grad = c.createLinearGradient(0, barY, 0, h);
+      grad.addColorStop(0, 'rgba(24, 22, 19, 0.93)');
+      grad.addColorStop(1, 'rgba(14, 13, 11, 0.97)');
+      c.fillStyle = grad;
+      c.fillRect(0, barY, w, barH);
+      c.fillStyle = 'rgba(246, 204, 88, 0.85)';
+      c.fillRect(0, barY, w, Math.max(1, Math.round(dpr)));
+
+      const padX = Math.round(12 * dpr);
+      const maxW = Math.max(60, w - padX * 2);
+      const sep = ' · ';
+      const groutLabel = '메지 ';
+      const font = (weight, size) => `${weight} ${size}px ${CARD_FONT}`;
+
+      let fsMain = Math.max(10, Math.round(barH * 0.38));
+      let fsSub = Math.max(9, Math.round(fsMain * 0.9));
+      const measureAll = () => {
+        c.font = font(700, fsMain);
+        const wMain = c.measureText(tileText).width;
+        const wSep = c.measureText(sep).width;
+        c.font = font(700, fsSub);
+        const wLabel = c.measureText(groutLabel).width;
+        c.font = font(500, fsSub);
+        const wGrout = c.measureText(groutText).width;
+        return { wMain, wSep, wLabel, wGrout, total: wMain + wSep + wLabel + wGrout };
+      };
+      let m = measureAll();
+      const minMain = Math.max(9 * dpr, Math.round(fsMain * 0.72));
+      while (m.total > maxW && fsMain > minMain) {
+        fsMain -= 1;
+        fsSub = Math.max(8 * dpr, Math.round(fsMain * 0.9));
+        m = measureAll();
+      }
+
+      let mainOut = tileText;
+      let groutOut = groutText;
+      let wMain = m.wMain;
+      let wGrout = m.wGrout;
+      const fixed = m.wSep + m.wLabel;
+      if (wMain + fixed + wGrout > maxW) {
+        c.font = font(700, fsMain);
+        mainOut = ellipsizeCanvasText(c, tileText, Math.max(0, maxW - fixed - wGrout));
+        wMain = c.measureText(mainOut).width;
+      }
+      if (wMain + fixed + wGrout > maxW) {
+        c.font = font(500, fsSub);
+        groutOut = ellipsizeCanvasText(c, groutText, Math.max(0, maxW - fixed - wMain));
+        wGrout = c.measureText(groutOut).width;
+      }
+
+      const cy = barY + barH / 2 + Math.round(0.5 * dpr);
+      c.textBaseline = 'middle';
+      c.textAlign = 'left';
+      let x = padX;
+      c.font = font(700, fsMain);
+      c.fillStyle = '#ffffff';
+      c.fillText(mainOut, x, cy);
+      x += wMain;
+      c.fillStyle = 'rgba(246, 204, 88, 0.9)';
+      c.fillText(sep, x, cy);
+      x += m.wSep;
+      c.font = font(700, fsSub);
+      c.fillStyle = '#f6cc58';
+      c.fillText(groutLabel, x, cy);
+      x += m.wLabel;
+      c.font = font(500, fsSub);
+      c.fillStyle = '#f1ece2';
+      c.fillText(groutOut, x, cy);
+      c.restore();
+    }
+
+    function drawWall(targetCanvas, targetCtx) {
+      const cnv = targetCanvas || canvas;
+      const c = targetCtx || ctx;
       const rect = wallStage.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(320, Math.round(rect.width * dpr));
       const h = Math.max(240, Math.round(rect.height * dpr));
-      if (canvas.width !== w || canvas.height !== h) {
-        canvas.width = w;
-        canvas.height = h;
+      const barCss = captionBarCssFor(rect.width);
+      if (!targetCanvas) wallStage.style.setProperty('--caption-h', barCss + 'px');
+      const barH = Math.round(barCss * dpr);
+      captionBarRatio = h > 0 ? barH / h : 0;
+      const tileH = Math.max(1, h - barH);
+      if (cnv.width !== w || cnv.height !== h) {
+        cnv.width = w;
+        cnv.height = h;
       }
 
-      drawGroutBackground(ctx, w, h, dpr);
+      c.save();
+      c.beginPath();
+      c.rect(0, 0, w, tileH);
+      c.clip();
+      drawGroutBackground(c, w, h, dpr);
 
       const [rw, rh] = state.size.split('x').map(Number);
       const baseViewportMm = rw <= 100 ? 680 : (rw <= 200 ? 1100 : 2200);
@@ -1642,99 +2282,103 @@
         const shortMm = rw === rh ? Math.round(rw * 0.35) : Math.min(rw, rh);
         const L = longMm * scale * 0.8;
         const S = shortMm * scale * 0.8;
-        const cols = Math.ceil((w + h) / S) + 4;
-        const rows = Math.ceil((w + h) / S) + 4;
+        const cols = Math.ceil((w + tileH) / S) + 4;
+        const rows = Math.ceil((w + tileH) / S) + 4;
         let idx = 1;
 
         for (let r = -rows; r < rows; r++) {
-          for (let c = -cols; c < cols; c++) {
-            const isHoriz = ((r + c) & 1) === 0;
-            const px = (c - r) * S * 0.707 + w * 0.5;
-            const py = (c + r) * S * 0.707 + h * 0.5;
-            ctx.save();
-            ctx.translate(px, py);
-            ctx.rotate(isHoriz ? Math.PI / 4 : -Math.PI / 4);
-            drawSingleTileTo(ctx, gapPx / 2, gapPx / 2, L - gapPx, S - gapPx, idx++, false);
-            ctx.restore();
+          for (let ccol = -cols; ccol < cols; ccol++) {
+            const isHoriz = ((r + ccol) & 1) === 0;
+            const px = (ccol - r) * S * 0.707 + w * 0.5;
+            const py = (ccol + r) * S * 0.707 + tileH * 0.5;
+            c.save();
+            c.translate(px, py);
+            c.rotate(isHoriz ? Math.PI / 4 : -Math.PI / 4);
+            drawSingleTileTo(c, gapPx / 2, gapPx / 2, L - gapPx, S - gapPx, idx++, false);
+            c.restore();
           }
         }
-        return;
-      }
+      } else {
+        let twMm = Math.max(rw, rh);
+        let thMm = Math.min(rw, rh);
+        if (rw === rh) {
+          twMm = rw;
+          thMm = rh;
+        } else if (state.orient === 'vertical') {
+          twMm = Math.min(rw, rh);
+          thMm = Math.max(rw, rh);
+        }
 
-      let twMm = Math.max(rw, rh);
-      let thMm = Math.min(rw, rh);
-      if (rw === rh) {
-        twMm = rw;
-        thMm = rh;
-      } else if (state.orient === 'vertical') {
-        twMm = Math.min(rw, rh);
-        thMm = Math.max(rw, rh);
-      }
+        const tw = twMm * scale;
+        const th = thMm * scale;
+        const originX = w / 2;
+        const originY = tileH / 2;
+        const minCol = Math.floor(-originX / tw) - 1;
+        const maxCol = Math.ceil((w - originX) / tw) + 1;
+        const minRow = Math.floor(-originY / th) - 1;
+        const maxRow = Math.ceil((tileH - originY) / th) + 1;
+        const rotateVein = state.orient === 'vertical';
 
-      const tw = twMm * scale;
-      const th = thMm * scale;
-      const originX = w / 2;
-      const originY = h / 2;
-      const minCol = Math.floor(-originX / tw) - 1;
-      const maxCol = Math.ceil((w - originX) / tw) + 1;
-      const minRow = Math.floor(-originY / th) - 1;
-      const maxRow = Math.ceil((h - originY) / th) + 1;
-      const rotateVein = state.orient === 'vertical';
+        for (let row = minRow; row <= maxRow; row++) {
+          let offset = 0;
+          if (state.pattern === 'half' && (row % 2 !== 0)) offset = tw * 0.5;
+          if (state.pattern === 'third') offset = ((row % 3 + 3) % 3) * (tw / 3);
 
-      for (let row = minRow; row <= maxRow; row++) {
-        let offset = 0;
-        if (state.pattern === 'half' && (row % 2 !== 0)) offset = tw * 0.5;
-        if (state.pattern === 'third') offset = ((row % 3 + 3) % 3) * (tw / 3);
-
-        for (let col = minCol; col <= maxCol; col++) {
-          const x = originX + col * tw + offset + gapPx / 2;
-          const y = originY + row * th + gapPx / 2;
-          const seed = (row + 80) * 97 + (col + 80) * 31;
-          drawSingleTileTo(ctx, x, y, tw - gapPx, th - gapPx, seed, rotateVein);
+          for (let col = minCol; col <= maxCol; col++) {
+            const x = originX + col * tw + offset + gapPx / 2;
+            const y = originY + row * th + gapPx / 2;
+            const seed = (row + 80) * 97 + (col + 80) * 31;
+            drawSingleTileTo(c, x, y, tw - gapPx, th - gapPx, seed, rotateVein);
+          }
         }
       }
+      c.restore();
+
+      drawWallCaption(c, w, h, barH, dpr);
     }
 
-    function drawLoupe() {
+    function drawLoupe(targetCanvas, targetCtx) {
+      const cnv = targetCanvas || loupeCanvas;
+      const lc = targetCtx || lctx;
       const rect = loupeCanvas.getBoundingClientRect();
       const dpr = Math.min(window.devicePixelRatio || 1, 2);
       const w = Math.max(160, Math.round(rect.width * dpr));
       const h = Math.max(120, Math.round(rect.height * dpr));
-      if (loupeCanvas.width !== w || loupeCanvas.height !== h) {
-        loupeCanvas.width = w;
-        loupeCanvas.height = h;
+      if (cnv.width !== w || cnv.height !== h) {
+        cnv.width = w;
+        cnv.height = h;
       }
 
-      drawGroutBackground(lctx, w, h, dpr);
+      drawGroutBackground(lc, w, h, dpr);
 
       const gapPx = Math.max(2.2 * dpr, state.gap * 5.6 * dpr);
       const cx = w * 0.48;
       const cy = h * 0.5;
       const rotateVein = state.orient === 'vertical';
 
-      drawSingleTileTo(lctx, -4, -4, cx - gapPx / 2 + 4, cy - gapPx / 2 + 4, 11, rotateVein);
-      drawSingleTileTo(lctx, cx + gapPx / 2, -4, w - cx, cy - gapPx / 2 + 4, 22, rotateVein);
-      drawSingleTileTo(lctx, -4, cy + gapPx / 2, cx - gapPx / 2 + 4, h - cy, 33, rotateVein);
-      drawSingleTileTo(lctx, cx + gapPx / 2, cy + gapPx / 2, w - cx, h - cy, 44, rotateVein);
+      drawSingleTileTo(lc, -4, -4, cx - gapPx / 2 + 4, cy - gapPx / 2 + 4, 11, rotateVein);
+      drawSingleTileTo(lc, cx + gapPx / 2, -4, w - cx, cy - gapPx / 2 + 4, 22, rotateVein);
+      drawSingleTileTo(lc, -4, cy + gapPx / 2, cx - gapPx / 2 + 4, h - cy, 33, rotateVein);
+      drawSingleTileTo(lc, cx + gapPx / 2, cy + gapPx / 2, w - cx, h - cy, 44, rotateVein);
 
       const yCal = h * 0.84;
       const x1 = cx - gapPx / 2;
       const x2 = cx + gapPx / 2;
-      lctx.strokeStyle = '#f3c64f';
-      lctx.lineWidth = 1.6 * dpr;
-      lctx.beginPath();
-      lctx.moveTo(x1, yCal - 5 * dpr);
-      lctx.lineTo(x1, yCal + 5 * dpr);
-      lctx.moveTo(x2, yCal - 5 * dpr);
-      lctx.lineTo(x2, yCal + 5 * dpr);
-      lctx.moveTo(x1, yCal);
-      lctx.lineTo(x2, yCal);
-      lctx.stroke();
+      lc.strokeStyle = '#f3c64f';
+      lc.lineWidth = 1.6 * dpr;
+      lc.beginPath();
+      lc.moveTo(x1, yCal - 5 * dpr);
+      lc.lineTo(x1, yCal + 5 * dpr);
+      lc.moveTo(x2, yCal - 5 * dpr);
+      lc.lineTo(x2, yCal + 5 * dpr);
+      lc.moveTo(x1, yCal);
+      lc.lineTo(x2, yCal);
+      lc.stroke();
 
-      lctx.font = `700 ${Math.round(9.5 * dpr)}px sans-serif`;
-      lctx.fillStyle = '#f3c64f';
-      lctx.textAlign = 'left';
-      lctx.fillText(`${state.gap.toFixed(1)}mm`, x2 + 5 * dpr, yCal + 3 * dpr);
+      lc.font = `700 ${Math.round(9.5 * dpr)}px sans-serif`;
+      lc.fillStyle = '#f3c64f';
+      lc.textAlign = 'left';
+      lc.fillText(`${state.gap.toFixed(1)}mm`, x2 + 5 * dpr, yCal + 3 * dpr);
     }
 
     function drawAll() {
@@ -1752,19 +2396,7 @@
       document.getElementById('gapRange').value = state.gap;
       document.getElementById('groutPicker').value = state.groutColor;
       document.getElementById('adviceText').textContent = generateAdvice();
-
-      document.getElementById('previewNote').innerHTML =
-        `타일 <strong>${state.tileName} · ${sizeText}mm</strong> · 메지 <strong>${state.groutName} (${state.gap.toFixed(1)}mm)</strong> · 오른쪽 아래 확대창에서 메지 두께 차이를 크게 볼 수 있습니다. 실제 타일·메지 색과는 화면에서 차이가 있을 수 있습니다.`;
-
-      const tileSummaryName = state.mode === 'upload' && state.customPhoto
-        ? `내 타일 사진 (${state.customPhoto.name})`
-        : state.tileName;
-      document.getElementById('summaryBox').textContent =
-        `안녕하세요, 타일메이트에 시뮬레이터 조합으로 시공 문의드립니다.\n` +
-        `• 타일: ${tileSummaryName}\n` +
-        `• 메지(줄눈): ${state.groutName}\n` +
-        `• 규격 / 방향 / 배열: ${sizeText} / ${orientText} 시공 / ${state.patternName}\n` +
-        `• 메지 간격: ${state.gap.toFixed(1)}mm`;
+      refreshSpecTexts();
 
       const sizeChips = document.querySelectorAll('#sizeChips .chip');
       document.getElementById('zelligeLockHint').style.display = state.isZellige ? 'inline' : 'none';
@@ -1798,6 +2430,42 @@
       drawAll();
     }
 
+    /* ===== 타일 품명 표시 · 한 장 조합 이미지 저장 ===== */
+    function escHtml(s) {
+      return String(s).replace(/[&<>"']/g, ch => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[ch]));
+    }
+
+    function getProductName() {
+      return String(state.productName || '').trim().replace(/\s+/g, ' ');
+    }
+
+    function tileSourceName() {
+      if (state.mode === 'upload' && state.customPhoto) return '내 사진';
+      return state.tileName;
+    }
+
+    // 품명을 입력하면 "품명 (타일명/내 사진)", 비우면 기존처럼 타일명만 표시
+    function tileDisplayName() {
+      const p = getProductName();
+      if (p) return `${p} (${tileSourceName()})`;
+      if (state.mode === 'upload' && state.customPhoto) return `내 타일 사진 (${state.customPhoto.name})`;
+      return state.tileName;
+    }
+
+    // 미리보기 하단 설명 + 시공 문의 스펙 문구를 현재 품명·조합에 맞춰 갱신
+    function refreshSpecTexts() {
+      const sizeText = state.size.replace('x', '×');
+      const orientText = state.orient === 'horizontal' ? '가로' : '세로';
+      document.getElementById('previewNote').innerHTML =
+        `타일 <strong>${escHtml(tileDisplayName())} · ${sizeText}mm</strong> · 메지 <strong>${escHtml(state.groutName)} (${state.gap.toFixed(1)}mm)</strong> · 오른쪽 아래 확대창에서 메지 두께 차이를 크게 볼 수 있습니다. 실제 타일·메지 색과는 화면에서 차이가 있을 수 있습니다.`;
+      document.getElementById('summaryBox').textContent =
+        `안녕하세요, 타일메이트에 시뮬레이터 조합으로 시공 문의드립니다.\n` +
+        `• 타일: ${tileDisplayName()}\n` +
+        `• 메지(줄눈): ${state.groutName}\n` +
+        `• 규격 / 방향 / 배열: ${sizeText} / ${orientText} 시공 / ${state.patternName}\n` +
+        `• 메지 간격: ${state.gap.toFixed(1)}mm`;
+    }
+
     /* ===== 내 타일 사진 업로드 ===== */
     function hexToRgb(hex) {
       const h = String(hex).replace('#', '');
@@ -1818,36 +2486,213 @@
       return `${bright} · ${tone}`;
     }
 
-    function computeAverageColor(img) {
-      const S = 64;
+    function rgbToHex(r, g, b) {
+      return '#' + [r, g, b].map(v => Math.max(0, Math.min(255, Math.round(v))).toString(16).padStart(2, '0')).join('');
+    }
+
+    function clampNum(v, lo, hi) {
+      return Math.min(hi, Math.max(lo, v));
+    }
+
+    // 지정 영역의 평균 타일 색 + 명암 편차(결) 계산 — 콕 찍기 패치·무늬 크롭 평균에 사용
+    // excludeDark: 콕 찍기 패치 안에 들어온 평탄클립·줄눈(어두운 픽셀)을 평균에서 제외
+    function sampleRegion(img, sx, sy, sw, sh, excludeDark) {
+      const N = 48;
+      const c = document.createElement('canvas');
+      c.width = N;
+      c.height = N;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      x.drawImage(img, sx, sy, Math.max(1, sw), Math.max(1, sh), 0, 0, N, N);
+      const d = x.getImageData(0, 0, N, N).data;
+      let r = 0, g = 0, b = 0, n = 0, lSum = 0, lSq = 0;
+      let r2 = 0, g2 = 0, b2 = 0, n2 = 0, lSum2 = 0, lSq2 = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 16) continue;
+        const pr = d[i], pg = d[i + 1], pb = d[i + 2];
+        const l = 0.299 * pr + 0.587 * pg + 0.114 * pb;
+        r2 += pr; g2 += pg; b2 += pb; lSum2 += l; lSq2 += l * l; n2++;
+        if (excludeDark && l < 70) continue;
+        r += pr; g += pg; b += pb; lSum += l; lSq += l * l; n++;
+      }
+      if (!n) { r = r2; g = g2; b = b2; lSum = lSum2; lSq = lSq2; n = n2; }
+      if (!n) n = 1;
+      r = Math.round(r / n); g = Math.round(g / n); b = Math.round(b / n);
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      const meanL = lSum / n;
+      const std = Math.sqrt(Math.max(0, lSq / n - meanL * meanL));
+      return { r, g, b, luma, warm: r - b, hex: rgbToHex(r, g, b), std };
+    }
+
+    // 대표 타일 색 자동 추출: 120×120 축소 샘플 → 가장자리 밴드 가중치 → 아웃라이어(어두운 클립·글자, 고채도 UI, 극단적 흰 UI) 제외 → 16×16×16 컬러 빈 클러스터링
+    function extractDominantTileColor(img) {
+      const S = 120;
       const c = document.createElement('canvas');
       c.width = S;
       c.height = S;
       const x = c.getContext('2d', { willReadFrequently: true });
-      const iw = img.naturalWidth || img.width;
-      const ih = img.naturalHeight || img.height;
-      const side = Math.max(1, Math.min(iw, ih));
-      const sx = (iw - side) / 2;
-      const sy = (ih - side) / 2;
-      // 사진 가운데 정사각형(타일 면)을 기준으로 평균 톤 계산
-      x.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+      x.drawImage(img, 0, 0, S, S);
       const d = x.getImageData(0, 0, S, S).data;
-      let r = 0, g = 0, b = 0, n = 0;
-      for (let i = 0; i < d.length; i += 4) {
-        if (d[i + 3] < 16) continue;
-        r += d[i];
-        g += d[i + 1];
-        b += d[i + 2];
-        n++;
+      const N = S * S;
+      const R = new Uint8ClampedArray(N), G = new Uint8ClampedArray(N), B = new Uint8ClampedArray(N);
+      const L = new Float32Array(N), SAT = new Float32Array(N), W = new Float32Array(N);
+      const BANDW = new Uint8Array(N);
+
+      for (let py = 0; py < S; py++) {
+        const v = (py + 0.5) / S;
+        for (let px = 0; px < S; px++) {
+          const i = py * S + px;
+          const u = (px + 0.5) / S;
+          const r = d[i * 4], g = d[i * 4 + 1], b = d[i * 4 + 2];
+          R[i] = r; G[i] = g; B[i] = b;
+          const l = 0.299 * r + 0.587 * g + 0.114 * b;
+          const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+          L[i] = l;
+          SAT[i] = mx > 0 ? (mx - mn) / mx : 0;
+          // 상단 18%·하단 25%·좌우 끝 12%(캡처 UI·주변 벽이 몰리는 곳)는 가중치를 낮춤
+          let w = 1;
+          if (v < 0.18) w *= 0.06;
+          if (v > 0.75) w *= 0.05;
+          if (u < 0.12 || u > 0.88) w *= 0.12;
+          W[i] = w;
+          BANDW[i] = (v < 0.18 || v > 0.75 || u < 0.12 || u > 0.88) ? 1 : 0;
+        }
       }
-      if (!n) n = 1;
-      r = Math.round(r / n);
-      g = Math.round(g / n);
-      b = Math.round(b / n);
+
+      // 주변 5×5 이웃과의 명도 차(경계가 뚜렷한 흰 UI 배경 판별용)
+      const CON = new Float32Array(N);
+      for (let py = 0; py < S; py++) {
+        for (let px = 0; px < S; px++) {
+          let lo = 255, hi = 0;
+          for (let dy = -2; dy <= 2; dy++) {
+            const yy = Math.min(S - 1, Math.max(0, py + dy));
+            for (let dx = -2; dx <= 2; dx++) {
+              const xx = Math.min(S - 1, Math.max(0, px + dx));
+              const val = L[yy * S + xx];
+              if (val < lo) lo = val;
+              if (val > hi) hi = val;
+            }
+          }
+          CON[py * S + px] = hi - lo;
+        }
+      }
+
+      // 고채도 픽셀(네이버 초록·보라·빨강 배지 등)이 소수일 때만 아웃라이어로 제외한다.
+      // 사진 자체가 컬러 타일(테라코타 등)이라 고채도가 주류면 아주 극단적인 픽셀만 제외.
+      let wAll = 0, wHiSat = 0;
+      for (let i = 0; i < N; i++) {
+        if (L[i] < 70) continue;
+        wAll += W[i];
+        if (SAT[i] > 0.42) wHiSat += W[i];
+      }
+      const satCut = (wHiSat / Math.max(1e-6, wAll) < 0.2) ? 0.42 : 0.82;
+
+      const hist = new Float32Array(4096);
+      const binOf = new Int16Array(N).fill(-1);
+      let validW = 0;
+      for (let i = 0; i < N; i++) {
+        if (L[i] < 70) continue;                                // 평탄클립·글자·어두운 그림자
+        if (SAT[i] > satCut) continue;                          // 고채도 UI 배지
+        if (L[i] > 248 && (CON[i] > 18 || BANDW[i])) continue;  // 극단적 흰 UI 배경
+        const qr = Math.min(15, Math.floor(R[i] / 16));
+        const qg = Math.min(15, Math.floor(G[i] / 16));
+        const qb = Math.min(15, Math.floor(B[i] / 16));
+        const bi = (qr << 8) | (qg << 4) | qb;
+        binOf[i] = bi;
+        hist[bi] += W[i];
+        validW += W[i];
+      }
+
+      // 유효 픽셀이 너무 적으면(블랙 타일 등) 중앙 정사각형 평균으로 안전하게 대체
+      if (validW < N * 0.02) {
+        const iw = img.naturalWidth || img.width;
+        const ih = img.naturalHeight || img.height;
+        const side = Math.round(Math.min(iw, ih) * 0.6);
+        return sampleRegion(img, Math.round((iw - side) / 2), Math.round((ih - side) / 2), side, side);
+      }
+
+      // 가장 무거운 빈 = 대표 타일 색 클러스터
+      let peak = 0;
+      for (let i = 1; i < 4096; i++) if (hist[i] > hist[peak]) peak = i;
+      const pr = peak >> 8, pg = (peak >> 4) & 15, pb = peak & 15;
+
+      // 16³ 빈 경계에 걸친 미세한 명암 편차까지 포함해(이웃 ±1빈) 가중 평균·분산 계산
+      let sr = 0, sg = 0, sb = 0, sl = 0, sl2 = 0, sw = 0;
+      for (let i = 0; i < N; i++) {
+        const bi = binOf[i];
+        if (bi < 0) continue;
+        const qr = bi >> 8, qg = (bi >> 4) & 15, qb = bi & 15;
+        if (Math.abs(qr - pr) > 1 || Math.abs(qg - pg) > 1 || Math.abs(qb - pb) > 1) continue;
+        const w = W[i];
+        const l = L[i];
+        sr += R[i] * w; sg += G[i] * w; sb += B[i] * w;
+        sl += l * w; sl2 += l * l * w; sw += w;
+      }
+      if (!sw) sw = 1;
+      const r = Math.round(sr / sw), g = Math.round(sg / sw), b = Math.round(sb / sw);
+      const meanL = sl / sw;
+      const std = Math.sqrt(Math.max(0, sl2 / sw - meanL * meanL));
       const luma = 0.299 * r + 0.587 * g + 0.114 * b;
-      const warm = r - b;
-      const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
-      return { r, g, b, luma, warm, hex };
+      return {
+        r, g, b, luma,
+        warm: r - b,
+        hex: rgbToHex(r, g, b),
+        std,
+        share: hist[peak] / Math.max(1e-6, validW)
+      };
+    }
+
+    // 은은한 포세린 결 노이즈 필드 (값 노이즈 보간)
+    function valueNoiseField(size, cells, seed) {
+      const out = new Float32Array(size * size);
+      const g = new Float32Array((cells + 1) * (cells + 1));
+      for (let i = 0; i < g.length; i++) g[i] = rand(seed + i * 7.13) * 2 - 1;
+      for (let y = 0; y < size; y++) {
+        const fy = (y / size) * cells;
+        const y0 = Math.min(cells - 1, Math.floor(fy));
+        const ty = fy - y0;
+        const sy = ty * ty * (3 - 2 * ty);
+        for (let x = 0; x < size; x++) {
+          const fx = (x / size) * cells;
+          const x0 = Math.min(cells - 1, Math.floor(fx));
+          const tx = fx - x0;
+          const sx = tx * tx * (3 - 2 * tx);
+          const a = g[y0 * (cells + 1) + x0];
+          const b = g[y0 * (cells + 1) + x0 + 1];
+          const c2 = g[(y0 + 1) * (cells + 1) + x0];
+          const d2 = g[(y0 + 1) * (cells + 1) + x0 + 1];
+          const top = a + (b - a) * sx;
+          const bot = c2 + (d2 - c2) * sx;
+          out[y * size + x] = top + (bot - top) * sy;
+        }
+      }
+      return out;
+    }
+
+    // 추출한 대표 타일 색 + 명암 편차(포세린 결)만으로 깨끗한 타일 표면 텍스처 생성
+    function paintPorcelainTexture(canvas, res) {
+      const SZ = 256;
+      canvas.width = SZ;
+      canvas.height = SZ;
+      const g2 = canvas.getContext('2d');
+      const imgData = g2.createImageData(SZ, SZ);
+      const data = imgData.data;
+      const amp = clampNum((res.std || 4) * 0.7, 1.5, 8);  // 추출된 명암 편차를 은은하게 반영
+      const k = amp / 0.28;
+      const n1 = valueNoiseField(SZ, 5, 11.3);
+      const n2 = valueNoiseField(SZ, 16, 29.7);
+      const n3 = valueNoiseField(SZ, 44, 53.1);
+      const baseR = res.r, baseG = res.g, baseB = res.b;
+      for (let i = 0; i < SZ * SZ; i++) {
+        const fine = rand(i * 3.77 + 5.1) * 2 - 1;
+        const n = n1[i] * 0.5 + n2[i] * 0.3 + n3[i] * 0.15 + fine * 0.12;
+        const delta = n * k;
+        const tint = n3[i] * amp * 0.14;
+        data[i * 4]     = clampNum(baseR + delta + tint, 0, 255);
+        data[i * 4 + 1] = clampNum(baseG + delta, 0, 255);
+        data[i * 4 + 2] = clampNum(baseB + delta - tint, 0, 255);
+        data[i * 4 + 3] = 255;
+      }
+      g2.putImageData(imgData, 0, 0);
     }
 
     function recommendGrouts(avg) {
@@ -1886,8 +2731,8 @@
       const lights = list
         .filter(x => x.luma >= 205)
         .sort((a, b) => {
-          const ca = Math.abs(a.warm - avg.warm) + (a.luma < 222 ? 8 : 0);
-          const cb = Math.abs(b.warm - avg.warm) + (b.luma < 222 ? 8 : 0);
+          const ca = Math.abs(a.warm - avg.warm) + Math.abs(a.luma - avg.luma) * 0.15 + (a.luma < 222 ? 8 : 0);
+          const cb = Math.abs(b.warm - avg.warm) + Math.abs(b.luma - avg.luma) * 0.15 + (b.luma < 222 ? 8 : 0);
           return ca - cb;
         });
       const clean = pick(lights.length ? lights : [...list].sort((a, b) => b.luma - a.luma));
@@ -1926,6 +2771,168 @@
       });
     }
 
+    const EXTRACT_MODE_LABEL = {
+      auto: '자동 색 추출',
+      pick: '콕 찍어 추출',
+      crop: '무늬·결 잘라쓰기'
+    };
+
+    const MODE_EXPLAIN = {
+      auto: '글자·평탄클립은 빼고 타일 대표 색만 뽑아요 (단색·무광 포세린 추천)',
+      pick: '그늘이 졌을 때 사진 속 밝은 타일 부분만 직접 눌러 색을 뽑아요',
+      crop: '마블·스톤·우드처럼 타일 무늬나 결을 살리고 싶을 때 네모 영역만 잘라 넣어요'
+    };
+
+    function uploadTileName(p) {
+      if (p && p.active && p.active.mode === 'pick') return '내 타일 · 콕 찍어 추출';
+      if (p && p.active && p.active.mode === 'crop') return '내 타일 · 무늬·결 잘라쓰기';
+      return '내 타일 · 자동 색 추출';
+    }
+
+    // 현재 추출 모드에 맞는 타일 표면(텍스처 캔버스 또는 무늬 크롭 사각형)을 만들어 둔다
+    function buildUploadSurface() {
+      const p = state.customPhoto;
+      if (!p || !p.img) return;
+      if (state.extractMode === 'crop') {
+        const minSide = Math.min(p.width, p.height);
+        const side = Math.max(8, Math.round(minSide * clampNum(p.crop.size, 0.25, 0.7)));
+        const sx = clampNum(Math.round(p.crop.u * p.width - side / 2), 0, Math.max(0, p.width - side));
+        const sy = clampNum(Math.round(p.crop.v * p.height - side / 2), 0, Math.max(0, p.height - side));
+        p.crop.rect = { sx, sy, side };
+        p.surface = { kind: 'crop', img: p.img, sx, sy, sw: side, sh: side };
+        const avg = sampleRegion(p.img, sx, sy, side, side);
+        p.active = { ...avg, mode: 'crop' };
+      } else if (state.extractMode === 'pick') {
+        const minSide = Math.min(p.width, p.height);
+        const pr = Math.max(12, Math.round(minSide * 0.03));
+        const cx = clampNum(Math.round(p.pick.u * (p.width - 1)), 0, p.width - 1);
+        const cy = clampNum(Math.round(p.pick.v * (p.height - 1)), 0, p.height - 1);
+        const sw = Math.min(pr * 2, p.width), sh = Math.min(pr * 2, p.height);
+        const sx = clampNum(cx - Math.floor(sw / 2), 0, Math.max(0, p.width - sw));
+        const sy = clampNum(cy - Math.floor(sh / 2), 0, Math.max(0, p.height - sh));
+        p.pick.rect = { sx, sy, sw, sh };
+        const res = sampleRegion(p.img, sx, sy, sw, sh, true);
+        p.pickResult = res;
+        if (!p.pickTex) p.pickTex = document.createElement('canvas');
+        paintPorcelainTexture(p.pickTex, res);
+        p.surface = { kind: 'tex', canvas: p.pickTex, sx: 0, sy: 0, sw: p.pickTex.width, sh: p.pickTex.height };
+        p.active = { ...res, mode: 'pick' };
+      } else {
+        const res = p.auto;
+        if (!p.autoTex) {
+          p.autoTex = document.createElement('canvas');
+          paintPorcelainTexture(p.autoTex, res);
+        }
+        p.surface = { kind: 'tex', canvas: p.autoTex, sx: 0, sy: 0, sw: p.autoTex.width, sh: p.autoTex.height };
+        p.active = { ...res, mode: 'auto' };
+      }
+      p.avg = p.active; // 추천 메지·시공 팁이 현재 적용 중인 타일 색을 쓰도록 동기화
+      if (state.mode === 'upload') state.tileName = uploadTileName(p);
+    }
+
+    const extractStage = document.getElementById('extractStage');
+    const extractCanvas = document.getElementById('extractCanvas');
+    const extractView = { dx: 0, dy: 0, dw: 1, dh: 1, dpr: 1 };
+
+    // 2·3번 모드용 원본 사진 미리보기(콕 찍은 지점·크롭 사각형 오버레이)
+    function drawExtractPreview() {
+      const p = state.customPhoto;
+      const show = !!p && (state.extractMode === 'pick' || state.extractMode === 'crop');
+      document.getElementById('extractPreview').hidden = !show;
+      if (!show) return;
+      const stageW = extractStage.clientWidth;
+      if (!stageW) return;
+      const dpr = Math.min(window.devicePixelRatio || 1, 2);
+      const maxH = 300;
+      const scale = Math.min(stageW / p.width, maxH / p.height);
+      const drawW = Math.max(1, Math.round(p.width * scale));
+      const drawH = Math.max(1, Math.round(p.height * scale));
+      const cssH = Math.max(1, Math.round(drawH));
+      const W = Math.round(stageW * dpr), H = Math.round(cssH * dpr);
+      if (extractCanvas.width !== W || extractCanvas.height !== H) {
+        extractCanvas.width = W;
+        extractCanvas.height = H;
+      }
+      extractCanvas.style.height = cssH + 'px';
+      const x = extractCanvas.getContext('2d');
+      x.setTransform(1, 0, 0, 1, 0, 0);
+      x.fillStyle = '#e6e2db';
+      x.fillRect(0, 0, W, H);
+      const dx = Math.round((stageW - drawW) / 2 * dpr);
+      const dy = Math.round((cssH - drawH) / 2 * dpr);
+      const dw = Math.round(drawW * dpr), dh = Math.round(drawH * dpr);
+      x.drawImage(p.img, dx, dy, dw, dh);
+      extractView.dx = dx; extractView.dy = dy; extractView.dw = dw; extractView.dh = dh; extractView.dpr = dpr;
+
+      if (state.extractMode === 'pick') {
+        const rect = p.pick.rect;
+        if (rect) {
+          const cx = dx + (rect.sx + rect.sw / 2) / p.width * dw;
+          const cy = dy + (rect.sy + rect.sh / 2) / p.height * dh;
+          const rx = Math.max(8 * dpr, rect.sw / p.width * dw);
+          const ry = Math.max(8 * dpr, rect.sh / p.height * dh);
+          x.save();
+          x.strokeStyle = 'rgba(24,22,19,0.6)';
+          x.lineWidth = 4 * dpr;
+          x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); x.stroke();
+          x.strokeStyle = '#f3c64f';
+          x.lineWidth = 2 * dpr;
+          x.beginPath(); x.ellipse(cx, cy, rx, ry, 0, 0, Math.PI * 2); x.stroke();
+          x.beginPath();
+          x.moveTo(cx - 7 * dpr, cy); x.lineTo(cx + 7 * dpr, cy);
+          x.moveTo(cx, cy - 7 * dpr); x.lineTo(cx, cy + 7 * dpr);
+          x.strokeStyle = '#ffffff';
+          x.lineWidth = 1.6 * dpr;
+          x.stroke();
+          x.restore();
+        }
+      } else if (state.extractMode === 'crop') {
+        const rect = p.crop.rect;
+        if (rect) {
+          const rx = dx + rect.sx / p.width * dw;
+          const ry = dy + rect.sy / p.height * dh;
+          const rw = rect.side / p.width * dw;
+          const rh = rect.side / p.height * dh;
+          x.save();
+          x.fillStyle = 'rgba(24,22,19,0.38)';
+          x.fillRect(dx, dy, dw, Math.max(0, ry - dy));
+          x.fillRect(dx, ry + rh, dw, Math.max(0, dy + dh - (ry + rh)));
+          x.fillRect(dx, ry, Math.max(0, rx - dx), rh);
+          x.fillRect(rx + rw, ry, Math.max(0, dx + dw - (rx + rw)), rh);
+          x.strokeStyle = '#f3c64f';
+          x.lineWidth = 2 * dpr;
+          x.strokeRect(rx, ry, rw, rh);
+          x.restore();
+        }
+      }
+    }
+
+    // 미리보기 사진 클릭/터치 좌표 → 콕 찍기 지점 또는 크롭 중심 갱신
+    function extractPointFromEvent(ev) {
+      const p = state.customPhoto;
+      if (!p || !extractView.dw || !extractView.dh) return;
+      const rect = extractCanvas.getBoundingClientRect();
+      if (!rect.width || !rect.height) return;
+      const cx = (ev.clientX - rect.left) * (extractCanvas.width / rect.width);
+      const cy = (ev.clientY - rect.top) * (extractCanvas.height / rect.height);
+      const u = (cx - extractView.dx) / extractView.dw;
+      const v = (cy - extractView.dy) / extractView.dh;
+      if (u < 0 || u > 1 || v < 0 || v > 1) return;
+      const cu = clampNum(u, 0, 1), cv = clampNum(v, 0, 1);
+      if (state.extractMode === 'pick') {
+        p.pick.u = cu;
+        p.pick.v = cv;
+      } else if (state.extractMode === 'crop') {
+        p.crop.u = cu;
+        p.crop.v = cv;
+      } else {
+        return;
+      }
+      buildUploadSurface();
+      renderRecommendations();
+      updateUI();
+    }
+
     function syncPhotoUI() {
       const hasPhoto = !!state.customPhoto;
       const isUpload = state.mode === 'upload' && hasPhoto;
@@ -1946,23 +2953,83 @@
       mixBtn.classList.toggle('active', state.photoMix);
       mixBtn.setAttribute('aria-pressed', state.photoMix ? 'true' : 'false');
 
+      document.querySelectorAll('#extractModes .mode-chip').forEach(chip => {
+        const on = chip.dataset.pmode === state.extractMode;
+        chip.classList.toggle('active', on);
+        chip.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+
+      const explainEl = document.getElementById('modeExplain');
+      if (explainEl) {
+        const explainText = MODE_EXPLAIN[state.extractMode] || MODE_EXPLAIN.auto;
+        if (explainEl.textContent !== explainText) explainEl.textContent = explainText;
+      }
+
+      const resultBox = document.getElementById('extractResult');
+      const previewBox = document.getElementById('extractPreview');
+      const cropRow = document.getElementById('cropSizeRow');
+      const hint = document.getElementById('uploadHint');
+      const hintTexts = {
+        auto: '사진을 올리면 글자·쇼핑몰 UI·평탄클립·주변 벽을 빼고 타일 색만 자동 추출해 타일 칸에 입혀요. 쇼핑몰 캡처도, 현장 시공 사진도 그대로 올려보세요.',
+        pick: '사진 위에서 타일 부위를 콕 찍으면 그 지점 주변 패치의 평균 색과 질감을 추출해 타일 전체에 적용해요.',
+        crop: '마블·테라조처럼 무늬를 그대로 쓰고 싶을 때, 사진에서 고른 깨끗한 정사각형 영역만 잘라 타일 칸마다 입혀요.'
+      };
+      hint.textContent = hintTexts[state.extractMode] || hintTexts.auto;
+
       if (hasPhoto) {
         const p = state.customPhoto;
         const thumb = document.getElementById('photoThumb');
         if (thumb.getAttribute('src') !== p.url) thumb.setAttribute('src', p.url);
         document.getElementById('photoName').textContent = p.name;
-        document.getElementById('photoMeta').textContent = `${p.width}×${p.height}px · 평균 톤 ${p.avg.hex.toUpperCase()}`;
-      }
+        const act = p.active || p.avg;
+        document.getElementById('photoMeta').textContent = `${p.width}×${p.height}px · ${EXTRACT_MODE_LABEL[state.extractMode]} ${act.hex.toUpperCase()}`;
 
-      const recoBox = document.getElementById('recoBox');
-      recoBox.hidden = !hasPhoto;
-      if (hasPhoto) {
-        document.getElementById('recoToneDot').style.background = state.customPhoto.avg.hex;
-        document.getElementById('recoToneText').textContent = `평균 ${state.customPhoto.avg.hex.toUpperCase()} · ${describeTone(state.customPhoto.avg)}`;
+        resultBox.hidden = false;
+        document.getElementById('extractSwatch').style.background = act.hex;
+        document.getElementById('extractRgb').textContent = `RGB ${act.r}·${act.g}·${act.b}`;
+        if (state.extractMode === 'pick') {
+          document.getElementById('extractResultTitle').textContent = `콕 찍은 지점 타일 색 ${act.hex.toUpperCase()}`;
+          document.getElementById('extractResultDesc').textContent = '사진에서 고른 지점 주변 패치의 색·질감을 그대로 적용했어요';
+        } else if (state.extractMode === 'crop') {
+          document.getElementById('extractResultTitle').textContent = `잘라낸 무늬 적용 · 평균 ${act.hex.toUpperCase()}`;
+          document.getElementById('extractResultDesc').textContent = '고른 정사각형 영역의 무늬를 타일 칸마다 그대로 입혔어요';
+        } else {
+          document.getElementById('extractResultTitle').textContent = `추출된 타일 색 ${act.hex.toUpperCase()}`;
+          document.getElementById('extractResultDesc').textContent = '주변 UI·클립 제외하고 타일 색만 추출했어요';
+        }
+
+        const showPreview = state.extractMode === 'pick' || state.extractMode === 'crop';
+        previewBox.hidden = !showPreview;
+        cropRow.hidden = state.extractMode !== 'crop';
+        if (showPreview) {
+          document.getElementById('extractPreviewTitle').textContent = state.extractMode === 'pick'
+            ? '사진에서 타일 부위를 콕 찍어보세요'
+            : '사진에서 무늬로 쓸 정사각형 부위를 눌러 옮겨보세요';
+          document.getElementById('extractPreviewHint').textContent = state.extractMode === 'pick'
+            ? '누른 지점 주변 패치의 색·질감을 적용해요'
+            : '누른 지점을 중심으로 깨끗한 정사각형만 잘라요';
+          if (state.extractMode === 'crop') {
+            const pct = Math.round(p.crop.size * 100);
+            document.getElementById('cropSizeRange').value = pct;
+            document.getElementById('cropSizeLabel').textContent = pct + '%';
+          }
+        }
+
+        const recoBox = document.getElementById('recoBox');
+        recoBox.hidden = false;
+        document.getElementById('recoToneDot').style.background = act.hex;
+        document.getElementById('recoToneText').textContent = `적용 ${act.hex.toUpperCase()} · ${describeTone(act)}`;
         document.querySelectorAll('#recoRow .reco-btn').forEach(b => {
           b.classList.toggle('active', state.groutBrand === 'ardex' && b.dataset.name === state.groutName);
         });
+      } else {
+        resultBox.hidden = true;
+        previewBox.hidden = true;
+        cropRow.hidden = true;
+        document.getElementById('recoBox').hidden = true;
       }
+
+      if (hasPhoto && (state.extractMode === 'pick' || state.extractMode === 'crop')) drawExtractPreview();
     }
 
     function enterUploadMode() {
@@ -1979,7 +3046,7 @@
       presetBtns.forEach(b => b.classList.remove('active'));
       state.mode = 'upload';
       state.isZellige = false;
-      state.tileName = '내 타일 사진';
+      state.tileName = uploadTileName(state.customPhoto);
       updateUI();
     }
 
@@ -1999,6 +3066,7 @@
       const img = new Image();
       img.onload = () => {
         const prevUrl = state.customPhoto && state.customPhoto.url;
+        const auto = extractDominantTileColor(img);
         state.customPhoto = {
           img,
           url,
@@ -2006,9 +3074,18 @@
           fullName: file.name,
           width: img.naturalWidth,
           height: img.naturalHeight,
-          avg: computeAverageColor(img)
+          auto,
+          autoTex: null,
+          pick: { u: 0.5, v: 0.5, rect: null },
+          pickResult: null,
+          pickTex: null,
+          crop: { u: 0.5, v: 0.5, size: 0.42, rect: null },
+          active: null,
+          surface: null,
+          avg: auto
         };
         if (prevUrl && prevUrl !== url) URL.revokeObjectURL(prevUrl);
+        buildUploadSurface();
         renderRecommendations();
         enterUploadMode();
       };
@@ -2213,7 +3290,504 @@
       updateUI();
     });
 
-    window.addEventListener('resize', drawAll);
+    // 타일 추출 모드 선택 칩 (1 자동 색 추출 / 2 콕 찍어 추출 / 3 타일 무늬·결 잘라쓰기)
+    document.querySelectorAll('#extractModes .mode-chip').forEach(chip => {
+      chip.addEventListener('click', () => {
+        state.extractMode = chip.dataset.pmode;
+        if (state.customPhoto) {
+          buildUploadSurface();
+          renderRecommendations();
+          if (state.mode !== 'upload') enterUploadMode();
+          else updateUI();
+        } else {
+          syncPhotoUI();
+        }
+      });
+    });
+
+    // 타일 품명 입력 → 미리보기 설명 · 문의 스펙 문구 + 타일 그림 하단 품명 바에 즉시 반영
+    document.getElementById('tileProductInput').addEventListener('input', (e) => {
+      state.productName = e.target.value;
+      refreshSpecTexts();
+      drawWall();
+    });
+
+    // 미리보기 사진에서 콕 찍기 / 크롭 중심 이동
+    extractCanvas.addEventListener('pointerdown', (ev) => {
+      ev.preventDefault();
+      extractPointFromEvent(ev);
+    });
+
+    document.getElementById('cropSizeRange').addEventListener('input', (e) => {
+      if (!state.customPhoto) return;
+      state.customPhoto.crop.size = clampNum(parseFloat(e.target.value) / 100, 0.25, 0.7);
+      buildUploadSurface();
+      renderRecommendations();
+      updateUI();
+    });
+
+    /* ===== 품명 · 타일 · 메지 한 장 조합 이미지 저장 ===== */
+    const CARD_FONT = "'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', 'Noto Sans CJK KR', 'Malgun Gothic', sans-serif";
+    const CARD_W = 1080;
+    const tileAvgHexCache = {};
+
+    function roundRectPath(c, x, y, w, h, r) {
+      const rr = Math.max(0, Math.min(r, w / 2, h / 2));
+      c.beginPath();
+      c.moveTo(x + rr, y);
+      c.arcTo(x + w, y, x + w, y + h, rr);
+      c.arcTo(x + w, y + h, x, y + h, rr);
+      c.arcTo(x, y + h, x, y, rr);
+      c.arcTo(x, y, x + w, y, rr);
+      c.closePath();
+    }
+
+    function setCardFont(c, weight, size) {
+      c.font = `${weight} ${size}px ${CARD_FONT}`;
+    }
+
+    // 글자 단위 줄바꿈 (공백이 있으면 가까운 공백에서 먼저 줄을 바꿈)
+    function wrapCardText(c, text, maxW) {
+      const src = String(text || '').trim();
+      if (!src) return [''];
+      const lines = [];
+      let line = '';
+      const chars = Array.from(src);
+      for (let i = 0; i < chars.length; i++) {
+        const ch = chars[i];
+        const test = line + ch;
+        if (line && c.measureText(test).width > maxW) {
+          if (ch === ' ') { lines.push(line); line = ''; continue; }
+          const sp = line.lastIndexOf(' ');
+          if (sp > 0) {
+            lines.push(line.slice(0, sp));
+            line = line.slice(sp + 1) + ch;
+          } else {
+            lines.push(line);
+            line = ch;
+          }
+        } else {
+          line = test;
+        }
+      }
+      if (line.trim()) lines.push(line.trim());
+      return lines.length ? lines : [''];
+    }
+
+    function layoutCardTitle(c, text, maxW) {
+      for (const size of [54, 48, 42, 36]) {
+        setCardFont(c, 700, size);
+        const lines = wrapCardText(c, text, maxW);
+        if (lines.length <= 2) return { size, lines, lineH: Math.round(size * 1.18) };
+      }
+      setCardFont(c, 700, 36);
+      const lines = wrapCardText(c, text, maxW).slice(0, 2);
+      if (lines.length === 2) {
+        let t = lines[1];
+        while (t.length > 1 && c.measureText(t + '…').width > maxW) t = t.slice(0, -1);
+        lines[1] = t + '…';
+      }
+      return { size: 36, lines, lineH: Math.round(36 * 1.18) };
+    }
+
+    function fitCardLine(c, text, maxW, size, weight) {
+      let sz = size;
+      setCardFont(c, weight, sz);
+      while (sz > Math.round(size * 0.72) && c.measureText(text).width > maxW) {
+        sz -= 1;
+        setCardFont(c, weight, sz);
+      }
+      let out = String(text);
+      if (c.measureText(out).width > maxW) {
+        while (out.length > 1 && c.measureText(out + '…').width > maxW) out = out.slice(0, -1);
+        out += '…';
+      }
+      return { text: out, size: sz };
+    }
+
+    function getTileAvgHex() {
+      if (state.mode === 'solid') return state.solidColor;
+      if (state.mode === 'upload' && state.customPhoto) {
+        const act = state.customPhoto.active || state.customPhoto.avg;
+        return act && act.hex ? act.hex : null;
+      }
+      const key = state.texKey;
+      if (tileAvgHexCache[key]) return tileAvgHexCache[key];
+      const img = textures[key];
+      if (!img || !img.complete || !img.naturalWidth) return null;
+      try {
+        const t = document.createElement('canvas');
+        t.width = 8;
+        t.height = 8;
+        const x = t.getContext('2d', { willReadFrequently: true });
+        x.drawImage(img, 0, 0, 8, 8);
+        const d = x.getImageData(0, 0, 8, 8).data;
+        let r = 0, g = 0, b = 0, n = 0;
+        for (let i = 0; i < d.length; i += 4) { r += d[i]; g += d[i + 1]; b += d[i + 2]; n++; }
+        if (!n) return null;
+        const hex = rgbToHex(r / n, g / n, b / n);
+        tileAvgHexCache[key] = hex;
+        return hex;
+      } catch (err) {
+        return null;
+      }
+    }
+
+    function groutCodeOf(name) {
+      for (const brand of Object.keys(GROUT_PALETTES)) {
+        const hit = (GROUT_PALETTES[brand] || []).find(g => g.name === name);
+        if (hit) return hit.code;
+      }
+      return '';
+    }
+
+    // 품명 · 타일 · 메지가 한 장에 담긴 카드 PNG 캔버스를 만든다
+    function buildMatchCardCanvas() {
+      const product = getProductName();
+      const isUpload = state.mode === 'upload' && !!state.customPhoto;
+      const sizeText = state.size.replace('x', '×');
+      const orientText = state.orient === 'horizontal' ? '가로' : '세로';
+      const gapText = state.gap.toFixed(1);
+      const tileHex = getTileAvgHex();
+      const code = groutCodeOf(state.groutName);
+
+      // 1) 레이아웃 계산
+      const outerPad = 28;
+      const cardX = outerPad;
+      const cardW = CARD_W - outerPad * 2;
+      const cardPad = 40;
+      const contentX = cardX + cardPad;
+      const contentW = cardW - cardPad * 2;
+
+      const meas = document.createElement('canvas').getContext('2d');
+      const titleText = product || state.tileName;
+      const title = layoutCardTitle(meas, titleText, contentW);
+      const subText = product
+        ? (isUpload ? `내 사진 기준 · ${EXTRACT_MODE_LABEL[state.extractMode]}` : `시뮬레이터 타일 · ${tileSourceName()}`)
+        : (isUpload ? `내 타일 사진 · ${state.customPhoto.name}` : '타일 · 메지 조합 시뮬레이션');
+
+      const brandH = 30;
+      const headerTop = outerPad + cardPad;
+      const titleTop = headerTop + brandH + 14 + 1 + 26;
+      const subTop = titleTop + title.lines.length * title.lineH + 10;
+      const frameTop = subTop + 30 + 24;
+      const frameH = Math.round(contentW * 0.75);
+      const frameBottom = frameTop + frameH;
+      const specTop = frameBottom + 24;
+      const specH = 152;
+      const footerTop = specTop + specH + 20;
+      const cardBottom = footerTop + 28 + 34;
+      const cardH = cardBottom - outerPad;
+      const H = cardBottom + outerPad;
+
+      const cv = document.createElement('canvas');
+      cv.width = CARD_W;
+      cv.height = H;
+      const c = cv.getContext('2d');
+
+      // 2) 배경 · 카드
+      c.fillStyle = '#f3f1ec';
+      c.fillRect(0, 0, CARD_W, H);
+      c.save();
+      c.shadowColor = 'rgba(24, 22, 19, 0.10)';
+      c.shadowBlur = 24;
+      c.shadowOffsetY = 6;
+      roundRectPath(c, cardX, outerPad, cardW, cardH, 18);
+      c.fillStyle = '#ffffff';
+      c.fill();
+      c.restore();
+      roundRectPath(c, cardX + 0.5, outerPad + 0.5, cardW - 1, cardH - 1, 18);
+      c.strokeStyle = 'rgba(24, 22, 19, 0.14)';
+      c.lineWidth = 1;
+      c.stroke();
+
+      // 3) 헤더: 타일메이트 · TILEMATE + 품명
+      c.textAlign = 'left';
+      c.textBaseline = 'top';
+      setCardFont(c, 700, 22);
+      c.fillStyle = '#9e7945';
+      c.fillText('타일메이트 · TILEMATE', contentX, headerTop + 2);
+      setCardFont(c, 500, 18);
+      c.fillStyle = '#666159';
+      c.textAlign = 'right';
+      c.fillText('타일 · 메지 조합 시뮬레이터', contentX + contentW, headerTop + 5);
+      c.textAlign = 'left';
+
+      c.fillStyle = 'rgba(24, 22, 19, 0.10)';
+      c.fillRect(contentX, headerTop + brandH + 14, contentW, 1);
+
+      setCardFont(c, 700, title.size);
+      c.fillStyle = '#1c1a17';
+      title.lines.forEach((ln, i) => {
+        c.fillText(ln, contentX, titleTop + i * title.lineH);
+      });
+
+      const subFit = fitCardLine(c, subText, contentW, 22, 500);
+      setCardFont(c, 500, subFit.size);
+      c.fillStyle = '#666159';
+      c.fillText(subFit.text, contentX, subTop);
+
+      // 4) 중앙: 깨끗한 새 오프스크린 캔버스에 직접 그려 영구 taint 방지 + 메지 확대 루페
+      const cleanWall = document.createElement('canvas');
+      drawWall(cleanWall, cleanWall.getContext('2d'));
+      const cleanLoupe = document.createElement('canvas');
+      drawLoupe(cleanLoupe, cleanLoupe.getContext('2d'));
+
+      c.save();
+      roundRectPath(c, contentX, frameTop, contentW, frameH, 14);
+      c.clip();
+      const sw = cleanWall.width, sh = cleanWall.height;
+      if (sw && sh) {
+        const scale = Math.max(contentW / sw, frameH / sh);
+        const dw = sw * scale, dh = sh * scale;
+        c.drawImage(cleanWall, contentX + (contentW - dw) / 2, frameTop + (frameH - dh) / 2, dw, dh);
+      } else {
+        c.fillStyle = '#e3dfd7';
+        c.fillRect(contentX, frameTop, contentW, frameH);
+      }
+      // 화면의 간접조명 오버레이와 같은 은은한 상단 하이라이트
+      const glow = c.createRadialGradient(contentX + contentW / 2, frameTop, 12, contentX + contentW / 2, frameTop, frameH * 0.95);
+      glow.addColorStop(0, 'rgba(255, 248, 232, 0.20)');
+      glow.addColorStop(0.7, 'rgba(255, 248, 232, 0)');
+      c.fillStyle = glow;
+      c.fillRect(contentX, frameTop, contentW, frameH);
+      // 하단 품명 바(wallCanvas 캡션)는 그늘이나 루페에 가리지 않게 비워 둔다
+      const captionFrameH = Math.round(frameH * captionBarRatio);
+      const frameContentBottom = frameTop + frameH - captionFrameH;
+      const bottomShade = c.createLinearGradient(0, frameTop + frameH * 0.72, 0, frameContentBottom);
+      bottomShade.addColorStop(0, 'rgba(0, 0, 0, 0)');
+      bottomShade.addColorStop(1, 'rgba(0, 0, 0, 0.10)');
+      c.fillStyle = bottomShade;
+      c.fillRect(contentX, frameTop, contentW, Math.max(0, frameContentBottom - frameTop));
+
+      // 메지 확대 루페 (화면 우하단 PIP 그대로 · 하단 품명 바 위로 올림)
+      const lw = Math.round(contentW * 0.235);
+      const lh = Math.round(lw * 0.75);
+      const lx = contentX + contentW - lw - 22;
+      const ly = Math.max(frameTop + 12, frameContentBottom - lh - 22);
+      c.save();
+      c.shadowColor = 'rgba(0, 0, 0, 0.35)';
+      c.shadowBlur = 22;
+      c.shadowOffsetY = 8;
+      roundRectPath(c, lx, ly, lw, lh, 12);
+      c.fillStyle = '#ffffff';
+      c.fill();
+      c.restore();
+      c.save();
+      roundRectPath(c, lx + 5, ly + 5, lw - 10, lh - 10, 8);
+      c.clip();
+      if (cleanLoupe.width && cleanLoupe.height) {
+        c.drawImage(cleanLoupe, lx + 5, ly + 5, lw - 10, lh - 10);
+      }
+      c.restore();
+      setCardFont(c, 700, 19);
+      const tagText = '메지 확대';
+      const tagW = Math.round(c.measureText(tagText).width) + 22;
+      roundRectPath(c, lx + 12, ly + 12, tagW, 30, 6);
+      c.fillStyle = 'rgba(24, 22, 19, 0.88)';
+      c.fill();
+      c.fillStyle = '#f6cc58';
+      c.fillText(tagText, lx + 23, ly + 17);
+      c.restore(); // frame clip
+
+      roundRectPath(c, contentX + 0.5, frameTop + 0.5, contentW - 1, frameH - 1, 14);
+      c.strokeStyle = 'rgba(24, 22, 19, 0.18)';
+      c.lineWidth = 1;
+      c.stroke();
+
+      // 5) 하단 스펙 바: 타일(품명/색상코드) · 메지(이름·번호·줄눈 간격) · 규격/배열
+      roundRectPath(c, contentX, specTop, contentW, specH, 14);
+      c.fillStyle = '#f7f5f0';
+      c.fill();
+      c.strokeStyle = 'rgba(24, 22, 19, 0.10)';
+      c.stroke();
+
+      const cols = [];
+      const tileMain = product || (isUpload ? '내 타일 사진' : state.tileName);
+      let tileSub = '';
+      if (isUpload) {
+        tileSub = `${EXTRACT_MODE_LABEL[state.extractMode]}${tileHex ? ' · ' + tileHex.toUpperCase() : ''}`;
+      } else if (product) {
+        tileSub = `${state.tileName}${tileHex ? ' · ' + tileHex.toUpperCase() : ''}`;
+      } else {
+        tileSub = tileHex ? `색상 코드 ${tileHex.toUpperCase()}` : '시뮬레이터 타일';
+      }
+      cols.push({ label: '타일', main: tileMain, sub: tileSub, swatch: tileHex });
+      cols.push({
+        label: '메지',
+        main: `${state.groutName}${code ? ' ' + code : ''}`,
+        sub: `줄눈 간격 ${gapText}mm`,
+        swatch: state.groutColor
+      });
+      cols.push({
+        label: '규격 · 배열',
+        main: `${sizeText}mm`,
+        sub: `${orientText} 시공 · ${state.patternName}`,
+        swatch: null
+      });
+
+      const colPad = 26;
+      const colGap = 22;
+      const colW = Math.floor((contentW - colPad * 2 - colGap * 2) / 3);
+      cols.forEach((col, i) => {
+        const x0 = contentX + colPad + i * (colW + colGap);
+        if (i > 0) {
+          c.fillStyle = 'rgba(24, 22, 19, 0.12)';
+          c.fillRect(x0 - colGap / 2, specTop + 24, 1, specH - 48);
+        }
+        let labelX = x0;
+        if (col.swatch) {
+          roundRectPath(c, x0, specTop + 22, 20, 20, 5);
+          c.fillStyle = col.swatch;
+          c.fill();
+          c.strokeStyle = 'rgba(24, 22, 19, 0.22)';
+          c.lineWidth = 1;
+          c.stroke();
+          labelX = x0 + 28;
+        }
+        c.textAlign = 'left';
+        setCardFont(c, 700, 18);
+        c.fillStyle = '#9e7945';
+        c.fillText(col.label, labelX, specTop + 23);
+
+        const mainFit = fitCardLine(c, col.main, colW, 27, 700);
+        setCardFont(c, 700, mainFit.size);
+        c.fillStyle = '#1c1a17';
+        c.fillText(mainFit.text, x0, specTop + 54);
+
+        const subFit2 = fitCardLine(c, col.sub, colW, 19, 500);
+        setCardFont(c, 500, subFit2.size);
+        c.fillStyle = '#666159';
+        c.fillText(subFit2.text, x0, specTop + 96);
+      });
+
+      // 6) 푸터: 연락처
+      setCardFont(c, 600, 18);
+      c.fillStyle = '#666159';
+      c.textAlign = 'left';
+      c.fillText('타일메이트 · TILEMATE', contentX, footerTop + 4);
+      setCardFont(c, 600, 18);
+      c.fillStyle = '#1c1a17';
+      c.textAlign = 'right';
+      c.fillText('타일시공 문의 010-2613-7989', contentX + contentW, footerTop + 4);
+      c.textAlign = 'left';
+
+      return cv;
+    }
+
+    const SAVE_CARD_HINT = '품명 · 타일 · 메지가 한 장에 담긴 이미지로 저장돼요';
+    const SAVE_CARD_FILE = 'tilemate-match-조합.png';
+    let saveCardTimer = null;
+    let lastCardDataUrl = '';
+    let lastCardFile = null;
+
+    function setSaveStatus(msg, ok) {
+      const status = document.getElementById('saveCardStatus');
+      if (!status) return;
+      status.textContent = msg;
+      status.classList.toggle('ok', !!ok);
+      clearTimeout(saveCardTimer);
+      saveCardTimer = setTimeout(() => {
+        status.textContent = SAVE_CARD_HINT;
+        status.classList.remove('ok');
+      }, 4800);
+    }
+
+    // data:image/png;base64,... → File (공유 시트 files 전달용, 비동기 없이 동기 변환)
+    function dataUrlToFile(dataUrl, filename) {
+      const comma = String(dataUrl).indexOf(',');
+      const head = comma >= 0 ? dataUrl.slice(0, comma) : '';
+      const mimeMatch = /data:([^;]+)/.exec(head);
+      const mime = mimeMatch ? mimeMatch[1] : 'image/png';
+      const bin = atob(comma >= 0 ? dataUrl.slice(comma + 1) : '');
+      const len = bin.length;
+      const bytes = new Uint8Array(len);
+      for (let i = 0; i < len; i++) bytes[i] = bin.charCodeAt(i);
+      return new File([bytes], filename, { type: mime });
+    }
+
+    function canShareCardFile(file) {
+      try {
+        return !!(file && navigator.share && navigator.canShare && navigator.canShare({ files: [file] }));
+      } catch (err) {
+        return false;
+      }
+    }
+
+    function triggerCardDownload(href) {
+      const a = document.createElement('a');
+      a.href = href;
+      a.download = SAVE_CARD_FILE;
+      a.rel = 'noopener';
+      document.body.appendChild(a);
+      a.click();
+      a.remove();
+    }
+
+    // 3중 안전장치:
+    // ① 클릭 핸들러 안에서 동기적으로 캔버스 생성 + toDataURL (toBlob 비동기 콜백은 웹뷰에서 제스처가 끊겨 차단됨)
+    // ② data: URL 로 <a download> 를 같은 제스처 안에서 즉시 클릭
+    // ③ 버튼 바로 아래에 생성된 PNG 미리보기(길게 눌러 저장) + 직접 링크 + (지원 시) 공유 시트 버튼
+    function downloadMatchCard() {
+      const status = document.getElementById('saveCardStatus');
+      const wrap = document.getElementById('savedCardPreviewWrap');
+      const preview = document.getElementById('savedCardPreview');
+      const link = document.getElementById('savedCardDownload');
+      const shareBtn = document.getElementById('shareCardBtn');
+      try {
+        drawAll();
+        const card = buildMatchCardCanvas();
+        const dataUrl = card.toDataURL('image/png');
+        if (!dataUrl || dataUrl.indexOf('data:image/png') !== 0) {
+          setSaveStatus('이미지 저장에 실패했어요. 다시 한 번 눌러 주세요.', false);
+          return;
+        }
+        lastCardDataUrl = dataUrl;
+        try { lastCardFile = dataUrlToFile(dataUrl, SAVE_CARD_FILE); } catch (err) { lastCardFile = null; }
+
+        // 즉시 다운로드 시도 (예외가 나더라도 아래 미리보기 이미지는 반드시 띄움)
+        try { triggerCardDownload(dataUrl); } catch (dlErr) {}
+
+        // 웹뷰·모바일 어떤 환경에서도 저장할 수 있는 미리보기 패널
+        if (preview) preview.src = dataUrl;
+        if (link) link.href = dataUrl;
+        if (wrap) wrap.hidden = false;
+        if (shareBtn) shareBtn.hidden = !canShareCardFile(lastCardFile);
+        setSaveStatus('이미지를 만들었어요 · 저장이 안 되면 아래 이미지를 길게 눌러 주세요', true);
+      } catch (err) {
+        const msg = err && err.name ? ` (${err.name})` : '';
+        if (status) setSaveStatus(`이미지 저장에 실패했어요${msg}. 다시 한 번 눌러 주세요.`, false);
+      }
+    }
+
+    async function shareMatchCard() {
+      if (!lastCardFile) {
+        setSaveStatus('먼저 이미지를 만들어 주세요.', false);
+        return;
+      }
+      try {
+        await navigator.share({
+          files: [lastCardFile],
+          title: '타일메이트 조합 이미지',
+          text: '타일메이트 메지 조합 시뮬레이터 이미지'
+        });
+        setSaveStatus('공유 시트로 보냈어요', true);
+      } catch (err) {
+        if (err && err.name === 'AbortError') {
+          setSaveStatus('공유를 취소했어요', false);
+        } else {
+          setSaveStatus('공유 시트를 열지 못했어요 · 아래 이미지를 길게 눌러 저장해 주세요', false);
+        }
+      }
+    }
+
+    document.getElementById('saveCardBtn').addEventListener('click', downloadMatchCard);
+    document.getElementById('shareCardBtn').addEventListener('click', shareMatchCard);
+
+    window.addEventListener('resize', () => {
+      drawAll();
+      if (state.customPhoto && (state.extractMode === 'pick' || state.extractMode === 'crop')) drawExtractPreview();
+    });
     renderGroutSwatches();
     updateUI();
   </script>
