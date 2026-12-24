@@ -643,6 +643,316 @@
       grid-template-columns: 1fr 1.6fr;
       gap: 10px;
     }
+
+    /* ===== 내 타일 사진 업로드 ===== */
+    .upload-box {
+      background: var(--surface-2);
+      border: 1px solid var(--line-strong);
+      border-radius: 6px;
+      padding: 10px;
+      margin-bottom: 11px;
+      min-width: 0;
+    }
+
+    .upload-row {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 7px;
+      min-width: 0;
+    }
+
+    .upload-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      gap: 6px;
+      min-height: 38px;
+      padding: 0 12px;
+      border-radius: 4px;
+      border: 1px dashed var(--accent);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.8rem;
+      font-weight: 700;
+      cursor: pointer;
+      white-space: nowrap;
+      max-width: 100%;
+    }
+
+    .upload-btn:active { background: var(--accent-bg); }
+
+    .upload-btn .upload-plus {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      width: 17px;
+      height: 17px;
+      border-radius: 50%;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    .file-hidden {
+      position: absolute;
+      width: 1px;
+      height: 1px;
+      opacity: 0;
+      overflow: hidden;
+      pointer-events: none;
+    }
+
+    .upload-side-btn {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 38px;
+      padding: 0 11px;
+      border-radius: 4px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text);
+      font-size: 0.78rem;
+      font-weight: 600;
+      cursor: pointer;
+      white-space: nowrap;
+    }
+
+    .upload-side-btn[hidden] { display: none; }
+
+    .upload-side-btn.remove {
+      color: #8a4a3a;
+      border-color: rgba(138, 74, 58, 0.4);
+    }
+
+    .photo-badge {
+      display: flex;
+      align-items: center;
+      gap: 9px;
+      margin-top: 9px;
+      padding: 7px 8px;
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 5px;
+      min-width: 0;
+    }
+
+    .photo-badge[hidden] { display: none; }
+
+    .photo-thumb {
+      width: 42px;
+      height: 42px;
+      flex: 0 0 42px;
+      border-radius: 4px;
+      object-fit: cover;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-2);
+      display: block;
+    }
+
+    .photo-info {
+      display: flex;
+      flex-direction: column;
+      min-width: 0;
+      flex: 1 1 auto;
+      line-height: 1.3;
+    }
+
+    .photo-info strong {
+      font-size: 0.78rem;
+      color: var(--text);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .photo-info span {
+      font-size: 0.68rem;
+      color: var(--text-muted);
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .photo-live {
+      flex: 0 0 auto;
+      font-size: 0.66rem;
+      font-weight: 700;
+      padding: 2px 6px;
+      border-radius: 3px;
+      background: var(--accent-bg);
+      color: var(--accent);
+      border: 1px solid rgba(158, 121, 69, 0.35);
+    }
+
+    .photo-live.off {
+      background: transparent;
+      color: var(--text-muted);
+      border-color: var(--line-strong);
+    }
+
+    .mix-toggle {
+      display: inline-flex;
+      align-items: center;
+      gap: 7px;
+      margin-top: 8px;
+      min-height: 34px;
+      padding: 0 10px;
+      border-radius: 4px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text-muted);
+      font-size: 0.76rem;
+      font-weight: 600;
+      cursor: pointer;
+      max-width: 100%;
+      text-align: left;
+    }
+
+    .mix-toggle[hidden] { display: none; }
+
+    .mix-toggle .mix-dot {
+      width: 28px;
+      height: 16px;
+      border-radius: 999px;
+      background: rgba(24, 22, 19, 0.16);
+      position: relative;
+      flex: 0 0 28px;
+      transition: background 0.15s;
+    }
+
+    .mix-toggle .mix-dot::after {
+      content: '';
+      position: absolute;
+      top: 2px;
+      left: 2px;
+      width: 12px;
+      height: 12px;
+      border-radius: 50%;
+      background: #ffffff;
+      box-shadow: 0 1px 2px rgba(0, 0, 0, 0.25);
+      transition: transform 0.15s;
+    }
+
+    .mix-toggle.active {
+      color: var(--text);
+      border-color: var(--accent);
+      background: var(--accent-bg);
+    }
+
+    .mix-toggle.active .mix-dot { background: var(--accent); }
+    .mix-toggle.active .mix-dot::after { transform: translateX(12px); }
+
+    .upload-hint {
+      margin: 7px 0 0;
+      font-size: 0.7rem;
+      line-height: 1.45;
+      color: var(--text-muted);
+    }
+
+    /* 사진 톤 기반 아덱스 메지 추천 */
+    .reco-box {
+      margin-top: 11px;
+      padding-top: 11px;
+      border-top: 1px solid var(--line);
+      min-width: 0;
+    }
+
+    .reco-box[hidden] { display: none; }
+
+    .reco-head {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 8px;
+      flex-wrap: wrap;
+      margin-bottom: 8px;
+    }
+
+    .reco-title {
+      font-size: 0.8rem;
+      font-weight: 700;
+      color: var(--text);
+    }
+
+    .reco-tone {
+      display: inline-flex;
+      align-items: center;
+      gap: 5px;
+      font-size: 0.7rem;
+      color: var(--text-muted);
+      font-family: var(--font-mono);
+    }
+
+    .reco-tone-dot {
+      width: 13px;
+      height: 13px;
+      border-radius: 50%;
+      border: 1px solid rgba(24, 22, 19, 0.25);
+      display: inline-block;
+    }
+
+    .reco-row {
+      display: grid;
+      grid-template-columns: repeat(3, minmax(0, 1fr));
+      gap: 7px;
+    }
+
+    .reco-btn {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 4px;
+      min-width: 0;
+      padding: 8px 4px 7px;
+      border-radius: 6px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--text);
+      cursor: pointer;
+      text-align: center;
+      transition: border-color 0.15s, background 0.15s;
+    }
+
+    .reco-btn .reco-swatch {
+      width: 30px;
+      height: 30px;
+      border-radius: 50%;
+      border: 1.5px solid rgba(24, 22, 19, 0.2);
+      flex: 0 0 30px;
+    }
+
+    .reco-btn .reco-role {
+      font-size: 0.66rem;
+      font-weight: 700;
+      color: var(--accent);
+      white-space: nowrap;
+    }
+
+    .reco-btn .reco-name {
+      font-size: 0.7rem;
+      color: var(--text);
+      font-weight: 600;
+      max-width: 100%;
+      white-space: nowrap;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    .reco-btn .reco-code {
+      font-family: var(--font-mono);
+      font-size: 0.62rem;
+      color: var(--text-muted);
+    }
+
+    .reco-btn.active {
+      border-color: var(--accent);
+      background: var(--accent-bg);
+      box-shadow: 0 0 0 1px var(--accent) inset;
+    }
   </style>
 </head>
 <body>
@@ -661,7 +971,7 @@
     <div class="head">
       <div class="head-num">TILE × GROUT SIMULATOR</div>
       <h1 class="head-title">타일 · 메지 조합 시뮬레이터</h1>
-      <p class="head-sub">33종 실사 타일과 마페이(MAPEI)·아덱스(ARDEX) 메지 컬러를 밝은 쇼룸 톤에서 정확하게 비교해 보세요.</p>
+      <p class="head-sub">33종 실사 타일과 내 타일 사진, 마페이(MAPEI)·아덱스(ARDEX) 메지 컬러를 밝은 쇼룸 톤에서 정확하게 비교해 보세요.</p>
     </div>
 
     <div class="lab-grid">
@@ -721,6 +1031,30 @@
             <span class="panel-title">1. 타일 선택 · 인기 타일 33종</span>
             <span class="panel-val" id="tileLabel">애쉬 그레이</span>
           </div>
+
+          <!-- 내 타일 사진 업로드 -->
+          <div class="upload-box" id="uploadBox">
+            <div class="upload-row">
+              <input class="file-hidden" type="file" id="photoInput" accept="image/*" aria-label="내 타일 사진 올리기" />
+              <label class="upload-btn" for="photoInput" id="photoUploadLabel"><span class="upload-plus">+</span><span id="photoUploadText">내 타일 사진 올리기</span></label>
+              <button class="upload-side-btn apply" type="button" id="photoApplyBtn" hidden>내 사진으로 보기</button>
+              <button class="upload-side-btn remove" type="button" id="photoRemoveBtn" hidden>사진 빼기</button>
+            </div>
+            <div class="photo-badge" id="photoBadge" hidden>
+              <img class="photo-thumb" id="photoThumb" alt="업로드한 타일 사진 썸네일" />
+              <div class="photo-info">
+                <strong id="photoName">내 타일 사진</strong>
+                <span id="photoMeta"></span>
+              </div>
+              <span class="photo-live" id="photoLive">적용 중</span>
+            </div>
+            <button class="mix-toggle active" type="button" id="photoMixToggle" aria-pressed="true" hidden>
+              <span class="mix-dot"></span>
+              <span>결 자연스럽게 교차 (미러·회전)</span>
+            </button>
+            <p class="upload-hint" id="uploadHint">제가 찍은 타일 사진을 올리면 타일 칸마다 그 사진을 채우고, 아래에서 고른 메지 색·두께·규격·배열을 그대로 입혀 보여줍니다.</p>
+          </div>
+
           <div class="chip-row" id="texCatChips" style="margin-bottom:10px;">
             <button class="chip active" type="button" data-cat="all" style="min-height:32px; font-size:0.74rem; padding:0 9px;">전체 33</button>
             <button class="chip" type="button" data-cat="solid" style="min-height:32px; font-size:0.74rem; padding:0 9px;">단색 포세린</button>
@@ -853,6 +1187,13 @@
             <button class="chip" type="button" data-brand="mapei" style="min-height:32px; font-size:0.76rem; padding:0 11px;">마페이 (MAPEI) 14색</button>
           </div>
           <div class="swatch-grid" id="groutSwatches"></div>
+          <div class="reco-box" id="recoBox" hidden>
+            <div class="reco-head">
+              <span class="reco-title">내 사진 톤에 어울리는 아덱스 메지 3가지</span>
+              <span class="reco-tone"><span class="reco-tone-dot" id="recoToneDot"></span><span id="recoToneText"></span></span>
+            </div>
+            <div class="reco-row" id="recoRow"></div>
+          </div>
           <div class="custom-color-wrap">
             <span>특수 메지 색상 직접 맞추기</span>
             <input type="color" id="groutPicker" value="#f4f4f0" />
@@ -1076,7 +1417,10 @@
       patternName: '격자 일자',
       gap: 1.5,
       light: true,
-      zoomMult: 1
+      zoomMult: 1,
+      customPhoto: null,
+      photoMix: true,
+      beforeUpload: null
     };
 
     const textures = {};
@@ -1119,12 +1463,26 @@
     function generateAdvice() {
       const tileLuma = state.mode === 'solid'
         ? hexToLuma(state.solidColor)
-        : (TILE_META[state.texKey]?.luma ?? 160);
+        : state.mode === 'upload'
+          ? (state.customPhoto?.avg?.luma ?? 160)
+          : (TILE_META[state.texKey]?.luma ?? 160);
       const groutLuma = hexToLuma(state.groutColor);
       const groutFam = getColorFamily(state.groutColor);
       const diff = Math.abs(tileLuma - groutLuma);
       const k = state.texKey;
       const parts = [];
+
+      // 0. 내 타일 사진 모드: 사진 평균 톤 안내
+      if (state.mode === 'upload' && state.customPhoto?.avg) {
+        const avg = state.customPhoto.avg;
+        const tone = avg.warm > 12 ? '웜톤' : (avg.warm < -12 ? '쿨톤' : '뉴트럴 톤');
+        const bright = avg.luma >= 185 ? '밝은' : (avg.luma <= 95 ? '어두운' : '중간 밝기의');
+        if (diff <= 32) {
+          parts.push(`올린 사진은 ${bright} ${tone}이라 지금처럼 타일과 비슷한 명도의 메지를 쓰면 줄눈이 타일 면처럼 자연스럽게 이어집니다.`);
+        } else if (diff >= 95) {
+          parts.push(`올린 사진(${bright} ${tone})에 지금 메지는 명도 차가 커서 줄눈 격자가 또렷하게 살아납니다.`);
+        }
+      }
 
       // 1. Specific tile-color x grout-color knowledge
       if (state.mode === 'photo') {
@@ -1179,13 +1537,38 @@
     }
 
     function drawSingleTileTo(targetCtx, x, y, drawW, drawH, seed, rotateVein) {
-      const img = textures[state.texKey];
+      const own = state.mode === 'upload' ? state.customPhoto : null;
+      const ownImg = own && own.img && own.img.complete && own.img.naturalWidth > 0 ? own.img : null;
+      const img = ownImg ? null : textures[state.texKey];
       targetCtx.save();
       targetCtx.beginPath();
       targetCtx.rect(x, y, drawW, drawH);
       targetCtx.clip();
 
-      if (img && img.complete && img.naturalWidth > 0) {
+      if (ownImg) {
+        // 내 타일 사진: 비율 유지 cover 크롭으로 타일 칸을 가득 채움
+        let flipX = 1, flipY = 1, quarter = 0, zoomVar = 1;
+        if (state.photoMix) {
+          flipX = rand(seed * 1.3) > 0.5 ? -1 : 1;
+          flipY = rand(seed * 2.7) > 0.5 ? -1 : 1;
+          quarter = Math.floor(rand(seed * 4.3) * 4);
+          zoomVar = 1 + rand(seed * 6.1) * 0.06;
+        }
+        targetCtx.translate(x + drawW / 2, y + drawH / 2);
+        const totalQuarter = (rotateVein ? 1 : 0) + quarter;
+        if (totalQuarter) targetCtx.rotate(totalQuarter * Math.PI / 2);
+        targetCtx.scale(flipX, flipY);
+
+        const swapped = totalQuarter % 2 === 1;
+        const targetW = swapped ? drawH : drawW;
+        const targetH = swapped ? drawW : drawH;
+        const iw = ownImg.naturalWidth;
+        const ih = ownImg.naturalHeight;
+        const cover = Math.max(targetW / iw, targetH / ih) * zoomVar;
+        const dw = iw * cover;
+        const dh = ih * cover;
+        targetCtx.drawImage(ownImg, -dw / 2, -dh / 2, dw, dh);
+      } else if (img && img.complete && img.naturalWidth > 0) {
         const flipX = rand(seed * 1.3) > 0.5 ? -1 : 1;
         const flipY = rand(seed * 2.7) > 0.5 ? -1 : 1;
         targetCtx.translate(x + drawW / 2, y + drawH / 2);
@@ -1371,11 +1754,14 @@
       document.getElementById('adviceText').textContent = generateAdvice();
 
       document.getElementById('previewNote').innerHTML =
-        `타일 <strong>${sizeText}mm</strong> · 메지 <strong>${state.groutName} (${state.gap.toFixed(1)}mm)</strong> · 오른쪽 아래 확대창에서 메지 두께 차이를 크게 볼 수 있습니다. 실제 타일·메지 색과는 화면에서 차이가 있을 수 있습니다.`;
+        `타일 <strong>${state.tileName} · ${sizeText}mm</strong> · 메지 <strong>${state.groutName} (${state.gap.toFixed(1)}mm)</strong> · 오른쪽 아래 확대창에서 메지 두께 차이를 크게 볼 수 있습니다. 실제 타일·메지 색과는 화면에서 차이가 있을 수 있습니다.`;
 
+      const tileSummaryName = state.mode === 'upload' && state.customPhoto
+        ? `내 타일 사진 (${state.customPhoto.name})`
+        : state.tileName;
       document.getElementById('summaryBox').textContent =
         `안녕하세요, 타일메이트에 시뮬레이터 조합으로 시공 문의드립니다.\n` +
-        `• 타일: ${state.tileName}\n` +
+        `• 타일: ${tileSummaryName}\n` +
         `• 메지(줄눈): ${state.groutName}\n` +
         `• 규격 / 방향 / 배열: ${sizeText} / ${orientText} 시공 / ${state.patternName}\n` +
         `• 메지 간격: ${state.gap.toFixed(1)}mm`;
@@ -1408,7 +1794,251 @@
         s.classList.toggle('active', s.dataset.name === state.groutName);
       });
 
+      syncPhotoUI();
       drawAll();
+    }
+
+    /* ===== 내 타일 사진 업로드 ===== */
+    function hexToRgb(hex) {
+      const h = String(hex).replace('#', '');
+      return {
+        r: parseInt(h.slice(0, 2), 16) || 0,
+        g: parseInt(h.slice(2, 4), 16) || 0,
+        b: parseInt(h.slice(4, 6), 16) || 0
+      };
+    }
+
+    function rgbLuma(c) {
+      return 0.299 * c.r + 0.587 * c.g + 0.114 * c.b;
+    }
+
+    function describeTone(avg) {
+      const tone = avg.warm > 12 ? '웜톤' : (avg.warm < -12 ? '쿨톤' : '뉴트럴');
+      const bright = avg.luma >= 185 ? '밝음' : (avg.luma <= 95 ? '어두움' : '중간 밝기');
+      return `${bright} · ${tone}`;
+    }
+
+    function computeAverageColor(img) {
+      const S = 64;
+      const c = document.createElement('canvas');
+      c.width = S;
+      c.height = S;
+      const x = c.getContext('2d', { willReadFrequently: true });
+      const iw = img.naturalWidth || img.width;
+      const ih = img.naturalHeight || img.height;
+      const side = Math.max(1, Math.min(iw, ih));
+      const sx = (iw - side) / 2;
+      const sy = (ih - side) / 2;
+      // 사진 가운데 정사각형(타일 면)을 기준으로 평균 톤 계산
+      x.drawImage(img, sx, sy, side, side, 0, 0, S, S);
+      const d = x.getImageData(0, 0, S, S).data;
+      let r = 0, g = 0, b = 0, n = 0;
+      for (let i = 0; i < d.length; i += 4) {
+        if (d[i + 3] < 16) continue;
+        r += d[i];
+        g += d[i + 1];
+        b += d[i + 2];
+        n++;
+      }
+      if (!n) n = 1;
+      r = Math.round(r / n);
+      g = Math.round(g / n);
+      b = Math.round(b / n);
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      const warm = r - b;
+      const hex = '#' + [r, g, b].map(v => v.toString(16).padStart(2, '0')).join('');
+      return { r, g, b, luma, warm, hex };
+    }
+
+    function recommendGrouts(avg) {
+      const list = GROUT_PALETTES.ardex.map(item => {
+        const c = hexToRgb(item.color);
+        return { item, c, luma: rgbLuma(c), warm: c.r - c.b };
+      });
+      const used = new Set();
+      const pick = (arr) => {
+        const hit = arr.find(x => !used.has(x.item.code)) || arr[0];
+        used.add(hit.item.code);
+        return hit;
+      };
+
+      // 1) 동색상: 사진 평균색과 가장 가까운 색
+      const sameSorted = [...list].sort((a, b) => {
+        const da = Math.hypot(a.c.r - avg.r, a.c.g - avg.g, a.c.b - avg.b);
+        const db = Math.hypot(b.c.r - avg.r, b.c.g - avg.g, b.c.b - avg.b);
+        return da - db;
+      });
+      const same = pick(sameSorted);
+
+      // 2) 차분한 대비: 타일 명도에서 ±28 정도 떨어지되 웜·쿨 방향은 유지
+      const step = avg.luma >= 128 ? -28 : 28;
+      const target = Math.max(20, Math.min(246, avg.luma + step));
+      const contrastSorted = [...list]
+        .filter(x => Math.abs(x.luma - avg.luma) >= 16)
+        .sort((a, b) => {
+          const ca = Math.abs(a.luma - target) + Math.abs(a.warm - avg.warm) * 0.6;
+          const cb = Math.abs(b.luma - target) + Math.abs(b.warm - avg.warm) * 0.6;
+          return ca - cb;
+        });
+      const contrast = pick(contrastSorted.length ? contrastSorted : list);
+
+      // 3) 깔끔한 톤: 밝은 화이트·바닐라·아이보리·라이트그레이 중 사진 톤과 가장 어울리는 것
+      const lights = list
+        .filter(x => x.luma >= 205)
+        .sort((a, b) => {
+          const ca = Math.abs(a.warm - avg.warm) + (a.luma < 222 ? 8 : 0);
+          const cb = Math.abs(b.warm - avg.warm) + (b.luma < 222 ? 8 : 0);
+          return ca - cb;
+        });
+      const clean = pick(lights.length ? lights : [...list].sort((a, b) => b.luma - a.luma));
+
+      return [
+        { role: '동색상', item: same.item },
+        { role: '차분한 대비', item: contrast.item },
+        { role: '깔끔한 톤', item: clean.item }
+      ];
+    }
+
+    function renderRecommendations() {
+      const row = document.getElementById('recoRow');
+      if (!state.customPhoto || !state.customPhoto.avg) {
+        row.innerHTML = '';
+        return;
+      }
+      const recos = recommendGrouts(state.customPhoto.avg);
+      row.innerHTML = recos.map(r => `
+        <button class="reco-btn" type="button" data-color="${r.item.color}" data-name="${r.item.name}" data-code="${r.item.code}" title="${r.item.name}">
+          <span class="reco-swatch" style="background:${r.item.color}"></span>
+          <span class="reco-role">${r.role}</span>
+          <span class="reco-name">${r.item.short}</span>
+          <span class="reco-code">${r.item.code}</span>
+        </button>
+      `).join('');
+      row.querySelectorAll('.reco-btn').forEach(btn => {
+        btn.addEventListener('click', () => {
+          presetBtns.forEach(b => b.classList.remove('active'));
+          state.groutBrand = 'ardex';
+          state.groutColor = btn.dataset.color;
+          state.groutName = btn.dataset.name;
+          renderGroutSwatches();
+          updateUI();
+        });
+      });
+    }
+
+    function syncPhotoUI() {
+      const hasPhoto = !!state.customPhoto;
+      const isUpload = state.mode === 'upload' && hasPhoto;
+      const badge = document.getElementById('photoBadge');
+      const removeBtn = document.getElementById('photoRemoveBtn');
+      const applyBtn = document.getElementById('photoApplyBtn');
+      const mixBtn = document.getElementById('photoMixToggle');
+      const uploadText = document.getElementById('photoUploadText');
+      const live = document.getElementById('photoLive');
+
+      badge.hidden = !hasPhoto;
+      removeBtn.hidden = !hasPhoto;
+      mixBtn.hidden = !hasPhoto;
+      applyBtn.hidden = !(hasPhoto && state.mode !== 'upload');
+      uploadText.textContent = hasPhoto ? '다른 사진 올리기' : '내 타일 사진 올리기';
+      live.textContent = isUpload ? '적용 중' : '대기';
+      live.classList.toggle('off', !isUpload);
+      mixBtn.classList.toggle('active', state.photoMix);
+      mixBtn.setAttribute('aria-pressed', state.photoMix ? 'true' : 'false');
+
+      if (hasPhoto) {
+        const p = state.customPhoto;
+        const thumb = document.getElementById('photoThumb');
+        if (thumb.getAttribute('src') !== p.url) thumb.setAttribute('src', p.url);
+        document.getElementById('photoName').textContent = p.name;
+        document.getElementById('photoMeta').textContent = `${p.width}×${p.height}px · 평균 톤 ${p.avg.hex.toUpperCase()}`;
+      }
+
+      const recoBox = document.getElementById('recoBox');
+      recoBox.hidden = !hasPhoto;
+      if (hasPhoto) {
+        document.getElementById('recoToneDot').style.background = state.customPhoto.avg.hex;
+        document.getElementById('recoToneText').textContent = `평균 ${state.customPhoto.avg.hex.toUpperCase()} · ${describeTone(state.customPhoto.avg)}`;
+        document.querySelectorAll('#recoRow .reco-btn').forEach(b => {
+          b.classList.toggle('active', state.groutBrand === 'ardex' && b.dataset.name === state.groutName);
+        });
+      }
+    }
+
+    function enterUploadMode() {
+      if (!state.customPhoto) return;
+      if (state.mode !== 'upload') {
+        state.beforeUpload = {
+          mode: state.mode,
+          texKey: state.texKey,
+          tileName: state.tileName,
+          isZellige: state.isZellige,
+          solidColor: state.solidColor
+        };
+      }
+      presetBtns.forEach(b => b.classList.remove('active'));
+      state.mode = 'upload';
+      state.isZellige = false;
+      state.tileName = '내 타일 사진';
+      updateUI();
+    }
+
+    function formatPhotoName(name) {
+      const s = String(name || '내 타일 사진');
+      return s.length > 26 ? s.slice(0, 23) + '…' : s;
+    }
+
+    function loadCustomPhoto(file) {
+      if (!file) return;
+      const hint = document.getElementById('uploadHint');
+      if (!/^image\//.test(file.type || '')) {
+        if (hint) hint.textContent = '이미지 파일(jpg·png·webp 등)만 올릴 수 있습니다.';
+        return;
+      }
+      const url = URL.createObjectURL(file);
+      const img = new Image();
+      img.onload = () => {
+        const prevUrl = state.customPhoto && state.customPhoto.url;
+        state.customPhoto = {
+          img,
+          url,
+          name: formatPhotoName(file.name),
+          fullName: file.name,
+          width: img.naturalWidth,
+          height: img.naturalHeight,
+          avg: computeAverageColor(img)
+        };
+        if (prevUrl && prevUrl !== url) URL.revokeObjectURL(prevUrl);
+        renderRecommendations();
+        enterUploadMode();
+      };
+      img.onerror = () => {
+        URL.revokeObjectURL(url);
+        if (hint) hint.textContent = '사진을 불러오지 못했습니다. 다른 이미지로 다시 시도해 주세요.';
+        const input = document.getElementById('photoInput');
+        if (input) input.value = '';
+      };
+      img.src = url;
+    }
+
+    function clearCustomPhoto() {
+      const prev = state.customPhoto;
+      state.customPhoto = null;
+      if (prev && prev.url) URL.revokeObjectURL(prev.url);
+      const input = document.getElementById('photoInput');
+      if (input) input.value = '';
+      document.getElementById('photoThumb').removeAttribute('src');
+      document.getElementById('recoRow').innerHTML = '';
+      if (state.mode === 'upload') {
+        const b = state.beforeUpload;
+        state.mode = b?.mode || 'photo';
+        state.texKey = b?.texKey || 'solid_grey';
+        state.tileName = b?.tileName || '애쉬 그레이';
+        state.isZellige = !!b?.isZellige;
+        if (state.mode === 'solid' && b?.solidColor) state.solidColor = b.solidColor;
+      }
+      state.beforeUpload = null;
+      updateUI();
     }
 
     function renderGroutSwatches() {
@@ -1561,6 +2191,26 @@
       state.light = !state.light;
       lightBtn.classList.toggle('active', state.light);
       wallLight.classList.toggle('off', !state.light);
+    });
+
+    // 내 타일 사진 업로드 / 빼기 / 다시 적용 / 결 교차 토글
+    const photoInput = document.getElementById('photoInput');
+    photoInput.addEventListener('change', (e) => {
+      const file = e.target.files && e.target.files[0];
+      if (file) loadCustomPhoto(file);
+    });
+
+    document.getElementById('photoRemoveBtn').addEventListener('click', () => {
+      clearCustomPhoto();
+    });
+
+    document.getElementById('photoApplyBtn').addEventListener('click', () => {
+      enterUploadMode();
+    });
+
+    document.getElementById('photoMixToggle').addEventListener('click', () => {
+      state.photoMix = !state.photoMix;
+      updateUI();
     });
 
     window.addEventListener('resize', drawAll);
