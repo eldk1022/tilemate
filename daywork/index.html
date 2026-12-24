@@ -552,14 +552,17 @@
   };
   const save = (k, val) => { try { localStorage.setItem(KEY + k, JSON.stringify(val)); } catch (e) {} };
 
+  const DEFAULT_CLIENT = '인테리어 실장님';
+  const DEFAULT_SITE = '아파트 욕실 현장';
+  const DEFAULT_DATE = '';
   const DEFAULT_NOTE = '• 타일 및 접착제·줄눈재·레미탈 등 자재는 현장 제공 기준입니다.\n• 현장 상황(작업 난이도·바탕면·추가 인력/일수 등)에 따라 금액은 조율 및 변경될 수 있습니다.';
   const cloneRoles = () => DEFAULT_ROLES.map(r => ({ ...r, presets: r.presets.slice() }));
   const cloneExps = () => DEFAULT_EXPS.map(e => ({ ...e }));
 
   let state = {
-    clientName: load('clientName', '인테리어 실장님'),
-    siteName: load('siteName', '아파트 욕실 현장'),
-    quoteDate: load('quoteDate', ''),
+    clientName: load('clientName', DEFAULT_CLIENT),
+    siteName: load('siteName', DEFAULT_SITE),
+    quoteDate: load('quoteDate', DEFAULT_DATE),
     roles: load('roles', cloneRoles()),
     exps: load('exps', cloneExps()),
     customs: load('customs', []),
@@ -579,6 +582,9 @@
     while (b64.length % 4) b64 += '=';
     return JSON.parse(decodeURIComponent(escape(atob(b64))));
   };
+  // v:2 초압축 단가 — 1000원 단위면 ÷1000(양수), 아니면 음수(-원)로 표기해 복원 시 구분한다.
+  const encUnit = price => { const p = Number(price) || 0; return p % 1000 === 0 ? p / 1000 : -p; };
+  const decUnit = u => { const n = Number(u) || 0; return n > 0 ? n * 1000 : n < 0 ? -n : 0; };
 
   let isClientView = false;
   let shareLoadError = false;
@@ -590,22 +596,54 @@
       isClientView = true;
       // 공유 링크는 보내는 사람이 입력한 값 그대로 보여야 하므로,
       // 받는 사람 브라우저의 localStorage 값이 섞이지 않도록 깨끗한 기본 상태에서 시작한다.
-      state = {
-        clientName: typeof p.cn === 'string' ? p.cn : '',
-        siteName: typeof p.sn === 'string' ? p.sn : '',
-        quoteDate: typeof p.qd === 'string' ? p.qd : '',
-        roles: cloneRoles().map(r => {
-          const f = Array.isArray(p.rl) ? p.rl.find(x => x && x.i === r.id) : null;
-          return f ? { ...r, on: true, qty: Number(f.q) || 0, price: Number(f.p) || 0 } : { ...r, on: false };
-        }),
-        exps: cloneExps().map(e => {
-          const f = Array.isArray(p.ex) ? p.ex.find(x => x && x.i === e.id) : null;
-          return f ? { ...e, on: true, qty: Number(f.q) || 0, price: Number(f.p) || 0 } : { ...e, on: false };
-        }),
-        customs: Array.isArray(p.cs) ? p.cs.map(c => ({ name: String(c.n ?? ''), price: Number(c.p) || 0, qty: Number(c.q) || 1 })) : [],
-        vatOn: p.vt === 1 || p.vt === true,
-        quoteNote: typeof p.nt === 'string' ? p.nt : DEFAULT_NOTE
-      };
+      if (Array.isArray(p)) {
+        // v:2 초압축 배열 [2, cn, sn, qd, rl, ex, cs, nt]
+        // null(또는 끝에서 잘려나간 자리)은 기본값, ''은 사용자가 비운 빈 값으로 복원한다.
+        if (p[0] !== 2) throw new Error('bad payload');
+        const pickText = (v, def) => (v === null || v === undefined ? def : String(v));
+        const roles = cloneRoles().map(r => ({ ...r, on: false }));
+        (Array.isArray(p[4]) ? p[4] : []).forEach(it => {
+          if (!Array.isArray(it)) return;
+          const r = roles[Number(it[0])];
+          if (!r) return;
+          r.on = true; r.qty = Number(it[1]) || 0; r.price = decUnit(it[2]);
+        });
+        const exps = cloneExps().map(e => ({ ...e, on: false }));
+        (Array.isArray(p[5]) ? p[5] : []).forEach(it => {
+          if (!Array.isArray(it)) return;
+          const e = exps[Number(it[0])];
+          if (!e) return;
+          e.on = true; e.qty = Number(it[1]) || 0; e.price = decUnit(it[2]);
+        });
+        state = {
+          clientName: pickText(p[1], DEFAULT_CLIENT),
+          siteName: pickText(p[2], DEFAULT_SITE),
+          quoteDate: pickText(p[3], DEFAULT_DATE),
+          roles,
+          exps,
+          customs: (Array.isArray(p[6]) ? p[6] : []).filter(Array.isArray).map(c => ({ name: String(c[0] ?? ''), price: decUnit(c[1]), qty: Number(c[2]) || 1 })),
+          vatOn: false,
+          quoteNote: pickText(p[7], DEFAULT_NOTE)
+        };
+      } else {
+        // v:1 기존 JSON 객체 { v:1, cn, sn, qd, rl:[{i,q,p}], ex:[{i,q,p}], cs:[{n,p,q}], vt, nt } 하위 호환
+        state = {
+          clientName: typeof p.cn === 'string' ? p.cn : '',
+          siteName: typeof p.sn === 'string' ? p.sn : '',
+          quoteDate: typeof p.qd === 'string' ? p.qd : '',
+          roles: cloneRoles().map(r => {
+            const f = Array.isArray(p.rl) ? p.rl.find(x => x && x.i === r.id) : null;
+            return f ? { ...r, on: true, qty: Number(f.q) || 0, price: Number(f.p) || 0 } : { ...r, on: false };
+          }),
+          exps: cloneExps().map(e => {
+            const f = Array.isArray(p.ex) ? p.ex.find(x => x && x.i === e.id) : null;
+            return f ? { ...e, on: true, qty: Number(f.q) || 0, price: Number(f.p) || 0 } : { ...e, on: false };
+          }),
+          customs: Array.isArray(p.cs) ? p.cs.map(c => ({ name: String(c.n ?? ''), price: Number(c.p) || 0, qty: Number(c.q) || 1 })) : [],
+          vatOn: p.vt === 1 || p.vt === true,
+          quoteNote: typeof p.nt === 'string' ? p.nt : DEFAULT_NOTE
+        };
+      }
     } catch (e) {
       isClientView = false;
       shareLoadError = true;
@@ -619,17 +657,28 @@
   $('quoteNote').value = state.quoteNote;
 
   const buildShareUrl = () => {
-    const payload = { v: 1 };
-    payload.cn = state.clientName || '';
-    payload.sn = state.siteName || '';
-    payload.qd = state.quoteDate || '';
-    payload.rl = state.roles.filter(r => r.on).map(r => ({ i: r.id, q: r.qty, p: r.price }));
-    payload.ex = state.exps.filter(e => e.on).map(e => ({ i: e.id, q: e.qty, p: e.price }));
-    payload.cs = state.customs.map(c => ({ n: c.name, p: c.price, q: c.qty }));
-    // 구버전 ?q= 링크 호환을 위해 vt 필드는 계속 유지한다. (화면은 항상 두 금액을 함께 표시)
-    payload.vt = state.vatOn ? 1 : 0;
-    payload.nt = state.quoteNote || '';
-    return 'https://tilemate.co.kr/daywork/?q=' + encodePayload(payload);
+    // v:2 초압축 배열 [2, cn, sn, qd, rl, ex, cs, nt]
+    // - 텍스트: 기본값과 같으면 null(복원 시 기본값), 사용자가 비웠으면 '' 그대로
+    // - rl / ex: 체크된 항목만 [기본 목록 인덱스, 수량, 단가(1000원 단위면 ÷1000, 아니면 음수 -원)]
+    // - cs: [이름, 단가, 수량] 배열 (없으면 null)
+    const arr = [2];
+    arr.push(state.clientName === DEFAULT_CLIENT ? null : (state.clientName ?? ''));
+    arr.push(state.siteName === DEFAULT_SITE ? null : (state.siteName ?? ''));
+    arr.push(state.quoteDate === DEFAULT_DATE ? null : (state.quoteDate ?? ''));
+    const rl = state.roles
+      .map(r => ({ r, i: DEFAULT_ROLES.findIndex(d => d.id === r.id) }))
+      .filter(x => x.r.on && x.i >= 0)
+      .map(x => [x.i, x.r.qty, encUnit(x.r.price)]);
+    arr.push(rl.length ? rl : null);
+    const ex = state.exps
+      .map(e => ({ e, i: DEFAULT_EXPS.findIndex(d => d.id === e.id) }))
+      .filter(x => x.e.on && x.i >= 0)
+      .map(x => [x.i, x.e.qty, encUnit(x.e.price)]);
+    arr.push(ex.length ? ex : null);
+    arr.push(state.customs.length ? state.customs.map(c => [c.name, encUnit(c.price), c.qty]) : null);
+    arr.push(state.quoteNote === DEFAULT_NOTE ? null : (state.quoteNote ?? ''));
+    while (arr.length > 1 && arr[arr.length - 1] === null) arr.pop();
+    return 'https://tilemate.co.kr/daywork/?q=' + encodePayload(arr);
   };
 
   const showShareLink = () => {
@@ -910,11 +959,9 @@
     $('shareLinkInput').value = url;
     if (navigator.share) {
       try {
-        // text 없이 title·url만 넘겨 카톡에서 OG 미리보기 카드로 깔끔하게 뜨게 한다.
-        await navigator.share({
-          title: '타일메이트 · 품(일당) 시공 견적서',
-          url
-        });
+        // URL만 단독으로 넘긴다. title을 함께 넘기면 안드로이드 카톡이 "제목\nURL" 텍스트로 붙여넣어
+        // OG 카드가 안 뜰 수 있어서, 순수 URL만 전송되게 한다.
+        await navigator.share({ url });
         setShareStatus('공유 시트로 전달했어요. 카톡을 고르면 카드 미리보기와 함께 전송돼요.');
         return;
       } catch (e) {
