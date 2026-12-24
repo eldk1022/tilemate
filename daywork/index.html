@@ -69,12 +69,25 @@
     padding: 12px 16px; display: flex; align-items: center;
     justify-content: space-between; gap: 12px; flex-wrap: wrap;
   }
-  .summary-left .s-label { font-size: 11.5px; color: #cbd5e1; }
-  .summary-left .s-total { font-size: 21px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; }
+  .summary-left { min-width: 0; }
+  .summary-left > .s-label { font-size: 11.5px; color: #cbd5e1; }
+  .summary-figs { display: flex; align-items: stretch; gap: 14px; flex-wrap: wrap; margin-top: 3px; }
+  .s-fig { display: grid; gap: 1px; min-width: 0; }
+  .s-fig + .s-fig { padding-left: 14px; border-left: 1px solid rgba(255,255,255,0.18); }
+  .s-fig .s-label { font-size: 11px; color: #94a3b8; font-weight: 600; white-space: nowrap; }
+  .s-value { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; font-variant-numeric: tabular-nums; white-space: nowrap; }
+  .s-value.incl { color: #bfdbfe; }
   .summary-right {
     background: rgba(255,255,255,0.12); color: #e2e8f0;
     padding: 5px 10px; border-radius: 999px; font-size: 12px; font-weight: 700;
   }
+  @media (max-width: 520px) {
+    .s-value { font-size: 17px; }
+    .summary-figs { gap: 10px; }
+    .s-fig + .s-fig { padding-left: 10px; }
+  }
+  .share-err { max-width: 1120px; margin: 10px auto 0; padding: 0 14px; }
+  .share-err > div { background: #fef2f2; border: 1px solid #fecaca; color: #991b1b; border-radius: 10px; padding: 10px 12px; font-size: 12.5px; font-weight: 700; }
 
   .main-grid {
     max-width: 1120px; margin: 12px auto 0; padding: 0 14px;
@@ -166,8 +179,10 @@
   .opt-name { font-size: 13px; font-weight: 700; }
   .opt-desc { font-size: 11px; color: var(--muted); }
   .opt-price { min-height: 32px !important; padding: 4px 7px !important; font-size: 12.5px !important; text-align: right; }
+  .opt-row.custom-row { grid-template-columns: 44px minmax(0, 1fr) 92px 104px; }
   @media (max-width: 520px) {
     .opt-row { grid-template-columns: 22px minmax(0, 1fr); }
+    .opt-row.custom-row { grid-template-columns: 44px minmax(0, 1fr); }
     .opt-row .opt-price, .opt-row .qty-box { justify-self: start; }
   }
 
@@ -228,6 +243,25 @@
   .total-box .tl { font-size: 12.5px; color: #cbd5e1; }
   .total-box .tv { font-size: 20px; font-weight: 800; font-variant-numeric: tabular-nums; }
 
+  .vat-box {
+    margin-top: 12px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr));
+    border: 1px solid var(--line-strong); border-radius: 11px; overflow: hidden; background: #fff;
+  }
+  .vat-cell { padding: 10px 12px; border-left: 1px solid var(--line); min-width: 0; }
+  .vat-cell:first-child { border-left: 0; }
+  .vat-label { font-size: 11px; color: var(--muted); font-weight: 700; }
+  .vat-label span { font-weight: 600; color: #94a3b8; }
+  .vat-value { margin-top: 3px; font-size: 15.5px; font-weight: 800; font-variant-numeric: tabular-nums; letter-spacing: -0.01em; white-space: nowrap; }
+  .vat-cell-total { background: var(--blue-soft); }
+  .vat-cell-total .vat-label { color: #1e40af; }
+  .vat-cell-total .vat-value { color: var(--blue); }
+  @media (max-width: 520px) {
+    .vat-box { grid-template-columns: minmax(0, 1fr); }
+    .vat-cell { border-left: 0; border-top: 1px solid var(--line); display: flex; justify-content: space-between; align-items: center; gap: 8px; }
+    .vat-cell:first-child { border-top: 0; }
+    .vat-value { margin-top: 0; }
+  }
+
   .standards {
     margin-top: 12px; padding: 12px; border-radius: 10px;
     background: var(--card-sub); border: 1px solid var(--line);
@@ -274,8 +308,17 @@
 <div class="summary-strip">
   <div class="summary-bar">
     <div class="summary-left">
-      <div class="s-label" id="topBreakdown">인건비 + 경비·소모품 합계</div>
-      <div class="s-total" id="topTotal">0원</div>
+      <div class="s-label" id="topBreakdown">인건비 + 경비 합계</div>
+      <div class="summary-figs">
+        <div class="s-fig">
+          <div class="s-label">부가세 미포함</div>
+          <div class="s-value" id="topSupply">0원</div>
+        </div>
+        <div class="s-fig">
+          <div class="s-label">부가세 포함</div>
+          <div class="s-value incl" id="topIncluded">0원</div>
+        </div>
+      </div>
     </div>
     <div style="display:flex;align-items:center;gap:8px;">
       <div class="summary-right" id="topManDays">총 0품</div>
@@ -283,6 +326,7 @@
     </div>
   </div>
 </div>
+<div class="share-err" id="shareErr" style="display:none;"><div>공유 링크를 불러오지 못했어요. 링크가 중간에 잘렸는지 확인해 주세요.</div></div>
 
 <main class="main-grid">
   <div class="col doc-col" style="order:2;">
@@ -325,9 +369,25 @@
         <tbody id="vRows"></tbody>
       </table>
 
+      <div class="vat-box" id="vatBox">
+        <div class="vat-cell">
+          <div class="vat-label">공급가액 <span>(부가세 미포함)</span></div>
+          <div class="vat-value" id="vSupply">0원</div>
+        </div>
+        <div class="vat-cell">
+          <div class="vat-label">부가세 <span>(10%)</span></div>
+          <div class="vat-value" id="vVat">0원</div>
+        </div>
+        <div class="vat-cell vat-cell-total">
+          <div class="vat-label">부가세 포함 금액</div>
+          <div class="vat-value" id="vIncluded">0원</div>
+        </div>
+      </div>
+
       <div class="total-box">
         <div>
-          <div class="tl" id="vTotalSub">인건비 0원 + 경비 0원 (부가세 별도)</div>
+          <div class="tl" id="vTotalLabel" style="font-weight:800;color:#fff;">청구 합계 (부가세 별도)</div>
+          <div class="tl" id="vTotalSub">인건비 0원 + 경비 0원</div>
           <div style="font-size:11px;color:#94a3b8;margin-top:2px;">타일·부자재 현장 제공 / 전용 공구·레이저 시공팀 지참</div>
         </div>
         <div class="tv" id="vGrand">0원</div>
@@ -358,9 +418,16 @@
         <button type="button" class="btn" id="btnSaveReceipt">영수증 저장</button>
         <button type="button" class="btn" id="btnToggleShareText">텍스트 복사</button>
       </div>
+      <div class="action-row no-print" id="clientPrintRow" style="display:none;">
+        <button type="button" class="btn btn-blue" id="btnSaveReceiptClient">영수증 이미지 저장</button>
+      </div>
       <div class="no-print no-share" id="shareLinkWrap" style="display:none; margin-top:8px; padding:10px; border-radius:9px; background:#eff6ff; border:1px solid #bfdbfe;">
-        <div id="shareLinkHint" style="font-size:11.5px; font-weight:700; color:#1e40af; margin-bottom:6px;">아래 칸을 누르면 품 견적서 링크만 딱 선택돼요</div>
-        <input type="text" id="shareLinkInput" readonly style="width:100%; padding:8px 10px; border:1px solid #93c5fd; border-radius:7px; font-size:12px; color:#1d4ed8; background:#fff;" onclick="this.select()">
+        <div id="shareLinkHint" style="font-size:11.5px; font-weight:700; color:#1e40af; margin-bottom:6px;">아래 칸을 누르면 내가 입력한 일당 견적서 링크만 딱 선택돼요</div>
+        <div style="display:flex; gap:6px; align-items:center;">
+          <input type="text" id="shareLinkInput" readonly style="flex:1; min-width:0; padding:8px 10px; border:1px solid #93c5fd; border-radius:7px; font-size:12px; color:#1d4ed8; background:#fff;" onclick="this.select()">
+          <button type="button" class="btn btn-blue" id="btnCopyShareLink" style="min-height:36px; white-space:nowrap;">복사</button>
+        </div>
+        <div id="shareLinkStatus" style="display:none; font-size:11px; color:#1e40af; margin-top:5px; font-weight:700;"></div>
       </div>
       <div class="share-text-box no-print no-share" id="shareTextBox" style="display:none;"></div>
     </section>
@@ -409,8 +476,11 @@
     <section class="card">
       <h2 class="card-title">4. 부가세 · 안내 메모</h2>
       <div style="display:grid; gap:8px;">
-        <label style="display:flex;align-items:center;gap:6px;font-size:12.5px;font-weight:700;">
-          <input type="checkbox" id="vatOn" style="width:17px;height:17px;accent-color:var(--blue);"> 부가세(10%) 별도 합산 (세금계산서 발행 시)
+        <label style="display:flex;align-items:flex-start;gap:6px;font-size:12.5px;font-weight:700;">
+          <input type="checkbox" id="vatOn" style="width:17px;height:17px;accent-color:var(--blue);margin-top:2px;">
+          <span>부가세(10%) 포함 금액을 청구 합계로 (세금계산서 발행 시)
+            <span style="display:block;font-size:11px;font-weight:500;color:var(--muted);margin-top:2px;">공급가액(부가세 미포함)·부가세·부가세 포함 금액은 항상 함께 자동 계산됩니다.</span>
+          </span>
         </label>
         <label class="field">견적서 하단 메모
           <textarea id="quoteNote"></textarea>
@@ -446,15 +516,19 @@
   };
   const save = (k, val) => { try { localStorage.setItem(KEY + k, JSON.stringify(val)); } catch (e) {} };
 
+  const DEFAULT_NOTE = '• 타일 및 접착제·줄눈재·레미탈 등 자재는 현장 제공 기준입니다.\n• 현장 상황(작업 난이도·바탕면·추가 인력/일수 등)에 따라 금액은 조율 및 변경될 수 있습니다.';
+  const cloneRoles = () => DEFAULT_ROLES.map(r => ({ ...r, presets: r.presets.slice() }));
+  const cloneExps = () => DEFAULT_EXPS.map(e => ({ ...e }));
+
   let state = {
     clientName: load('clientName', '인테리어 실장님'),
     siteName: load('siteName', '아파트 욕실 현장'),
     quoteDate: load('quoteDate', ''),
-    roles: load('roles', DEFAULT_ROLES),
-    exps: load('exps', DEFAULT_EXPS),
+    roles: load('roles', cloneRoles()),
+    exps: load('exps', cloneExps()),
     customs: load('customs', []),
     vatOn: load('vatOn', false),
-    quoteNote: load('quoteNote', '• 타일 및 접착제·줄눈재·레미탈 등 자재는 현장 제공 기준입니다.\n• 현장 상황(작업 난이도·바탕면·추가 인력/일수 등)에 따라 금액은 조율 및 변경될 수 있습니다.')
+    quoteNote: load('quoteNote', DEFAULT_NOTE)
   };
 
   const fmt = n => Math.round(Number(n) || 0).toLocaleString('ko-KR') + '원';
@@ -471,33 +545,37 @@
   };
 
   let isClientView = false;
+  let shareLoadError = false;
   const qParam = new URLSearchParams(location.search).get('q');
-  if (qParam) {
+  if (qParam !== null) {
     try {
       const p = decodePayload(qParam);
-      if (p && typeof p === 'object') {
-        isClientView = true;
-        if (p.cn !== undefined) state.clientName = p.cn;
-        if (p.sn !== undefined) state.siteName = p.sn;
-        if (p.qd !== undefined) state.quoteDate = p.qd;
-        if (Array.isArray(p.rl)) {
-          state.roles = state.roles.map(r => {
-            const f = p.rl.find(x => x.i === r.id);
-            return f ? { ...r, on: true, qty: Number(f.q), price: Number(f.p) } : { ...r, on: false };
-          });
-        }
-        if (Array.isArray(p.ex)) {
-          state.exps = state.exps.map(e => {
-            const f = p.ex.find(x => x.i === e.id);
-            return f ? { ...e, on: true, qty: Number(f.q), price: Number(f.p) } : { ...e, on: false };
-          });
-        }
-        if (Array.isArray(p.cs)) state.customs = p.cs.map(c => ({ name: c.n, price: Number(c.p), qty: Number(c.q) }));
-        if (p.vt !== undefined) state.vatOn = !!p.vt;
-        if (p.nt !== undefined) state.quoteNote = p.nt;
-      }
-    } catch (e) {}
+      if (!p || typeof p !== 'object') throw new Error('bad payload');
+      isClientView = true;
+      // 공유 링크는 보내는 사람이 입력한 값 그대로 보여야 하므로,
+      // 받는 사람 브라우저의 localStorage 값이 섞이지 않도록 깨끗한 기본 상태에서 시작한다.
+      state = {
+        clientName: typeof p.cn === 'string' ? p.cn : '',
+        siteName: typeof p.sn === 'string' ? p.sn : '',
+        quoteDate: typeof p.qd === 'string' ? p.qd : '',
+        roles: cloneRoles().map(r => {
+          const f = Array.isArray(p.rl) ? p.rl.find(x => x && x.i === r.id) : null;
+          return f ? { ...r, on: true, qty: Number(f.q) || 0, price: Number(f.p) || 0 } : { ...r, on: false };
+        }),
+        exps: cloneExps().map(e => {
+          const f = Array.isArray(p.ex) ? p.ex.find(x => x && x.i === e.id) : null;
+          return f ? { ...e, on: true, qty: Number(f.q) || 0, price: Number(f.p) || 0 } : { ...e, on: false };
+        }),
+        customs: Array.isArray(p.cs) ? p.cs.map(c => ({ name: String(c.n ?? ''), price: Number(c.p) || 0, qty: Number(c.q) || 1 })) : [],
+        vatOn: p.vt === 1 || p.vt === true,
+        quoteNote: typeof p.nt === 'string' ? p.nt : DEFAULT_NOTE
+      };
+    } catch (e) {
+      isClientView = false;
+      shareLoadError = true;
+    }
   }
+  if (shareLoadError) $('shareErr').style.display = 'block';
 
   $('clientName').value = state.clientName;
   $('siteName').value = state.siteName;
@@ -506,24 +584,18 @@
   $('quoteNote').value = state.quoteNote;
 
   $('btnMakeShareLink').onclick = () => {
-    const defNote = '• 타일 및 접착제·줄눈재·레미탈 등 자재는 현장 제공 기준입니다.\n• 현장 상황(작업 난이도·바탕면·추가 인력/일수 등)에 따라 금액은 조율 및 변경될 수 있습니다.';
-    const payload = {};
-    if (state.clientName) payload.cn = state.clientName;
-    if (state.siteName) payload.sn = state.siteName;
-    if (state.quoteDate) payload.qd = state.quoteDate;
-    const rl = state.roles.filter(r => r.on).map(r => ({ i: r.id, q: r.qty, p: r.price }));
-    if (rl.length) payload.rl = rl;
-    const ex = state.exps.filter(e => e.on).map(e => ({ i: e.id, q: e.qty, p: e.price }));
-    if (ex.length) payload.ex = ex;
-    const cs = state.customs.map(c => ({ n: c.name, p: c.price, q: c.qty }));
-    if (cs.length) payload.cs = cs;
-    if (state.vatOn) payload.vt = 1;
-    if (state.quoteNote && state.quoteNote.trim() !== defNote) payload.nt = state.quoteNote;
-    const hasData = Object.keys(payload).length > 0;
-    const url = hasData
-      ? 'https://tilemate.co.kr/daywork/?q=' + encodePayload(payload)
-      : 'https://tilemate.co.kr/daywork/';
+    const payload = { v: 1 };
+    payload.cn = state.clientName || '';
+    payload.sn = state.siteName || '';
+    payload.qd = state.quoteDate || '';
+    payload.rl = state.roles.filter(r => r.on).map(r => ({ i: r.id, q: r.qty, p: r.price }));
+    payload.ex = state.exps.filter(e => e.on).map(e => ({ i: e.id, q: e.qty, p: e.price }));
+    payload.cs = state.customs.map(c => ({ n: c.name, p: c.price, q: c.qty }));
+    payload.vt = state.vatOn ? 1 : 0;
+    payload.nt = state.quoteNote || '';
+    const url = 'https://tilemate.co.kr/daywork/?q=' + encodePayload(payload);
     $('shareLinkWrap').style.display = 'block';
+    $('shareLinkStatus').style.display = 'none';
     const inp = $('shareLinkInput');
     inp.value = url;
     inp.focus();
@@ -619,9 +691,9 @@
     box.innerHTML = '';
     state.customs.forEach((c, idx) => {
       const row = document.createElement('div');
-      row.className = 'opt-row on';
+      row.className = 'opt-row on custom-row';
       row.innerHTML = `
-        <button type="button" class="btn" style="min-height:30px;padding:0 8px;font-size:11.5px;" data-cdel="${idx}">삭제</button>
+        <button type="button" class="btn" style="min-height:30px;padding:0 6px;font-size:11px;white-space:nowrap;" data-cdel="${idx}">삭제</button>
         <div class="opt-name">${c.name}</div>
         <div style="text-align:right;font-size:12.5px;font-weight:700;">${fmt(c.price)}</div>
         <div style="text-align:right;font-size:12.5px;">× ${c.qty}</div>
@@ -650,8 +722,9 @@
     state.customs.forEach(c => expAmt += (Number(c.price)||0)*(Number(c.qty)||0));
 
     const supply = laborAmt + expAmt;
-    const vat = state.vatOn ? Math.round(supply * 0.1) : 0;
-    const grand = supply + vat;
+    const vat = Math.round(supply * 0.1);
+    const included = supply + vat;
+    const grand = state.vatOn ? included : supply;
 
     let html = '';
     if (activeRoles.length) {
@@ -678,19 +751,19 @@
         <button type="button" class="btn btn-blue" id="btnGoEditEmpty">+ 인력 · 경비 선택하기</button>
       </td></tr>`;
     }
-    if (state.vatOn && supply > 0) {
-      html += `<tr><td colspan="3" style="text-align:right;color:var(--muted);">공급가액 소계</td><td class="num">${fmt(supply)}</td></tr>
-               <tr><td colspan="3" style="text-align:right;color:var(--muted);">부가가치세 (10%)</td><td class="num">${fmt(vat)}</td></tr>`;
-    }
     $('vRows').innerHTML = html;
     const goEditBtn = $('btnGoEditEmpty');
     if (goEditBtn) goEditBtn.onclick = () => setMode('edit');
 
-    const vatLabel = state.vatOn ? '부가세 포함' : '부가세 별도';
-    $('vTotalSub').textContent = `인건비 ${fmt(laborAmt)} + 경비 ${fmt(expAmt)} (${vatLabel})`;
+    $('vSupply').textContent = fmt(supply);
+    $('vVat').textContent = fmt(vat);
+    $('vIncluded').textContent = fmt(included);
+    $('vTotalLabel').textContent = state.vatOn ? '청구 합계 (부가세 포함)' : '청구 합계 (부가세 별도)';
+    $('vTotalSub').textContent = `인건비 ${fmt(laborAmt)} + 경비 ${fmt(expAmt)}`;
     $('vGrand').textContent = fmt(grand);
-    $('topBreakdown').textContent = `인건비 ${fmt(laborAmt)} + 경비 ${fmt(expAmt)}`;
-    $('topTotal').textContent = fmt(grand);
+    $('topBreakdown').textContent = `인건비 ${fmt(laborAmt)} + 경비 ${fmt(expAmt)} · 부가세(10%) ${fmt(vat)}`;
+    $('topSupply').textContent = fmt(supply);
+    $('topIncluded').textContent = fmt(included);
     $('topManDays').textContent = `총 ${totalManDays}품`;
 
     let txt = `[타일메이트 품(일당) 견적서]\n• 수신: ${state.clientName} / 현장: ${state.siteName}\n• 일자: ${state.quoteDate || '-'}\n\n`;
@@ -703,7 +776,10 @@
       activeExps.forEach(e => txt += `- ${e.name}${e.desc ? ` (${e.desc})` : ''} (${e.qty}${e.unit}): ${fmt(e.price*e.qty)}\n`);
       state.customs.forEach(c => txt += `- ${c.name} (${c.qty}식): ${fmt(c.price*c.qty)}\n`);
     }
-    txt += `\n▶ 합계: ${fmt(grand)} (${vatLabel})\n`;
+    txt += `\n▶ 공급가액 (부가세 미포함): ${fmt(supply)}\n`;
+    txt += `▶ 부가세 (10%): ${fmt(vat)}\n`;
+    txt += `▶ 합계 (부가세 포함): ${fmt(included)}\n`;
+    txt += `▶ 청구 합계 (${state.vatOn ? '부가세 포함' : '부가세 별도'}): ${fmt(grand)}\n`;
     txt += `\n※ 레이저 레벨링·전용공구 지참 · 1년 하자보수 보증\n문의: 타일메이트 010-2613-7989 (사업자 823-48-00462)\n• 세금계산서 이메일: eldk1022@naver.com\n• 일반 계좌: 농협 352-0353-6274-13\n• 세금계산서용: 농협 302-1784-8548-41`;
     $('shareTextBox').textContent = txt;
   }
@@ -725,6 +801,7 @@
   };
 
   const setMode = mode => {
+    if (isClientView) mode = 'share';
     document.body.classList.remove('view-doc', 'view-edit', 'share-mode');
     $('btnViewDoc').classList.remove('active');
     $('btnViewEdit').classList.remove('active');
@@ -736,8 +813,41 @@
   $('btnViewDoc').onclick = () => setMode('doc');
   $('btnViewEdit').onclick = () => setMode('edit');
   $('btnShareMode').onclick = () => setMode('share');
-  $('btnToggleShareText').onclick = () => {
-    const b = $('shareTextBox'); b.style.display = b.style.display === 'none' ? 'block' : 'none';
+
+  const copyToClipboard = async text => {
+    try {
+      if (navigator.clipboard && navigator.clipboard.writeText) {
+        await navigator.clipboard.writeText(text);
+        return true;
+      }
+    } catch (e) {}
+    return false;
+  };
+  const setShareStatus = msg => {
+    const el = $('shareLinkStatus');
+    el.textContent = msg;
+    el.style.display = 'block';
+  };
+  $('btnCopyShareLink').onclick = async () => {
+    const inp = $('shareLinkInput');
+    if (!inp.value) return;
+    if (await copyToClipboard(inp.value)) { setShareStatus('공유 링크를 복사했어요.'); return; }
+    inp.focus(); inp.select();
+    let ok = false;
+    try { ok = document.execCommand('copy'); } catch (e) {}
+    setShareStatus(ok ? '공유 링크를 복사했어요.' : '복사가 안 되면 위 칸을 눌러 선택한 뒤 길게 눌러 복사해 주세요.');
+  };
+  $('btnToggleShareText').onclick = async () => {
+    const b = $('shareTextBox');
+    const open = b.style.display === 'none';
+    b.style.display = open ? 'block' : 'none';
+    if (!open) return;
+    if (await copyToClipboard(b.textContent)) return;
+    try {
+      const r = document.createRange(); r.selectNodeContents(b);
+      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
+      document.execCommand('copy');
+    } catch (e) {}
   };
 
   let resetTimer = null;
@@ -783,15 +893,18 @@
     renderDoc();
   };
 
-  $('btnSaveReceipt').onclick = () => {
-    const rows = Array.from(document.querySelectorAll('#docRows tr')).map(tr => {
+  const downloadReceiptPng = () => {
+    const rows = Array.from(document.querySelectorAll('#vRows tr')).map(tr => {
+      if (tr.classList.contains('sec-row')) return null;
       const tds = tr.querySelectorAll('td');
       if (tds.length < 4) return null;
-      return { name: tds[0].textContent.trim(), qty: tds[1].textContent.trim(), price: tds[3].textContent.trim() };
+      const firstDiv = tds[0].querySelector('div');
+      const name = (firstDiv ? firstDiv.textContent : tds[0].textContent).trim();
+      return { name, qty: tds[1].textContent.trim(), price: tds[3].textContent.trim() };
     }).filter(Boolean);
     const W = 960;
     const rowH = 54;
-    const H = 560 + Math.max(rows.length, 1) * rowH + 220;
+    const H = 600 + Math.max(rows.length, 1) * rowH + 260;
     const canvas = document.createElement('canvas');
     canvas.width = W;
     canvas.height = H;
@@ -879,11 +992,12 @@
 
     const supplyText = $('vSupply') ? $('vSupply').textContent : '0원';
     const vatText = $('vVat') ? $('vVat').textContent : '0원';
-    const totalText = $('vTotal') ? $('vTotal').textContent : '0원';
+    const includedText = $('vIncluded') ? $('vIncluded').textContent : '0원';
+    const totalText = $('vGrand') ? $('vGrand').textContent : '0원';
 
     ctx.font = '22px sans-serif';
     ctx.fillStyle = '#475569';
-    ctx.fillText('공급가액', 56, y);
+    ctx.fillText('공급가액 (부가세 미포함)', 56, y);
     ctx.textAlign = 'right';
     ctx.fillText(supplyText, W - 56, y);
     ctx.textAlign = 'left';
@@ -893,13 +1007,19 @@
     ctx.textAlign = 'right';
     ctx.fillText(vatText, W - 56, y);
     ctx.textAlign = 'left';
+    y += 36;
+
+    ctx.fillText('부가세 포함 금액', 56, y);
+    ctx.textAlign = 'right';
+    ctx.fillText(includedText, W - 56, y);
+    ctx.textAlign = 'left';
     y += 48;
 
     ctx.fillStyle = '#eef4ff';
     ctx.fillRect(56, y - 34, W - 112, 66);
     ctx.font = 'bold 26px sans-serif';
     ctx.fillStyle = '#0f172a';
-    ctx.fillText('최종 견적 합계', 76, y + 8);
+    ctx.fillText(state.vatOn ? '청구 합계 (부가세 포함)' : '청구 합계 (부가세 별도)', 76, y + 8);
     ctx.textAlign = 'right';
     ctx.font = 'bold 34px sans-serif';
     ctx.fillStyle = '#0052cc';
@@ -932,9 +1052,12 @@
   renderExps();
   renderCustoms();
   renderDoc();
+  $('btnSaveReceipt').onclick = downloadReceiptPng;
+  $('btnSaveReceiptClient').onclick = downloadReceiptPng;
   if (isClientView) {
     setMode('share');
     document.querySelector('.mode-switch').style.display = 'none';
+    $('clientPrintRow').style.display = 'flex';
   }
 })();
 </script>
