@@ -2148,7 +2148,7 @@
         else if (hue >= 165 && hue < 260) family = 'cool';
         else if (hue >= 340 || hue < 15) family = 'red';
       }
-      return { r, g, b, luma, L: luma / 255 * 100, sat, hue, warm: r - b, family };
+      return { r, g, b, luma, L: luma / 255 * 100, sat, chroma: d, hue, warm: r - b, family };
     }
 
     function hexInfo(hex) {
@@ -2222,6 +2222,37 @@
       return `${brand === 'mapei' ? '마페이' : '아덱스'} ${names.join('·')} 계열`;
     }
 
+    // 3-B) 유채색 타일에 어울리는 대안 메지 — 웜·그린 계열은 화이트·아이보리·바닐라, 쿨(스카이블루 등) 계열은 화이트·밝은 회색·밝은 웜
+    function pickChromaticAlternatives(tile) {
+      const brand = state.groutBrand === 'mapei' ? 'mapei' : 'ardex';
+      const list = (GROUT_PALETTES[brand] || GROUT_PALETTES.ardex).map(item => {
+        const info = hexInfo(item.color);
+        info.item = item;
+        info.isWhite = info.L >= 88 && info.warm <= 10 && info.sat <= 0.1;
+        return info;
+      }).filter(c => c.item.name !== state.groutName);
+      const isCool = tile.family === 'cool';
+      let pool = list.filter(c => c.isWhite || (c.family === 'warm' && c.L >= 80) || (isCool && c.family === 'neutral' && c.L >= 72));
+      if (!pool.length) pool = list;
+      pool.sort((a, b) => Math.abs(a.L - tile.L) - Math.abs(b.L - tile.L) || b.L - a.L);
+      const names = [];
+      for (const c of pool) {
+        if (names.includes(c.item.short)) continue;
+        names.push(c.item.short);
+        if (names.length === 3) break;
+      }
+      return `${brand === 'mapei' ? '마페이' : '아덱스'} ${names.join('·')} 계열`;
+    }
+
+    // 4-B) 유채색 타일 판별 — 이름이 알려진 유채색 타일이거나 채도·chroma가 뚜렷한 유채색
+    const CHROMATIC_TILE_KEYS = ['zellige_olive', 'zellige_blue', 'zellige_terracotta', 'zellige_green', 'zellige_navy',
+      'solid_sage', 'solid_green', 'solid_blue', 'solid_navy', 'solid_terracotta', 'terracotta', 'deep_navy'];
+    function isChromaticTileInfo(tile) {
+      const key = tile.key || '';
+      return tile.cat !== 'wood' && tile.family !== 'neutral' &&
+        (CHROMATIC_TILE_KEYS.includes(key) || (tile.sat >= 0.2 && (tile.chroma || 0) >= 25));
+    }
+
     // 4) 조합 판정 — bad(주의) / neutral(무난) / good(추천)
     function evaluateAdvice(tile, g, dL) {
       const key = tile.key || '';
@@ -2237,10 +2268,11 @@
       const gIsCoolColor = g.family === 'cool' || g.family === 'green';
       const toneGap = tile.warm - g.warm;
       const toneWord = tIsWarm ? '따뜻한(웜)' : tIsCool ? '차가운(쿨)' : tIsGreen ? '그린' : '중성';
+      const isChromaticTile = isChromaticTileInfo(tile);
       const [rw, rh] = state.size.split('x').map(Number);
       const longMm = Math.max(rw, rh);
       const smallPiece = key === 'subway_white' || state.isZellige || state.pattern === 'herringbone' || longMm <= 200;
-      const altSame = () => pickAlternatives(tile, tIsWarm ? 'warm' : tIsCool ? 'coolGrey' : 'cleanLight');
+      const altSame = () => (isChromaticTile && !tIsWarm) ? (tile.L < 30 ? pickAlternatives(tile, 'dark') : pickChromaticAlternatives(tile)) : pickAlternatives(tile, tIsWarm ? 'warm' : tIsCool ? 'coolGrey' : 'cleanLight');
       const photoPrefix = tile.fromPhoto
         ? `올린 사진은 ${tile.L >= 80 ? '밝은' : tile.L <= 40 ? '어두운' : '중간 밝기의'} ${toneWord} 톤(${tile.hex.toUpperCase()})이에요. `
         : '';
@@ -2270,6 +2302,24 @@
         return done('bad', '⚠️ 조합 주의', '⚠️ 대비 과다', `어두운 타일에 밝은 ${gLabel} 메지는 줄눈 격자가 또렷하게 튀고 물때·변색도 눈에 띄기 쉬워요. ${alt}이 잘 어울립니다.`);
       }
 
+      // ── 3-B. 유채색 타일 + 무채색 회색·시멘트 메지 — 명도 차가 작아도 색감이 탁해지므로 주의
+      //      (딥 네이비처럼 아주 어두운 L<30 다크 컬러는 다크그레이·블랙과의 정리 조합을 그대로 유지)
+      if (isChromaticTile && gIsNeutral && tile.L >= 30) {
+        // 밝은 쿨컬러(스카이블루 등) + 밝은 회색(실버그레이·라이트그레이·맨해튼)은 부드러운 동계열 배색으로 허용
+        const lightCoolTile = tile.family === 'cool' && tile.L >= 60;
+        const lightGreyGrout = g.L >= 72;
+        if (!(lightCoolTile && lightGreyGrout)) {
+          const warmChromatic = tile.family === 'warm' || tile.family === 'green' || tile.family === 'red';
+          const greyWord = g.L <= 20 ? '블랙 같은 무채색' : `${gLabel} 같은 회색`;
+          const body = warmChromatic
+            ? `명도가 비슷하더라도 ${tile.name}처럼 색감이 있는 타일에 ${greyWord} 메지가 들어가면 유약 특유의 색감이 칙칙하고 탁해 보일 수 있어요. 화이트·아이보리·바닐라 계열이 색감을 깨끗하게 살려 줍니다.`
+            : `명도가 비슷하더라도 ${tile.name}처럼 컬러 타일에 ${greyWord} 줄눈은 색감이 탁하고 어둡게 죽어 보일 수 있어요. 화이트·밝은 아이보리 계열을 추천합니다.`;
+          return done('bad', '⚠️ 조합 주의', '⚠️ 색감 탁해짐', body);
+        }
+      }
+      const brightWarmGrout = gIsWarm && g.L >= 80;
+      const greenBlueColorKey = key === 'solid_sage' || key === 'zellige_olive' || key === 'zellige_blue';
+
       // ── 4. 명도 차가 너무 큰 일반 조합 (우드는 별도 판정)
       if (dL >= 55 && cat !== 'wood') {
         const tileBrighter = tile.L > g.L;
@@ -2291,10 +2341,10 @@
         }
       }
 
-      // ── 6. 쿨톤 타일 + 노란기·붉은기 강한 웜 메지
-      if (tIsCool && gIsWarm && g.warm >= 22) {
-        const alt = pickAlternatives(tile, 'coolGrey');
-        return done('bad', '⚠️ 조합 주의', '⚠️ 톤 충돌', `차가운 타일 톤과 붉거나 노란 기운의 ${gLabel} 메지가 따로 놀아 어색할 수 있어요. ${alt}를 권장합니다.`);
+      // ── 6. 쿨톤 타일 + 노란기·붉은기 강한 웜 메지 (그린·블루 컬러 타일 + 밝은 아이보리·바닐라 계열은 7-5에서 잘 어울림으로 처리)
+      if (tIsCool && gIsWarm && g.warm >= 22 && !(greenBlueColorKey && brightWarmGrout)) {
+        const alt = (isChromaticTile && tile.family === 'cool') ? (tile.L < 30 ? pickAlternatives(tile, 'dark') : pickChromaticAlternatives(tile)) : pickAlternatives(tile, 'coolGrey');
+        return done('bad', '⚠️ 조합 주의', '⚠️ 톤 충돌', `차가운 타일 톤과 붉거나 노란 기운의 ${gLabel} 메지가 따로 놀아 어색할 수 있어요. ${alt}을 권장합니다.`);
       }
 
       // ── 7. 잘 어울리는 카테고리별 추천 조합
@@ -2327,7 +2377,7 @@
       }
 
       // 7-5. 그린·블루 컬러 타일 + 화이트·밝은 웜 메지
-      if ((key === 'solid_sage' || key === 'zellige_olive' || key === 'zellige_blue') && (gIsWhite || (gIsWarm && g.L >= 84))) {
+      if (greenBlueColorKey && (gIsWhite || brightWarmGrout)) {
         return done('good', '👍 잘 어울림', goodReason, `그린·블루 계열 컬러 타일에는 ${gLabel}처럼 깨끗한 밝은 메지를 써야 타일 고유의 색감이 탁해지지 않고 맑게 살아납니다.`);
       }
 
@@ -2397,13 +2447,23 @@
 
     let lastAdvice = null;
 
+    // 5-B) 유채색 타일 공통 안내 — 어떤 메지 색을 골라도 색감을 살리는 기준을 시공 팁에 함께 안내
+    function chromaticTip(tile, ev) {
+      if (!isChromaticTileInfo(tile)) return '';
+      if (ev.reason === '⚠️ 색감 탁해짐') return '';
+      const base = '유채색 타일은 화이트·아이보리·바닐라 계열이 본래 색감을 깨끗하게 살려 주고, 어중간한 그레이·시멘트나 웜/쿨 반대 톤은 색이 탁해지거나 뜰 수 있습니다.';
+      if (tile.L < 30) return base + ' 다만 네이비처럼 아주 어두운 유채색은 다크그레이·블랙 계열로 톤을 맞추면 묵직하게 안정됩니다.';
+      return base;
+    }
+
     function generateAdvice() {
       const tile = getTileAnalysis();
       const g = getGroutAnalysis();
       const dL = Math.abs(tile.L - g.L);
       const ev = evaluateAdvice(tile, g, dL);
       const practical = practicalTip(tile, g);
-      const text = [ev.message, practical].filter(Boolean).join(' ');
+      const chromatic = chromaticTip(tile, ev);
+      const text = [ev.message, chromatic, practical].filter(Boolean).join(' ');
       lastAdvice = {
         grade: ev.grade,
         verdict: ev.verdict,
