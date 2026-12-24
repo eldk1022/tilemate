@@ -506,6 +506,21 @@
 
     #adviceText { display: block; }
 
+    .advice-note {
+      margin: 1px 0 0;
+      padding-top: 7px;
+      border-top: 1px dashed var(--line);
+      font-size: 0.64rem;
+      line-height: 1.5;
+      color: var(--text-muted);
+      word-break: keep-all;
+    }
+
+    .advice-note .advice-note-key {
+      font-weight: 600;
+      color: var(--text);
+    }
+
     /* Controls */
     .controls {
       display: flex;
@@ -1556,6 +1571,7 @@
             <span class="advice-reason" id="adviceReason">명도 차 측정 중…</span>
           </div>
           <span id="adviceText">조합에 맞는 시공 실무 팁을 불러오는 중...</span>
+          <p class="advice-note" id="adviceNote">💡 <span class="advice-note-key">명도 차(0~100)</span>: 대형 포세린(600각 이상)은 5~15로 작을수록 한 판처럼 넓어 보이고, 헤링본·서브웨이는 20~40이 패턴 입체감이 잘 살아요.</p>
         </div>
         <div class="preview-note" id="previewNote">
           타일 <strong>600×600mm</strong> · 메지 <strong>100 화이트 (2.0mm)</strong> · 오른쪽 아래 확대창에서 메지 두께 차이를 크게 볼 수 있습니다. 실제 타일·메지 색과는 화면에서 차이가 있을 수 있습니다.
