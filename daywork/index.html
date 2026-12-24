@@ -304,14 +304,6 @@
     background: var(--card-sub); border: 1px dashed var(--line-strong);
     font-size: 12px; white-space: pre-wrap; user-select: all;
   }
-  .share-btn-row { display: flex; gap: 6px; flex-wrap: wrap; margin-top: 6px; }
-  .share-btn-row .btn { flex: 1 1 150px; min-height: 36px; }
-  .share-msg-preview {
-    margin-top: 6px; padding: 8px 10px; border-radius: 7px;
-    background: #fff; border: 1px solid #bfdbfe;
-    font-size: 11.5px; color: #334155; white-space: pre-wrap; word-break: break-all;
-    line-height: 1.5; user-select: all;
-  }
   .action-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
 
   @media print {
@@ -468,16 +460,11 @@
         <button type="button" class="btn btn-blue" id="btnSaveReceiptClient">영수증 이미지 저장</button>
       </div>
       <div class="no-print no-share" id="shareLinkWrap" style="display:none; margin-top:8px; padding:10px; border-radius:9px; background:#eff6ff; border:1px solid #bfdbfe;">
-        <div id="shareLinkHint" style="font-size:11.5px; font-weight:700; color:#1e40af; margin-bottom:6px;">카톡으로 보내면 견적서 카드가 미리보기로 떠요. 바로 보내거나 안내문+링크를 복사하세요.</div>
-        <div style="display:flex; gap:6px; align-items:center;">
+        <button type="button" class="btn btn-blue" id="btnShareKakao" style="width:100%; min-height:48px; font-size:15px; font-weight:800;">카톡으로 바로 공유</button>
+        <div style="display:flex; gap:6px; align-items:center; margin-top:8px;">
           <input type="text" id="shareLinkInput" readonly style="flex:1; min-width:0; padding:8px 10px; border:1px solid #93c5fd; border-radius:7px; font-size:12px; color:#1d4ed8; background:#fff;" onclick="this.select()">
-          <button type="button" class="btn btn-blue" id="btnCopyShareLink" style="min-height:36px; white-space:nowrap;">공유 링크 복사</button>
+          <button type="button" class="btn" id="btnCopyShareLink" style="min-height:36px; white-space:nowrap;">복사</button>
         </div>
-        <div class="share-btn-row">
-          <button type="button" class="btn" id="btnCopyKakaoText" style="white-space:nowrap;">카톡 안내문+링크 복사</button>
-          <button type="button" class="btn btn-primary" id="btnShareKakao" style="white-space:nowrap;">카톡으로 바로 공유</button>
-        </div>
-        <div class="share-msg-preview" id="shareMsgPreview"></div>
         <div id="shareLinkStatus" style="display:none; font-size:11px; color:#1e40af; margin-top:5px; font-weight:700;"></div>
       </div>
       <div class="share-text-box no-print no-share" id="shareTextBox" style="display:none;"></div>
@@ -645,24 +632,12 @@
     return 'https://tilemate.co.kr/daywork/?q=' + encodePayload(payload);
   };
 
-  const buildKakaoLead = () => {
-    const lines = ['[타일메이트 품(일당) 시공 견적서]'];
-    const cn = state.clientName ? state.clientName.trim() : '';
-    const greet = cn ? (cn.endsWith('님') ? cn + ', ' : cn + '님, ') : '';
-    lines.push(greet + '안녕하세요. 수입·대형 포세린·졸리컷 전문 시공팀 타일메이트입니다.');
-    if (state.siteName) lines.push('현장: ' + state.siteName);
-    lines.push('아래 링크에서 품(일당) 시공 견적서를 확인해 주세요.');
-    return lines.join('\n');
-  };
-  const buildKakaoMessage = url => buildKakaoLead() + '\n' + url;
-
   const showShareLink = () => {
     const url = buildShareUrl();
     $('shareLinkWrap').style.display = 'block';
     $('shareLinkStatus').style.display = 'none';
     $('shareLinkStatus').textContent = '';
     $('shareLinkInput').value = url;
-    $('shareMsgPreview').textContent = buildKakaoMessage(url);
     return url;
   };
 
@@ -854,11 +829,9 @@
     txt += `\n※ 레이저 레벨링·전용공구 지참 · 1년 하자보수 보증\n문의: 타일메이트 010-2613-7989 (사업자 823-48-00462)\n• 세금계산서 이메일: eldk1022@naver.com\n• 일반 계좌: 농협 352-0353-6274-13\n• 세금계산서용: 농협 302-1784-8548-41`;
     $('shareTextBox').textContent = txt;
 
-    // 공유 링크 박스가 열려 있으면 금액·메모 변경을 링크와 안내문에도 바로 반영한다.
+    // 공유 링크 박스가 열려 있으면 금액·메모 변경을 링크에도 바로 반영한다.
     if ($('shareLinkWrap').style.display !== 'none') {
-      const url = buildShareUrl();
-      $('shareLinkInput').value = url;
-      $('shareMsgPreview').textContent = buildKakaoMessage(url);
+      $('shareLinkInput').value = buildShareUrl();
       $('shareLinkStatus').style.display = 'none';
     }
   }
@@ -920,12 +893,6 @@
     } catch (e) { return false; }
   };
   const copyText = async text => (await copyToClipboard(text)) || copyTextFallback(text);
-  const selectEl = el => {
-    try {
-      const r = document.createRange(); r.selectNodeContents(el);
-      const sel = window.getSelection(); sel.removeAllRanges(); sel.addRange(r);
-    } catch (e) {}
-  };
   const setShareStatus = msg => {
     const el = $('shareLinkStatus');
     el.textContent = msg;
@@ -934,25 +901,18 @@
   $('btnCopyShareLink').onclick = async () => {
     const inp = $('shareLinkInput');
     if (!inp.value) return;
-    if (await copyText(inp.value)) { setShareStatus('공유 링크를 복사했어요.'); return; }
+    if (await copyText(inp.value)) { setShareStatus('공유 주소를 복사했어요.'); return; }
     inp.focus(); inp.select();
     setShareStatus('복사가 안 되면 위 칸을 눌러 선택한 뒤 길게 눌러 복사해 주세요.');
   };
-  $('btnCopyKakaoText').onclick = async () => {
-    const msg = $('shareMsgPreview').textContent;
-    if (!msg) return;
-    if (await copyText(msg)) { setShareStatus('카톡에 붙여넣을 안내문+링크를 복사했어요.'); return; }
-    selectEl($('shareMsgPreview'));
-    setShareStatus('복사가 안 되면 안내문을 길게 눌러 복사해 주세요.');
-  };
   $('btnShareKakao').onclick = async () => {
-    const url = $('shareLinkInput').value;
-    if (!url) return;
+    const url = buildShareUrl();
+    $('shareLinkInput').value = url;
     if (navigator.share) {
       try {
+        // text 없이 title·url만 넘겨 카톡에서 OG 미리보기 카드로 깔끔하게 뜨게 한다.
         await navigator.share({
           title: '타일메이트 · 품(일당) 시공 견적서',
-          text: buildKakaoLead(),
           url
         });
         setShareStatus('공유 시트로 전달했어요. 카톡을 고르면 카드 미리보기와 함께 전송돼요.');
@@ -961,12 +921,13 @@
         if (e && e.name === 'AbortError') { setShareStatus('공유를 취소했어요.'); return; }
       }
     }
-    if (await copyText(buildKakaoMessage(url))) {
-      setShareStatus('이 브라우저는 공유 시트를 지원하지 않아 안내문+링크를 복사했어요. 카톡에 붙여넣어 주세요.');
+    if (await copyText(url)) {
+      setShareStatus('공유 주소를 복사했어요. 카톡에 붙여넣어 보내세요.');
       return;
     }
-    selectEl($('shareMsgPreview'));
-    setShareStatus('공유 시트를 열 수 없어요. 안내문을 길게 눌러 복사해 주세요.');
+    const inp = $('shareLinkInput');
+    inp.focus(); inp.select();
+    setShareStatus('복사가 안 되면 위 칸을 눌러 선택한 뒤 길게 눌러 복사해 주세요.');
   };
   $('btnToggleShareText').onclick = async () => {
     const b = $('shareTextBox');
