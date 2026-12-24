@@ -85,10 +85,6 @@
       border-radius: 3px;
     }
 
-    @media (max-width: 560px) {
-      .brand-tag.preview-tag { display: none; }
-    }
-
     .top-link {
       font-size: 0.82rem;
       color: var(--text);
@@ -427,17 +423,29 @@
 
     .saved-card-share[hidden] { display: none; }
 
-    /* Real-time Advice Comment Box */
+    /* Real-time Advice Comment Box — 조합 판정 배지 + 시공 팁 */
     .advice-box {
-      padding: 11px 14px;
+      padding: 11px 14px 12px;
       background: #faf7f1;
       border-top: 1px solid var(--line);
       display: flex;
-      align-items: flex-start;
-      gap: 9px;
+      flex-direction: column;
+      gap: 7px;
       font-size: 0.8rem;
-      line-height: 1.5;
+      line-height: 1.55;
       color: var(--text);
+      transition: background 0.18s ease;
+    }
+
+    .advice-box[data-tone="good"] { background: #f5faf5; }
+    .advice-box[data-tone="neutral"] { background: #faf8f3; }
+    .advice-box[data-tone="bad"] { background: #fdf5ef; }
+
+    .advice-head {
+      display: flex;
+      flex-wrap: wrap;
+      align-items: center;
+      gap: 6px;
     }
 
     .advice-badge {
@@ -448,8 +456,55 @@
       font-weight: 700;
       padding: 2px 7px;
       border-radius: 3px;
-      margin-top: 2px;
+      letter-spacing: 0.01em;
     }
+
+    .advice-verdict {
+      flex-shrink: 0;
+      font-size: 0.7rem;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 3px;
+      border: 1px solid transparent;
+      white-space: nowrap;
+      line-height: 1.35;
+    }
+
+    .advice-verdict[data-tone="good"] {
+      background: #e2f0e5;
+      border-color: #a6cdb1;
+      color: #1f5c35;
+    }
+
+    .advice-verdict[data-tone="neutral"] {
+      background: #edf0f2;
+      border-color: #c2cad1;
+      color: #45505c;
+    }
+
+    .advice-verdict[data-tone="bad"] {
+      background: #fbe5dc;
+      border-color: #e0a48d;
+      color: #9a3412;
+    }
+
+    .advice-reason {
+      font-size: 0.68rem;
+      font-weight: 600;
+      color: var(--text-muted);
+      background: rgba(255, 255, 255, 0.72);
+      border: 1px solid var(--line);
+      border-radius: 3px;
+      padding: 2px 7px;
+      white-space: nowrap;
+      line-height: 1.35;
+      font-variant-numeric: tabular-nums;
+    }
+
+    .advice-box[data-tone="good"] .advice-reason { color: #1f5c35; border-color: rgba(31, 92, 53, 0.22); }
+    .advice-box[data-tone="bad"] .advice-reason { color: #9a3412; border-color: rgba(154, 52, 18, 0.24); }
+
+    #adviceText { display: block; }
 
     /* Controls */
     .controls {
@@ -1462,7 +1517,6 @@
       <div class="brand">
         <span>타일메이트 · TILEMATE</span>
         <span class="brand-tag">COLOR LAB</span>
-        <span class="brand-tag preview-tag">PREVIEW 자동 추출</span>
       </div>
       <a class="top-link" href="https://tilemate.co.kr/">포트폴리오 보기</a>
     </div>
@@ -1495,8 +1549,12 @@
             <span class="loupe-tag">메지 확대</span>
           </div>
         </div>
-        <div class="advice-box">
-          <span class="advice-badge">시공 팁</span>
+        <div class="advice-box" id="adviceBox" data-tone="neutral">
+          <div class="advice-head">
+            <span class="advice-badge">시공 팁</span>
+            <span class="advice-verdict" id="adviceVerdict" data-tone="neutral">⚖️ 무난함</span>
+            <span class="advice-reason" id="adviceReason">명도 차 측정 중…</span>
+          </div>
           <span id="adviceText">조합에 맞는 시공 실무 팁을 불러오는 중...</span>
         </div>
         <div class="preview-note" id="previewNote">
@@ -1877,6 +1935,34 @@
       subway_white: { luma: 242 }
     };
 
+    // 타일 33종 실측 평균 RGB (tex/*.jpg 64×64 축소 평균) · 카테고리 — 타일×메지 색채 조합 분석용
+    const TILE_RGB = {
+      solid_grey: [178, 175, 170], solid_white: [236, 232, 221], solid_ivory: [233, 225, 214],
+      solid_beige: [216, 203, 187], solid_taupe: [188, 175, 165], solid_charcoal: [59, 59, 58],
+      solid_black: [31, 31, 30], solid_sage: [138, 149, 133], deep_navy: [59, 71, 87],
+      carrara: [228, 224, 214], statuario: [235, 234, 231], calacatta_gold: [224, 214, 197],
+      travertine_beige: [221, 207, 188], travertine_grey: [188, 185, 181], pietra_grey: [112, 102, 93],
+      nero_marquina: [44, 44, 44], limestone: [216, 204, 188], zellige_white: [220, 213, 203],
+      zellige_ivory: [228, 216, 196], zellige_olive: [118, 131, 100], zellige_blue: [162, 192, 199],
+      zellige_terracotta: [169, 89, 43], stone_cream: [231, 223, 211], stone: [198, 188, 177],
+      sandstone: [217, 205, 191], terrazzo: [226, 219, 209], terrazzo_grey: [193, 193, 190],
+      basaltina: [84, 83, 80], terracotta: [184, 129, 100], wood_ash: [217, 202, 182],
+      wood_oak: [197, 163, 126], wood_walnut: [93, 68, 51], subway_white: [237, 236, 234]
+    };
+
+    const TILE_CAT = {
+      solid_grey: 'solid', solid_white: 'solid', solid_ivory: 'solid', solid_beige: 'solid', solid_taupe: 'solid',
+      solid_charcoal: 'solid', solid_black: 'solid', solid_sage: 'solid', deep_navy: 'solid',
+      carrara: 'marble', statuario: 'marble', calacatta_gold: 'marble', nero_marquina: 'marble',
+      travertine_beige: 'travertine', travertine_grey: 'travertine',
+      pietra_grey: 'stone', limestone: 'stone', stone_cream: 'stone', stone: 'stone', sandstone: 'stone', basaltina: 'stone',
+      zellige_white: 'zellige', zellige_ivory: 'zellige', zellige_olive: 'zellige', zellige_blue: 'zellige', zellige_terracotta: 'zellige',
+      terrazzo: 'terrazzo', terrazzo_grey: 'terrazzo',
+      terracotta: 'terracotta',
+      wood_ash: 'wood', wood_oak: 'wood', wood_walnut: 'wood',
+      subway_white: 'subway'
+    };
+
     const GROUT_PALETTES = {
       mapei: [
         { code: '100', short: '화이트', name: '마페이 100 화이트', color: '#f3f3ef' },
@@ -2024,75 +2110,310 @@
       return 'grey';
     }
 
-    function generateAdvice() {
-      const tileLuma = state.mode === 'solid'
-        ? hexToLuma(state.solidColor)
-        : state.mode === 'upload'
-          ? (state.customPhoto?.avg?.luma ?? 160)
-          : (TILE_META[state.texKey]?.luma ?? 160);
-      const groutLuma = hexToLuma(state.groutColor);
-      const groutFam = getColorFamily(state.groutColor);
-      const diff = Math.abs(tileLuma - groutLuma);
-      const k = state.texKey;
-      const parts = [];
-
-      // 0. 내 타일 사진 모드: 사진 평균 톤 안내
-      if (state.mode === 'upload' && state.customPhoto?.avg) {
-        const avg = state.customPhoto.avg;
-        const tone = avg.warm > 12 ? '웜톤' : (avg.warm < -12 ? '쿨톤' : '뉴트럴 톤');
-        const bright = avg.luma >= 185 ? '밝은' : (avg.luma <= 95 ? '어두운' : '중간 밝기의');
-        if (diff <= 32) {
-          parts.push(`올린 사진은 ${bright} ${tone}이라 지금처럼 타일과 비슷한 명도의 메지를 쓰면 줄눈이 타일 면처럼 자연스럽게 이어집니다.`);
-        } else if (diff >= 95) {
-          parts.push(`올린 사진(${bright} ${tone})에 지금 메지는 명도 차가 커서 줄눈 격자가 또렷하게 살아납니다.`);
-        }
+    /* ===== 타일 × 메지 색채 조합 분석 · 맞춤 시공 팁 ===== */
+    // 1) RGB → 명도(L 0~100) · 채도 · 색상 · 웜/쿨 기울기(r-b) · 색상군
+    function rgbInfo(r, g, b) {
+      r = clampNum(r, 0, 255); g = clampNum(g, 0, 255); b = clampNum(b, 0, 255);
+      const mx = Math.max(r, g, b), mn = Math.min(r, g, b);
+      const d = mx - mn;
+      const luma = 0.299 * r + 0.587 * g + 0.114 * b;
+      const sat = mx ? d / mx : 0;
+      let hue = 0;
+      if (d > 0.0001) {
+        if (mx === r) hue = 60 * (((g - b) / d) % 6);
+        else if (mx === g) hue = 60 * ((b - r) / d + 2);
+        else hue = 60 * ((r - g) / d + 4);
+        if (hue < 0) hue += 360;
       }
-
-      // 1. Specific tile-color x grout-color knowledge
-      if (state.mode === 'photo') {
-        if ((k === 'carrara' || k === 'solid_white' || k === 'subway_white') && groutFam === 'grey') {
-          parts.push('화이트·비앙코 타일에 110·111 라이트그레이 계열 메지를 매치하면 대리석 베인과 자연스럽게 이어지면서 오염 부담도 줄여줍니다.');
-        } else if ((k === 'calacatta_gold' || k === 'travertine_beige' || k === 'solid_ivory' || k === 'solid_beige' || k === 'limestone') && (groutFam === 'warm_light' || groutFam === 'brown_warm')) {
-          parts.push('웜톤·골드 베인이 있는 타일에 차가운 회색 대신 자스민·실크·베이지 계열 메지를 쓰면 공간이 훨씬 부드럽고 고급스럽게 이어집니다.');
-        } else if ((k === 'solid_charcoal' || k === 'solid_black' || k === 'nero_marquina' || k === 'basaltina' || k === 'pietra_grey') && groutFam === 'dark') {
-          parts.push('다크·블랙 타일에 안트라사이트(114)·블랙(120) 메지를 맞추면 줄눈이 숨어들어 묵직한 통석 같은 하이엔드 무드가 살아납니다.');
-        } else if ((k === 'solid_charcoal' || k === 'solid_black' || k === 'nero_marquina' || k === 'basaltina') && groutFam === 'white') {
-          parts.push('어두운 타일에 화이트 메지는 격자 그래픽 효과가 강해 감각적이지만, 물때·변색이 잘 보일 수 있어 건조한 벽면 포인트에 더 잘 맞습니다.');
-        } else if ((k === 'solid_sage' || k === 'zellige_olive' || k === 'zellige_blue') && (groutFam === 'white' || groutFam === 'warm_light')) {
-          parts.push('그린·블루 계열 컬러 타일에는 화이트(100)나 자스민(130)처럼 깨끗한 밝은 메지를 써야 타일 고유의 색감이 탁해지지 않고 맑게 살아납니다.');
-        } else if ((k === 'terracotta' || k === 'zellige_terracotta') && (groutFam === 'warm_light' || groutFam === 'brown_warm')) {
-          parts.push('테라코타 질감에는 순백색보다 자스민·베이지·카라멜 같은 따뜻한 흙 톤 메지를 맞춰야 이질감 없이 내추럴하게 어울립니다.');
-        } else if (k.startsWith('wood_') && groutFam === 'brown_warm') {
-          parts.push('우드 포세린은 나뭇결과 톤이 이어지는 카라멜·브라운·초콜릿 계열 메지를 쓰면 원목 마루처럼 자연스럽게 연결됩니다.');
-        }
+      let family = 'neutral';
+      if (sat >= 0.075) {
+        if (hue >= 15 && hue < 70) family = 'warm';
+        else if (hue >= 70 && hue < 165) family = 'green';
+        else if (hue >= 165 && hue < 260) family = 'cool';
+        else if (hue >= 340 || hue < 15) family = 'red';
       }
+      return { r, g, b, luma, L: luma / 255 * 100, sat, hue, warm: r - b, family };
+    }
 
-      // 2. General contrast fallback if no specific pair triggered
-      if (parts.length === 0) {
-        if (diff <= 32) {
-          parts.push('타일과 메지 명도 차가 적어 줄눈이 도드라지지 않고, 한 면처럼 넓고 호텔식으로 정돈돼 보입니다.');
-        } else if (diff >= 95) {
-          parts.push('타일과 메지의 명도 대비가 뚜렷해 격자·패턴 라인이 선명하게 살아납니다.');
-        } else {
-          parts.push('타일과 메지가 적당한 명도 차를 이루어 입체감이 살면서도 과하지 않고 균형이 좋습니다.');
-        }
+    function hexInfo(hex) {
+      const c = hexToRgb(hex);
+      return rgbInfo(c.r, c.g, c.b);
+    }
+
+    // 2) 현재 선택된 타일 색 — 프리셋 33종 실측 평균 RGB · 단색 직접 선택 RGB · 내 사진 추출 RGB
+    function getTileAnalysis() {
+      if (state.mode === 'solid') {
+        const info = hexInfo(state.solidColor);
+        return { ...info, cat: 'solid', name: '직접 고른 타일', hex: state.solidColor };
       }
+      if (state.mode === 'upload' && state.customPhoto) {
+        const act = state.customPhoto.active || state.customPhoto.avg || state.customPhoto.auto;
+        const info = rgbInfo(act.r, act.g, act.b);
+        return { ...info, cat: 'photo', name: '내 타일 사진', fromPhoto: true, hex: act.hex || rgbToHex(act.r, act.g, act.b) };
+      }
+      const key = state.texKey;
+      const rgb = TILE_RGB[key] || [158, 158, 158];
+      const info = rgbInfo(rgb[0], rgb[1], rgb[2]);
+      return { ...info, cat: TILE_CAT[key] || 'solid', key, name: state.tileName, hex: rgbToHex(rgb[0], rgb[1], rgb[2]) };
+    }
 
-      // 3. Maintenance & size practical tip
+    function getGroutAnalysis() {
+      const g = hexInfo(state.groutColor);
+      g.white = g.L >= 88 && g.warm <= 10 && g.sat <= 0.1;
+      g.hex = state.groutColor;
+      return g;
+    }
+
+    function groutShortLabel() {
+      for (const brand of Object.keys(GROUT_PALETTES)) {
+        const hit = (GROUT_PALETTES[brand] || []).find(it => it.name === state.groutName);
+        if (hit) return hit.short;
+      }
+      return '조색';
+    }
+
+    // 3) 지금 메지 브랜드(아덱스/마페이) 팔레트에서 타일 톤에 맞는 대안 메지 2~3색을 골라 문구로
+    function pickAlternatives(tile, role) {
+      const brand = state.groutBrand === 'mapei' ? 'mapei' : 'ardex';
+      const list = (GROUT_PALETTES[brand] || GROUT_PALETTES.ardex).map(item => {
+        const info = hexInfo(item.color);
+        info.item = item;
+        return info;
+      });
+      let pool, targetL;
+      if (role === 'warm') {
+        pool = list.filter(c => c.family === 'warm');
+        targetL = clampNum(tile.L - 8, 40, 78);
+      } else if (role === 'coolGrey') {
+        pool = list.filter(c => c.family === 'neutral' && c.L >= 40 && c.L < 88);
+        targetL = clampNum(tile.L, 50, 82);
+      } else if (role === 'dark') {
+        pool = list.filter(c => c.family === 'neutral' && c.L <= 55);
+        targetL = clampNum(tile.L + 16, 22, 52);
+      } else { // cleanLight · marbleLight
+        pool = list.filter(c => c.family === 'neutral' && c.L >= 75);
+        targetL = 86;
+      }
+      pool = pool.filter(c => c.item.name !== state.groutName);
+      if (!pool.length) pool = list.filter(c => c.item.name !== state.groutName);
+      pool.sort((a, b) => Math.abs(a.L - targetL) - Math.abs(b.L - targetL) || b.L - a.L);
+      const names = [];
+      for (const c of pool) {
+        if (names.includes(c.item.short)) continue;
+        names.push(c.item.short);
+        if (names.length === 3) break;
+      }
+      return `${brand === 'mapei' ? '마페이' : '아덱스'} ${names.join('·')} 계열`;
+    }
+
+    // 4) 조합 판정 — bad(주의) / neutral(무난) / good(추천)
+    function evaluateAdvice(tile, g, dL) {
+      const key = tile.key || '';
+      const cat = tile.cat;
+      const gLabel = groutShortLabel();
+      const dLi = Math.round(dL);
+      const tIsWarm = tile.family === 'warm' && (tile.warm >= 22 || (tile.warm >= 17 && tile.L >= 55));
+      const tIsCool = tile.family === 'cool' || (tile.family === 'neutral' && tile.L <= 78 && tile.warm <= 10);
+      const tIsGreen = tile.family === 'green';
+      const gIsWhite = g.white;
+      const gIsWarm = g.family === 'warm';
+      const gIsNeutral = g.family === 'neutral' && !gIsWhite;
+      const gIsCoolColor = g.family === 'cool' || g.family === 'green';
+      const toneGap = tile.warm - g.warm;
+      const toneWord = tIsWarm ? '따뜻한(웜)' : tIsCool ? '차가운(쿨)' : tIsGreen ? '그린' : '중성';
       const [rw, rh] = state.size.split('x').map(Number);
-      if (state.isZellige) {
-        parts.push('수제 유약 질감의 100각 젤리지는 모서리에 미세한 굴곡이 있어 2.0mm 내외 줄눈이 가장 자연스럽게 맞습니다.');
-      } else if (groutFam === 'white' && Math.max(rw, rh) >= 600) {
-        parts.push('밝은 화이트 메지를 욕실 바닥·주방에 쓰실 때는 발수·에폭시(케라폭시 등) 메지로 시공하시면 물때·변색 관리가 훨씬 편해요.');
-      } else if (Math.max(rw, rh) >= 600 && state.gap <= 1.5) {
-        parts.push('대형 포세린 1.0~1.5mm 초슬림 줄눈은 일체감이 뛰어나지만 바탕면 평활도와 정밀 단차 시공이 필수입니다.');
-      } else if (state.gap >= 3.5) {
-        parts.push('3.5mm 이상 넓은 줄눈은 시공 허용오차에 유리해 빈티지·자연석 연출에 잘 어울립니다.');
-      } else if (groutFam === 'dark') {
-        parts.push('짙은 메지는 물때·변색 티가 덜 나고 관리가 수월해 욕실 바닥이나 상업 공간에 실용적입니다.');
+      const longMm = Math.max(rw, rh);
+      const smallPiece = key === 'subway_white' || state.isZellige || state.pattern === 'herringbone' || longMm <= 200;
+      const altSame = () => pickAlternatives(tile, tIsWarm ? 'warm' : tIsCool ? 'coolGrey' : 'cleanLight');
+      const photoPrefix = tile.fromPhoto
+        ? `올린 사진은 ${tile.L >= 80 ? '밝은' : tile.L <= 40 ? '어두운' : '중간 밝기의'} ${toneWord} 톤(${tile.hex.toUpperCase()})이에요. `
+        : '';
+      const done = (grade, verdict, reason, body) => ({ grade, verdict, reason, message: photoPrefix + body });
+
+      // ── 1. 마블(비앙코·칼라카타 등) + 짙은 브라운·코코아
+      if ((key === 'carrara' || key === 'statuario' || key === 'calacatta_gold') && gIsWarm && g.L <= 50 && g.warm >= 25) {
+        const alt = pickAlternatives(tile, 'cleanLight');
+        return done('bad', '⚠️ 조합 주의', '⚠️ 마블 결 끊김', `마블의 깔끔한 결이 ${gLabel} 같은 짙은 브라운 줄눈에 의해 끊겨 보일 수 있어요. ${alt}이 고급스럽습니다.`);
       }
 
-      return parts.slice(0, 2).join(' ');
+      // ── 2. 대비 과다: 밝은 화이트·아이보리 타일 + 매우 어두운 블랙·다크코코아·볼케이노 메지
+      if (tile.L >= 80 && g.L <= 34 && dL >= 55) {
+        const alt = pickAlternatives(tile, tIsWarm ? 'warm' : 'cleanLight');
+        if (smallPiece) {
+          return done('bad', '⚠️ 조합 주의', '⚠️ 대비 과다', `명도 차가 ${dLi}로 큰 편이라 포인트 격자 의도라면 가능하지만, 일반 대형 포세린에는 비추천이에요. 차분하게 가려면 ${alt}이 무난합니다.`);
+        }
+        return done('bad', '⚠️ 조합 주의', '⚠️ 대비 과다', `명도 차가 ${dLi}로 너무 커서 타일 한 장 한 장 격자만 도드라지고 공간이 좁아 보일 수 있어요. 의도된 포인트가 아니라면 ${alt}이 무난합니다.`);
+      }
+
+      // ── 3. 대비 과다: 어두운 블랙·네이비·차콜 타일 + 순백·밝은 메지
+      if (tile.L <= 38 && g.L >= 88 && dL >= 55 && cat !== 'wood') {
+        const alt = pickAlternatives(tile, 'dark');
+        if (gIsWhite) {
+          return done('bad', '⚠️ 조합 주의', '⚠️ 대비 과다', `어두운 타일에 순백 ${gLabel} 메지는 줄눈 격자만 튀고 물때·변색이 눈에 띄기 쉬워요. ${alt}이 잘 어울립니다.`);
+        }
+        return done('bad', '⚠️ 조합 주의', '⚠️ 대비 과다', `어두운 타일에 밝은 ${gLabel} 메지는 줄눈 격자가 또렷하게 튀고 물때·변색도 눈에 띄기 쉬워요. ${alt}이 잘 어울립니다.`);
+      }
+
+      // ── 4. 명도 차가 너무 큰 일반 조합 (우드는 별도 판정)
+      if (dL >= 55 && cat !== 'wood') {
+        const tileBrighter = tile.L > g.L;
+        const alt = tileBrighter
+          ? pickAlternatives(tile, tIsWarm ? 'warm' : 'cleanLight')
+          : pickAlternatives(tile, 'dark');
+        const body = tileBrighter
+          ? `명도 차가 ${dLi}로 너무 커서 밝은 타일 위에 어두운 줄눈 격자만 도드라져 보일 수 있어요. 의도된 포인트가 아니라면 ${alt}이 무난합니다.`
+          : `명도 차가 ${dLi}로 너무 커서 어두운 타일 위에 밝은 줄눈 격자만 도드라져 보일 수 있어요. 의도된 포인트가 아니라면 ${alt}이 무난합니다.`;
+        return done('bad', '⚠️ 조합 주의', '⚠️ 대비 과다', body);
+      }
+
+      // ── 5. 웜톤 타일 + 쿨톤/차가운 그레이·볼케이노 메지
+      if (tIsWarm && (gIsCoolColor || (gIsNeutral && g.warm <= 8))) {
+        const strong = gIsCoolColor || (g.L <= 75 ? toneGap >= 17 : toneGap >= 45);
+        if (strong) {
+          const alt = pickAlternatives(tile, 'warm');
+          return done('bad', '⚠️ 조합 주의', '⚠️ 톤 충돌', `이 ${gLabel} 메지는 타일의 따뜻한 톤과 어울리지 않아 메지가 차갑게 붕 떠 보일 수 있어요. ${alt}이 자연스럽습니다.`);
+        }
+      }
+
+      // ── 6. 쿨톤 타일 + 노란기·붉은기 강한 웜 메지
+      if (tIsCool && gIsWarm && g.warm >= 22) {
+        const alt = pickAlternatives(tile, 'coolGrey');
+        return done('bad', '⚠️ 조합 주의', '⚠️ 톤 충돌', `차가운 타일 톤과 붉거나 노란 기운의 ${gLabel} 메지가 따로 놀아 어색할 수 있어요. ${alt}를 권장합니다.`);
+      }
+
+      // ── 7. 잘 어울리는 카테고리별 추천 조합
+      const goodReason = dL <= 18 ? '✨ 베스트 톤온톤' : '👍 추천 조합';
+
+      // 7-1. 우드 타일 + 밤부·코코아·브라운 등 따뜻한 흙 톤
+      if (cat === 'wood' && gIsWarm && g.warm >= 25) {
+        const alt = pickAlternatives(tile, 'warm');
+        return done('good', '👍 잘 어울림', goodReason, `우드 포세린은 나뭇결과 톤이 이어지는 ${alt} 메지를 쓰면 원목 마루처럼 자연스럽게 연결됩니다.`);
+      }
+
+      // 7-2. 테라코타 + 따뜻한 흙 톤
+      if ((cat === 'terracotta' || key === 'zellige_terracotta') && gIsWarm && g.warm >= 20) {
+        const alt = pickAlternatives(tile, 'warm');
+        return done('good', '👍 잘 어울림', goodReason, `테라코타 질감에는 순백색보다 ${alt}의 따뜻한 흙 톤 메지를 맞춰야 이질감 없이 내추럴하게 어울립니다.`);
+      }
+
+      // 7-3. 화이트 마블 + 화이트·라이트그레이
+      if ((key === 'carrara' || key === 'statuario') && (gIsWhite || (gIsNeutral && g.L >= 76))) {
+        const body = gIsWhite
+          ? '비앙코 계열 마블에 화이트 메지를 쓰면 대리석 결이 끊기지 않고 한 면처럼 깔끔하게 이어집니다.'
+          : `화이트·비앙코 타일에 ${gLabel} 메지처럼 밝은 중성 그레이 계열을 매치하면 대리석 베인과 자연스럽게 이어지면서 오염 부담도 줄여줍니다.`;
+        return done('good', '👍 잘 어울림', goodReason, body);
+      }
+
+      // 7-4. 칼라카타 골드 + 밝은 웜 메지
+      if (key === 'calacatta_gold' && gIsWarm && g.L >= 75) {
+        const alt = pickAlternatives(tile, 'warm');
+        return done('good', '👍 잘 어울림', goodReason, `웜톤·골드 베인이 있는 타일에 ${alt}의 부드러운 웜 메지를 쓰면 공간이 훨씬 고급스럽게 이어집니다.`);
+      }
+
+      // 7-5. 그린·블루 컬러 타일 + 화이트·밝은 웜 메지
+      if ((key === 'solid_sage' || key === 'zellige_olive' || key === 'zellige_blue') && (gIsWhite || (gIsWarm && g.L >= 84))) {
+        return done('good', '👍 잘 어울림', goodReason, `그린·블루 계열 컬러 타일에는 ${gLabel}처럼 깨끗한 밝은 메지를 써야 타일 고유의 색감이 탁해지지 않고 맑게 살아납니다.`);
+      }
+
+      // 7-6. 다크 타일 + 어두운 계열
+      if ((key === 'solid_charcoal' || key === 'solid_black' || key === 'nero_marquina' || key === 'basaltina' || key === 'deep_navy' || key === 'pietra_grey') && gIsNeutral && g.L <= 50) {
+        return done('good', '👍 잘 어울림', goodReason, `어두운 타일에 ${gLabel} 같은 어두운 계열 메지를 맞추면 줄눈이 숨어들어 묵직한 통석 같은 하이엔드 무드가 살아납니다.`);
+      }
+
+      // 7-7. 화이트 포세린·서브웨이 + 화이트·라이트그레이
+      if ((key === 'solid_white' || key === 'subway_white') && (gIsWhite || (gIsNeutral && g.L >= 76))) {
+        const body = gIsWhite
+          ? '화이트 타일에 화이트 메지를 쓰면 줄눈이 타일 면에 스며들어 한 장의 큰 면처럼 깔끔하게 정돈됩니다.'
+          : `화이트 타일에 ${gLabel} 메지처럼 밝은 중성 그레이 계열을 쓰면 오염 부담은 줄이면서 깔끔한 줄눈 라인은 살아납니다.`;
+        return done('good', '👍 잘 어울림', goodReason, body);
+      }
+
+      // ── 8. 명도 차 기반 판정 (톤 방향이 어울리는지 먼저 확인)
+      const toneOK = gIsWhite
+        ? true
+        : tIsWarm
+          ? gIsWarm
+          : tIsCool
+            ? (gIsNeutral || gIsCoolColor)
+            : tIsGreen
+              ? (gIsNeutral || gIsCoolColor || (gIsWarm && g.L >= 80))
+              : (gIsNeutral || gIsWarm);
+
+      if (toneOK) {
+        if (dL <= 18) {
+          const body = dL < 3
+            ? `명도 차가 ${dLi}로 거의 없어 줄눈이 도드라지지 않고 한 면처럼 넓고 호텔식으로 정돈돼 보입니다.`
+            : `명도 차가 ${dLi}로 적당해 줄눈이 자연스럽게 이어지면서 은은한 입체감이 살아납니다.`;
+          return done('good', '👍 잘 어울림', '✨ 베스트 톤온톤', body);
+        }
+        if (dL <= 38) {
+          return done('good', '👍 잘 어울림', '👍 추천 조합', `타일과 메지가 명도 차 ${dLi}로 적당한 대비를 이루어 줄눈이 한 줄씩 살면서도 과하지 않고 균형이 좋습니다.`);
+        }
+        return done('neutral', '⚖️ 무난함', '⚖️ 강한 대비', `명도 차가 ${dLi}로 강한 편이라 줄눈 격자가 또렷하게 도드라지는 조합이에요. 취향에 따라 포인트로 쓸 수 있지만, 더 차분하게 가려면 ${altSame()}이 무난합니다.`);
+      }
+
+      // 톤 방향이 살짝 어긋나지만 주의 단계까지는 아닌 경우
+      const tonePhrase = tIsWarm ? `${toneWord} 타일의 온기와는 살짝 어긋나요` : `${toneWord} 타일 톤과는 살짝 어긋나요`;
+      return done('neutral', '⚖️ 무난함', '⚖️ 톤 차이', `무난하지만 ${tonePhrase}. ${altSame()}이 더 자연스럽게 이어집니다.`);
+    }
+
+    // 5) 기존 실무 팁(에폭시·줄눈 두께 등) — 조합 판정 뒤에 이어 붙임
+    function practicalTip(tile, g) {
+      const [rw, rh] = state.size.split('x').map(Number);
+      const long = Math.max(rw, rh);
+      if (state.isZellige) {
+        return '수제 유약 질감의 100각 젤리지는 모서리에 미세한 굴곡이 있어 2.0mm 내외 줄눈이 가장 자연스럽게 맞습니다.';
+      }
+      if (g.white && long >= 600) {
+        return '밝은 화이트 메지를 욕실 바닥·주방에 쓰실 때는 발수·에폭시(케라폭시 등) 메지로 시공하시면 물때·변색 관리가 훨씬 편해요.';
+      }
+      if (long >= 600 && state.gap <= 1.5) {
+        return '대형 포세린 1.0~1.5mm 초슬림 줄눈은 일체감이 뛰어나지만 바탕면 평활도와 정밀 단차 시공이 필수입니다.';
+      }
+      if (state.gap >= 3.5) {
+        return '3.5mm 이상 넓은 줄눈은 시공 허용오차에 유리해 빈티지·자연석 연출에 잘 어울립니다.';
+      }
+      if (g.L <= 34) {
+        return '짙은 메지는 물때·변색 티가 덜 나고 관리가 수월해 욕실 바닥이나 상업 공간에 실용적입니다.';
+      }
+      return '';
+    }
+
+    let lastAdvice = null;
+
+    function generateAdvice() {
+      const tile = getTileAnalysis();
+      const g = getGroutAnalysis();
+      const dL = Math.abs(tile.L - g.L);
+      const ev = evaluateAdvice(tile, g, dL);
+      const practical = practicalTip(tile, g);
+      const text = [ev.message, practical].filter(Boolean).join(' ');
+      lastAdvice = {
+        grade: ev.grade,
+        verdict: ev.verdict,
+        reason: ev.reason,
+        dL: Math.round(dL),
+        tileL: Math.round(tile.L),
+        groutL: Math.round(g.L),
+        tileTone: tile.family,
+        groutTone: g.family,
+        text
+      };
+      return lastAdvice;
+    }
+
+    function updateAdviceUI() {
+      const advice = generateAdvice();
+      const box = document.getElementById('adviceBox');
+      const verdict = document.getElementById('adviceVerdict');
+      const reason = document.getElementById('adviceReason');
+      if (box) box.dataset.tone = advice.grade;
+      if (verdict) {
+        verdict.textContent = advice.verdict;
+        verdict.dataset.tone = advice.grade;
+      }
+      if (reason) reason.textContent = `${advice.reason} · 명도 차 ${advice.dL}`;
+      document.getElementById('adviceText').textContent = advice.text;
     }
 
     function rand(seed) {
@@ -2461,7 +2782,7 @@
       document.getElementById('gapLabel').textContent = `${state.gap.toFixed(1)}mm`;
       document.getElementById('gapRange').value = state.gap;
       document.getElementById('groutPicker').value = state.groutColor;
-      document.getElementById('adviceText').textContent = generateAdvice();
+      updateAdviceUI();
       refreshSpecTexts();
 
       const sizeChips = document.querySelectorAll('#sizeChips .chip');
