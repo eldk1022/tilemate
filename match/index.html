@@ -687,6 +687,41 @@
       cursor: not-allowed;
     }
 
+    /* 타일 규격 칩: 같은 폭 그리드로 줄바꿈해 모바일에서도 버튼이 좁아지지 않게 */
+    #sizeChips {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(80px, 1fr));
+      gap: 7px;
+    }
+
+    #sizeChips .chip {
+      width: 100%;
+      padding: 0 4px;
+      white-space: nowrap;
+      font-variant-numeric: tabular-nums;
+      letter-spacing: -0.01em;
+    }
+
+    .hb-hint {
+      margin-top: 8px;
+      padding: 8px 10px;
+      border: 1px solid rgba(158, 121, 69, 0.32);
+      border-radius: 4px;
+      background: var(--accent-bg);
+      color: var(--text);
+      font-size: 0.74rem;
+      line-height: 1.45;
+    }
+
+    .hb-hint strong {
+      color: var(--accent);
+      font-weight: 700;
+    }
+
+    .hb-hint[hidden] {
+      display: none;
+    }
+
     .sub-label {
       font-size: 0.75rem;
       color: var(--text-muted);
@@ -1738,11 +1773,16 @@
             <button class="chip" type="button" data-size="200x200">200×200</button>
             <button class="chip" type="button" data-size="300x600">300×600</button>
             <button class="chip" type="button" data-size="150x600">150×600</button>
+            <button class="chip" type="button" data-size="75x300">75×300</button>
+            <button class="chip" type="button" data-size="100x300">100×300</button>
+            <button class="chip" type="button" data-size="150x900">150×900</button>
+            <button class="chip" type="button" data-size="200x1200">200×1200</button>
             <button class="chip active" type="button" data-size="600x600">600×600</button>
             <button class="chip" type="button" data-size="800x800">800×800</button>
             <button class="chip" type="button" data-size="600x1200">600×1200</button>
             <button class="chip" type="button" data-size="1200x1200">1200×1200</button>
           </div>
+          <div class="hb-hint" id="hbHint" hidden></div>
 
           <div class="sub-label">시공 방향 (직사각 타일 및 결 방향)</div>
           <div class="chip-row" id="orientChips">
@@ -2278,24 +2318,50 @@
       const gapPx = Math.max(1.2 * dpr, state.gap * scale * groutVisualBoost);
 
       if (state.pattern === 'herringbone') {
+        // ── 헤링본(45° V자) 정밀 격자 ──────────────────────────────
+        // 축 정렬 프레임(한 칸 = 타일 짧은 변 S)에서 (gx + gy) % (2·ratio) === 0 인 칸마다
+        //   가로 타일(ratio×1칸)과 그 오른쪽 세로 타일(1×ratio칸)을 놓으면
+        //   빈틈·겹침 없이 정확히 맞물린다. (ratio = 긴 변 / 짧은 변)
+        // 이 프레임을 45° 회전해 화면에 그린다: X = (x − y)/√2, Y = (x + y)/√2
+        // → 75×300, 100×300, 150×600, 150×900, 200×1200, 300×600 모든 비율에서 메지 선이 일직선으로 맞물림
+        const isSquareTile = rw === rh;
         const longMm = Math.max(rw, rh);
-        const shortMm = rw === rh ? Math.round(rw * 0.35) : Math.min(rw, rh);
-        const L = longMm * scale * 0.8;
-        const S = shortMm * scale * 0.8;
-        const cols = Math.ceil((w + tileH) / S) + 4;
-        const rows = Math.ceil((w + tileH) / S) + 4;
+        const shortMm = isSquareTile ? Math.round(rw * 0.35) : Math.min(rw, rh);
+        const ratio = Math.max(1, Math.round(longMm / shortMm));
+        const hbViewportMm = Math.max(990, longMm * (ratio <= 2 ? 4.2 : 3.3));
+        const hbScale = (w / hbViewportMm) * state.zoomMult;
+        const L = longMm * hbScale;
+        const S = shortMm * hbScale;
+        const hbGap = Math.max(1.0 * dpr, state.gap * hbScale * 1.5);
+        const period = 2 * ratio;
+        const inv2 = Math.SQRT1_2;
+        const cxW = w / 2;
+        const cyW = tileH / 2;
+        const limitX = w * inv2;        // 화면 회전 프레임: |x − y| ≤ w/√2
+        const limitY = tileH * inv2;    //                    |x + y| ≤ tileH/√2
+        const halfDiag = (L + S) * 0.5;
+        const maxG = Math.ceil(((w + tileH) * inv2 * 0.5 + halfDiag) / S) + ratio + 2;
         let idx = 1;
 
-        for (let r = -rows; r < rows; r++) {
-          for (let ccol = -cols; ccol < cols; ccol++) {
-            const isHoriz = ((r + ccol) & 1) === 0;
-            const px = (ccol - r) * S * 0.707 + w * 0.5;
-            const py = (ccol + r) * S * 0.707 + tileH * 0.5;
-            c.save();
-            c.translate(px, py);
-            c.rotate(isHoriz ? Math.PI / 4 : -Math.PI / 4);
-            drawSingleTileTo(c, gapPx / 2, gapPx / 2, L - gapPx, S - gapPx, idx++, false);
-            c.restore();
+        const drawHbTile = (gx, gy, gw, gh, angle) => {
+          const len = Math.max(gw, gh) * S;
+          const wid = Math.min(gw, gh) * S;
+          const mx = (gx + gw / 2) * S;
+          const my = (gy + gh / 2) * S;
+          // 화면 밖 타일은 건너뛴다 (회전 프레임에서 화면은 마름모 영역)
+          if (Math.abs(mx - my) > limitX + halfDiag || Math.abs(mx + my) > limitY + halfDiag) return;
+          c.save();
+          c.translate(cxW + (mx - my) * inv2, cyW + (mx + my) * inv2);
+          c.rotate(angle);
+          drawSingleTileTo(c, -len / 2 + hbGap / 2, -wid / 2 + hbGap / 2, len - hbGap, wid - hbGap, idx++, false);
+          c.restore();
+        };
+
+        for (let gy = -maxG; gy <= maxG; gy++) {
+          for (let gx = -maxG; gx <= maxG; gx++) {
+            if ((((gx + gy) % period) + period) % period !== 0) continue;
+            drawHbTile(gx, gy, ratio, 1, Math.PI / 4);              // 가로 타일 (긴 축 ↘)
+            drawHbTile(gx + ratio, gy, 1, ratio, Math.PI * 0.75);   // 세로 타일 (긴 축 ↙)
           }
         }
       } else {
@@ -2414,6 +2480,7 @@
         c.classList.toggle('active', c.dataset.orient === state.orient);
       });
       document.querySelectorAll('#patternChips .chip').forEach(c => {
+        if (c.dataset.pattern === 'herringbone') c.disabled = !!state.isZellige;
         c.classList.toggle('active', c.dataset.pattern === state.pattern);
       });
       document.querySelectorAll('#texGrid .tex-btn').forEach(b => {
@@ -3169,6 +3236,7 @@
         state.pattern = p.pattern;
         state.patternName = p.patternName;
         state.gap = p.gap;
+        hideHbHint();
         renderGroutSwatches();
         updateUI();
       });
@@ -3196,7 +3264,15 @@
         state.texKey = btn.dataset.tex;
         state.tileName = btn.dataset.name;
         state.isZellige = btn.dataset.zellige === '1';
+        hideHbHint();
         if (state.isZellige) state.size = '100x100';
+        if (state.isZellige && state.pattern === 'herringbone') {
+          state.pattern = 'grid';
+          state.patternName = '격자 일자';
+          updateUI();
+          showHbHint('젤리지는 100×100 정사각 고정이라 헤링본 대신 <strong>격자 일자</strong>로 돌려놨어요.');
+          return;
+        }
         updateUI();
       });
     });
@@ -3220,11 +3296,39 @@
     });
 
     // Size, Orient & Pattern
+    let hbHintTimer = null;
+    function showHbHint(html) {
+      const el = document.getElementById('hbHint');
+      if (!el) return;
+      el.innerHTML = html;
+      el.hidden = false;
+      clearTimeout(hbHintTimer);
+      hbHintTimer = setTimeout(() => { el.hidden = true; }, 6500);
+    }
+    function hideHbHint() {
+      const el = document.getElementById('hbHint');
+      if (!el) return;
+      clearTimeout(hbHintTimer);
+      el.hidden = true;
+    }
+    const sizeLabel = (s) => s.replace('x', '×');
+    // 정사각 규격에서 헤링본을 눌렀을 때 자동으로 바꿔 줄 직사각 규격
+    const hbSizeFor = (rw) => (rw <= 200 ? '100x300' : (rw <= 600 ? '150x600' : '150x900'));
+
     document.querySelectorAll('#sizeChips .chip').forEach(btn => {
       btn.addEventListener('click', () => {
         if (state.isZellige) return;
         presetBtns.forEach(b => b.classList.remove('active'));
+        hideHbHint();
         state.size = btn.dataset.size;
+        const [nw, nh] = state.size.split('x').map(Number);
+        if (state.pattern === 'herringbone' && nw === nh) {
+          state.pattern = 'half';
+          state.patternName = '브릭 (1/2)';
+          updateUI();
+          showHbHint(`정사각 규격 ${sizeLabel(state.size)}은 헤링본보다 <strong>브릭 (1/2)</strong> 배열이 자연스러워서 배열을 바꿨어요. 헤링본은 <strong>100×300</strong>·<strong>150×600</strong> 같은 직사각 규격에서 정확히 맞물립니다.`);
+          return;
+        }
         updateUI();
       });
     });
@@ -3239,9 +3343,21 @@
 
     document.querySelectorAll('#patternChips .chip').forEach(btn => {
       btn.addEventListener('click', () => {
+        if (btn.disabled) return;
         presetBtns.forEach(b => b.classList.remove('active'));
+        hideHbHint();
         state.pattern = btn.dataset.pattern;
         state.patternName = btn.dataset.pname;
+        if (state.pattern === 'herringbone') {
+          const [nw, nh] = state.size.split('x').map(Number);
+          if (nw === nh) {
+            const rec = hbSizeFor(nw);
+            state.size = rec;
+            updateUI();
+            showHbHint(`헤링본은 직사각 규격에서 빈틈없이 맞물려서 <strong>${sizeLabel(rec)}</strong> 규격으로 자동으로 바꿨어요.`);
+            return;
+          }
+        }
         updateUI();
       });
     });
