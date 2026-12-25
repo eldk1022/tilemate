@@ -1,0 +1,2602 @@
+<!DOCTYPE html>
+<html lang="ko" data-wide>
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+<meta name="color-scheme" content="light dark">
+<meta name="description" content="졸리컷·균열·깨짐 타일 복원 6단계 실전 가이드. 붓 작업과 무선 에어브러시, 아크릴(X-20A)과 에나멜(X-20)을 단계별로 나란히 비교. 배합 비율 계산기, 제품별 사용 가능 공간, 타일별 조색 비율.">
+<title>타일 복원 실전 가이드</title>
+<style>
+  :root {
+    color-scheme: light dark;
+    --ground: #F6F7F9;
+    --card: #FFFFFF;
+    --fill: #F3F4F6;
+    --text: #111214;
+    --quiet: #5E636B;
+    --faint: #9AA0A8;
+    --key: #000000;
+    --on-key: #FFFFFF;
+    --green: #177245;
+    --red: #B3261E;
+    --amber: #8A5300;
+  }
+  @media (prefers-color-scheme: dark) {
+    :root {
+      --ground: #101114;
+      --card: #1B1D22;
+      --fill: rgb(255 255 255 / .07);
+      --text: #F4F5F7;
+      --quiet: #B6BAC4;
+      --faint: #7E8490;
+      --key: #F4F5F7;
+      --on-key: #111214;
+      --green: #6FD08C;
+      --red: #FF9B93;
+      --amber: #F0C36A;
+    }
+  }
+
+  *, *::before, *::after { box-sizing: border-box; }
+  html { -webkit-text-size-adjust: 100%; }
+  body {
+    margin: 0;
+    background: var(--ground);
+    color: var(--text);
+    font-family: Pretendard, system-ui, sans-serif;
+    font-variant-numeric: tabular-nums;
+    font-size: 15px;
+    line-height: 1.55;
+    word-break: keep-all;
+    overflow-wrap: break-word;
+    -webkit-tap-highlight-color: transparent;
+    padding-bottom: calc(24px + env(safe-area-inset-bottom));
+  }
+  h1, h2, h3, p, ul, ol { margin: 0; padding: 0; }
+  ul, ol { list-style: none; }
+  button, input { font: inherit; color: inherit; }
+  button { -webkit-appearance: none; appearance: none; }
+  .sr-only {
+    position: absolute; width: 1px; height: 1px; margin: -1px; padding: 0;
+    overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; border: 0;
+  }
+
+  :where(button, input, a):focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+
+  .wrap {
+    width: 100%;
+    max-width: 800px;
+    margin: 0 auto;
+    padding: 0 16px;
+  }
+  @media (min-width: 900px) {
+    .wrap { max-width: 860px; }
+  }
+
+  /* ---------- Header + global mode switch ---------- */
+  .top {
+    display: grid;
+    gap: 12px;
+    padding-top: calc(20px + env(safe-area-inset-top));
+  }
+  .title-block h1 {
+    font-size: 24px;
+    font-weight: 800;
+    line-height: 1.25;
+    letter-spacing: -0.02em;
+    text-wrap: balance;
+  }
+  .title-block p {
+    margin-top: 4px;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+  /* ---------- Tabs ---------- */
+  .tabs {
+    position: sticky;
+    top: 0;
+    z-index: 30;
+    background: var(--ground);
+    padding: 8px 0 10px;
+  }
+  .tab-grid {
+    display: grid;
+    grid-template-columns: repeat(6, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .tab-grid button { grid-column: span 2; }
+  .tab-grid button:nth-child(4), .tab-grid button:nth-child(5) { grid-column: span 3; }
+  @media (min-width: 640px) {
+    .tab-grid { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+    .tab-grid button,
+    .tab-grid button:nth-child(4),
+    .tab-grid button:nth-child(5) { grid-column: auto; }
+  }
+  .tab-grid button {
+    min-height: 44px;
+    min-width: 0;
+    width: 100%;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--quiet);
+    font-size: 13.5px;
+    font-weight: 700;
+    line-height: 1.25;
+    padding: 6px 8px;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .tab-grid button[aria-selected="true"] {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .tab-grid button:active { transform: scale(.97); }
+
+  /* ---------- Panels, cards, shared parts ---------- */
+  main { padding-top: 4px; }
+  [role="tabpanel"] {
+    display: grid;
+    gap: 12px;
+    min-width: 0;
+  }
+  [role="tabpanel"][hidden] { display: none !important; }
+
+  .card {
+    background: var(--card);
+    border-radius: 20px;
+    padding: 16px;
+    min-width: 0;
+  }
+  .sec-title {
+    padding: 4px 4px 0;
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.4;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+
+  .btn-fill {
+    min-height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 700;
+    padding: 0 14px;
+    cursor: pointer;
+    flex: 0 0 auto;
+    transition: transform 120ms ease-out, background-color 150ms ease-out;
+  }
+  .btn-fill:active { transform: scale(.97); }
+
+  .lines { display: grid; gap: 5px; }
+  .lines li {
+    position: relative;
+    padding-left: 13px;
+    font-size: 14px;
+    line-height: 1.6;
+  }
+  .lines li::before {
+    content: "";
+    position: absolute;
+    left: 2px;
+    top: .68em;
+    width: 4px;
+    height: 4px;
+    border-radius: 50%;
+    background: var(--quiet);
+  }
+  .lines li b { font-weight: 700; }
+
+  .sub {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .sub-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .sub-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .sub p { font-size: 14px; line-height: 1.6; }
+
+  /* ---------- Tab 1: checklist ---------- */
+  .progress-card { display: grid; gap: 12px; }
+  .progress-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 12px;
+  }
+  .progress-num {
+    font-size: 26px;
+    font-weight: 800;
+    line-height: 1.1;
+    letter-spacing: -0.02em;
+  }
+  .progress-num .unit {
+    margin-left: 6px;
+    font-size: 13px;
+    font-weight: 500;
+    color: var(--quiet);
+    letter-spacing: 0;
+  }
+  .progress-track {
+    height: 6px;
+    border-radius: 999px;
+    background: var(--fill);
+    overflow: hidden;
+  }
+  .progress-fill {
+    height: 100%;
+    width: 0%;
+    border-radius: 999px;
+    background: var(--key);
+    transition: width 180ms ease-out;
+  }
+
+  .steps { display: grid; gap: 12px; }
+  .step { padding: 0; overflow: hidden; }
+  .step-head {
+    position: relative;
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-height: 64px;
+    padding: 12px 16px;
+    cursor: pointer;
+    user-select: none;
+    -webkit-user-select: none;
+    transition: transform 120ms ease-out;
+  }
+  .step-head:active { transform: scale(.97); }
+  .step-check {
+    position: absolute;
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    opacity: 0;
+    cursor: pointer;
+  }
+  .box {
+    flex: 0 0 auto;
+    width: 24px;
+    height: 24px;
+    border-radius: 8px;
+    border: 1.5px solid var(--quiet);
+    display: grid;
+    place-items: center;
+    transition: background-color 120ms ease-out, border-color 120ms ease-out;
+  }
+  .step-check:checked + .box {
+    background: var(--key);
+    border-color: var(--key);
+  }
+  .step-check:checked + .box::after {
+    content: "";
+    width: 12px;
+    height: 7px;
+    border-left: 2.2px solid var(--on-key);
+    border-bottom: 2.2px solid var(--on-key);
+    transform: rotate(-45deg) translate(1px, -1px);
+  }
+  .step-check:focus-visible + .box {
+    outline: 2px solid var(--key);
+    outline-offset: 2px;
+  }
+  .step-titles {
+    display: flex;
+    flex-direction: column;
+    gap: 2px;
+    flex: 1 1 auto;
+    min-width: 0;
+  }
+  .step-kicker {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    line-height: 1.2;
+  }
+  .step.is-done .step-kicker { color: var(--green); }
+  .step-title {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .step-done {
+    display: none;
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--green);
+    white-space: nowrap;
+  }
+  .step.is-done .step-done { display: inline-block; }
+  .step-note {
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--fill);
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .step-note-label {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.4;
+    color: var(--quiet);
+  }
+  .step-note-miss { background: transparent; padding: 0 2px; }
+  .step-note-miss .step-note-label { color: var(--red); }
+  .step-how-label {
+    padding: 0 2px;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.4;
+    color: var(--quiet);
+  }
+
+  .step-body {
+    display: grid;
+    gap: 10px;
+    padding: 0 16px 16px;
+    min-width: 0;
+  }
+
+  /* ---------- Side-by-side comparison cards (steps 4~6, tabs 2·3·5) ---------- */
+  .pair-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 10px;
+    min-width: 0;
+  }
+  @media (min-width: 720px) {
+    .pair-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: stretch; }
+  }
+  .pair-card {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--fill);
+  }
+  .pair-head {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+    font-size: 14.5px;
+    font-weight: 800;
+    line-height: 1.4;
+  }
+  .pair-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--quiet);
+    line-height: 1.4;
+  }
+  .pair-tag-warn { color: var(--amber); }
+  .pair-card > p { font-size: 13.5px; line-height: 1.6; }
+  .pair-card .lines li { font-size: 13.5px; }
+  .pair-sub { display: grid; gap: 4px; min-width: 0; }
+  .pair-sub-title {
+    display: flex;
+    align-items: center;
+    gap: 5px;
+    font-size: 12.5px;
+    font-weight: 800;
+    line-height: 1.4;
+    color: var(--quiet);
+  }
+
+  /* ---------- 2-step ratio explainer (색상 조색 → 신너 희석) ---------- */
+  .ratio-steps {
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .ratio-step {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+  .ratio-step-tag {
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.4;
+    color: var(--quiet);
+  }
+  .ratio-step p {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .ratio-step p b { font-weight: 700; }
+
+  /* ---------- Tab 2: compare ---------- */
+  .table-card { padding: 8px; }
+  .cmp {
+    width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    table-layout: fixed;
+  }
+  .cmp th, .cmp td {
+    text-align: left;
+    vertical-align: top;
+    font-size: 13px;
+    line-height: 1.5;
+    padding: 10px 8px;
+  }
+  .cmp thead th {
+    font-weight: 700;
+    color: var(--quiet);
+    padding-top: 10px;
+    padding-bottom: 10px;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .cmp thead th:first-child { width: 23%; }
+  .cmp tbody th {
+    font-size: 12.5px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .cmp tbody td { color: var(--text); }
+  .cmp-dual { display: block; }
+  .cmp-dual + .cmp-dual { margin-top: 4px; }
+  .cmp-dual b { font-weight: 700; color: var(--quiet); }
+  .cmp-sub { font-weight: 600; font-size: 11px; color: var(--quiet); }
+
+  .recs { display: grid; gap: 12px; }
+  @media (min-width: 720px) {
+    .recs { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  }
+  .rec {
+    display: grid;
+    gap: 8px;
+    align-content: start;
+    min-width: 0;
+  }
+  .rec-top {
+    display: flex;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .rec-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .rec h3 {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .rec p {
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  /* ---------- Tab 3: calculator + materials ---------- */
+  .calc-grid {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  @media (min-width: 820px) {
+    .calc-grid {
+      grid-template-columns: repeat(2, minmax(0, 1fr));
+      align-items: start;
+    }
+  }
+  .calc {
+    display: grid;
+    gap: 12px;
+    align-content: start;
+    min-width: 0;
+  }
+  .card-head { display: grid; gap: 3px; }
+  .card-head h2 {
+    font-size: 16px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  .card-sub {
+    font-size: 12.5px;
+    color: var(--quiet);
+    line-height: 1.45;
+  }
+  .stepper {
+    display: grid;
+    grid-template-columns: 44px minmax(0, 1fr) 44px;
+    gap: 8px;
+    align-items: center;
+  }
+  .step-btn {
+    width: 44px;
+    height: 44px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 600;
+    line-height: 1;
+    cursor: pointer;
+    transition: transform 120ms ease-out;
+  }
+  .step-btn:active { transform: scale(.97); }
+  .num-field {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    gap: 4px;
+    height: 44px;
+    border-radius: 12px;
+    background: var(--fill);
+    min-width: 0;
+  }
+  .num-field:focus-within {
+    outline: 2px solid var(--key);
+    outline-offset: -2px;
+  }
+  .num-field input {
+    width: 76px;
+    height: 44px;
+    border: 0;
+    background: transparent;
+    color: var(--text);
+    font-size: 22px;
+    font-weight: 800;
+    text-align: right;
+    padding: 0;
+    -webkit-appearance: none;
+    appearance: textfield;
+    -moz-appearance: textfield;
+  }
+  .num-field input:focus { outline: none; }
+  .num-field input::-webkit-outer-spin-button,
+  .num-field input::-webkit-inner-spin-button {
+    -webkit-appearance: none;
+    margin: 0;
+  }
+  .num-unit { font-size: 13px; color: var(--quiet); }
+  .presets {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .chip {
+    min-height: 44px;
+    border: 0;
+    border-radius: 999px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 13.5px;
+    font-weight: 700;
+    cursor: pointer;
+    transition: transform 120ms ease-out, background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .chip[aria-pressed="true"] {
+    background: var(--key);
+    color: var(--on-key);
+  }
+  .chip:active { transform: scale(.97); }
+
+  .results {
+    display: grid;
+    grid-template-columns: repeat(3, minmax(0, 1fr));
+    gap: 8px;
+  }
+  .result {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 10px 11px;
+    display: grid;
+    gap: 2px;
+    align-content: start;
+    min-width: 0;
+  }
+  .r-k {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    line-height: 1.3;
+  }
+  .r-v {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 3px;
+    min-width: 0;
+  }
+  .r-v b {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .r-u { font-size: 12px; color: var(--quiet); }
+  .calc-note {
+    font-size: 12.5px;
+    color: var(--quiet);
+    line-height: 1.55;
+  }
+
+  .mix-rows { display: grid; gap: 8px; }
+  .mix-row {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 10px;
+    padding: 12px 14px;
+    border-radius: 12px;
+    background: var(--fill);
+    min-width: 0;
+    transition: background-color 150ms ease-out, color 150ms ease-out;
+  }
+  .mix-info { display: grid; gap: 2px; min-width: 0; }
+  .mix-name { font-size: 14px; font-weight: 700; line-height: 1.35; }
+  .mix-ratio { font-size: 12.5px; color: var(--quiet); line-height: 1.4; }
+  .mix-val {
+    display: flex;
+    align-items: baseline;
+    gap: 3px;
+    flex: 0 0 auto;
+  }
+  .mix-val b {
+    font-size: 22px;
+    font-weight: 800;
+    line-height: 1.2;
+    letter-spacing: -0.01em;
+  }
+  .mats { display: grid; gap: 8px; }
+  .mat {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: grid;
+    gap: 8px;
+    min-width: 0;
+  }
+  .mat-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .mat-head h3 {
+    font-size: 14.5px;
+    font-weight: 700;
+    line-height: 1.4;
+  }
+  .mat-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .facts { display: grid; gap: 5px; }
+  .facts li {
+    display: grid;
+    grid-template-columns: 46px minmax(0, 1fr);
+    gap: 8px;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .facts.facts-wide li { grid-template-columns: 58px minmax(0, 1fr); }
+  .fk {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    line-height: 1.75;
+  }
+
+  /* ---------- Tab 4: corrections + bans ---------- */
+  .fixes, .bans { display: grid; gap: 8px; }
+  .fix, .ban {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: grid;
+    gap: 5px;
+    min-width: 0;
+  }
+  .fix-line {
+    display: grid;
+    grid-template-columns: 30px minmax(0, 1fr);
+    gap: 8px;
+    font-size: 13.5px;
+    line-height: 1.6;
+  }
+  .fix-old { color: var(--quiet); }
+  .fix-line .fk { line-height: 1.8; }
+  .fix-new .fk { color: var(--text); }
+
+  .ban { gap: 3px; }
+  .ban-title {
+    display: flex;
+    align-items: baseline;
+    gap: 8px;
+    font-size: 14px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .ban-tag {
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 800;
+    color: var(--red);
+    line-height: 1.75;
+  }
+  .ban-why {
+    padding-left: 30px;
+    font-size: 13px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+
+  .foot {
+    padding: 20px 4px 8px;
+    text-align: center;
+    font-size: 12px;
+    color: var(--quiet);
+  }
+
+  /* ---------- Status tags / notes ---------- */
+  .st {
+    display: inline-block;
+    font-size: 11.5px;
+    font-weight: 800;
+    line-height: 1.35;
+    padding: 2px 7px;
+    border-radius: 999px;
+    white-space: nowrap;
+  }
+  .st-ok { color: var(--green); }
+  .st-warn { color: var(--amber); }
+  .st-bad { color: var(--red); }
+  .note-line {
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--quiet);
+  }
+  .note-box {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 12px;
+    font-size: 12.5px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  .note-box b { font-weight: 700; }
+
+  /* ---------- Tab 4 additions: space suitability matrix ---------- */
+  .matrix-card { padding: 8px; }
+  .matrix-scroll {
+    overflow-x: auto;
+    -webkit-overflow-scrolling: touch;
+    border-radius: 12px;
+    min-width: 0;
+  }
+  .matrix-scroll:focus-visible { outline: 2px solid var(--key); outline-offset: 2px; }
+  .matrix {
+    border-collapse: collapse;
+    width: 100%;
+    min-width: 600px;
+    table-layout: fixed;
+  }
+  .matrix th, .matrix td {
+    padding: 10px 6px;
+    font-size: 12px;
+    line-height: 1.35;
+    text-align: center;
+    vertical-align: middle;
+  }
+  .matrix thead th {
+    font-weight: 700;
+    color: var(--quiet);
+    font-size: 11.5px;
+  }
+  .matrix thead th:first-child,
+  .matrix tbody th {
+    text-align: left;
+    width: 140px;
+    padding-left: 10px;
+  }
+  .matrix tbody th {
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--text);
+  }
+  .matrix td { font-weight: 700; }
+  .matrix .st { font-size: 11px; padding: 2px 5px; }
+  .matrix-note { padding: 8px 8px 4px; }
+
+  .space-cards { display: grid; gap: 12px; }
+  @media (min-width: 760px) {
+    .space-cards { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
+  .space-card { display: grid; gap: 10px; align-content: start; min-width: 0; }
+  .space-card-head {
+    display: flex;
+    align-items: baseline;
+    flex-wrap: wrap;
+    gap: 4px 8px;
+  }
+  .space-card-head h3 {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.4;
+    text-wrap: balance;
+  }
+  .space-card-tag {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--quiet);
+  }
+  .space-list { display: grid; gap: 8px; }
+  .space-item {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 10px 12px;
+    display: grid;
+    gap: 3px;
+    min-width: 0;
+  }
+  .space-row-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 4px 8px;
+    flex-wrap: wrap;
+  }
+  .space-name {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.4;
+    min-width: 0;
+  }
+  .space-why {
+    font-size: 12.5px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+
+  /* ---------- Tab 5: tile color recipes ---------- */
+  .color-head { display: grid; gap: 12px; }
+  .color-head h2 {
+    font-size: 17px;
+    font-weight: 700;
+    line-height: 1.35;
+    letter-spacing: -0.01em;
+    text-wrap: balance;
+  }
+  .color-lead {
+    font-size: 13px;
+    line-height: 1.55;
+    color: var(--text);
+  }
+  /* ---------- Callout helpers (step 5) ---------- */
+  .callout-tag {
+    flex: 0 0 auto;
+    font-size: 12px;
+    font-weight: 800;
+    line-height: 1.6;
+  }
+  .callout-sub { font-size: 12.5px; color: var(--quiet); line-height: 1.55; }
+  .callout-sub b { color: var(--text); font-weight: 700; }
+  .callout-def {
+    font-size: 13.5px;
+    line-height: 1.6;
+    color: var(--text);
+  }
+  .callout-def b { font-weight: 700; }
+  .term-def { font-size: 13.5px; line-height: 1.6; }
+  .term-def b { font-weight: 700; }
+
+  .color-tools { display: grid; gap: 10px; min-width: 0; }
+  .search-field { display: block; }
+  .search-field input {
+    width: 100%;
+    height: 48px;
+    border: 0;
+    border-radius: 12px;
+    background: var(--fill);
+    color: var(--text);
+    font-size: 14px;
+    padding: 0 14px;
+    -webkit-appearance: none;
+    appearance: none;
+  }
+  .search-field input::placeholder { color: var(--quiet); opacity: 1; }
+  .search-field input:focus { outline: 2px solid var(--key); outline-offset: 2px; }
+  .chips-row {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 8px;
+    min-width: 0;
+  }
+  .filter-chip {
+    padding: 0 14px;
+    min-width: 0;
+  }
+  .result-count {
+    font-size: 12.5px;
+    color: var(--quiet);
+    line-height: 1.4;
+  }
+
+  .tile-colors {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 12px;
+  }
+  @media (min-width: 760px) {
+    .tile-colors { grid-template-columns: repeat(2, minmax(0, 1fr)); align-items: start; }
+  }
+  .tcard { display: grid; gap: 10px; min-width: 0; }
+  .tcard-top {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    min-width: 0;
+  }
+  .swatch {
+    flex: 0 0 auto;
+    width: 44px;
+    height: 44px;
+    border-radius: 12px;
+    box-shadow: inset 0 0 0 1px rgb(128 128 128 / .35);
+  }
+  .tcard-titles { display: grid; gap: 2px; min-width: 0; }
+  .tcard-name-row {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    min-width: 0;
+  }
+  .tcard-titles h3 {
+    font-size: 15px;
+    font-weight: 700;
+    line-height: 1.35;
+    text-wrap: balance;
+  }
+  .hot-badge {
+    flex: 0 0 auto;
+    padding: 2px 7px;
+    border-radius: 999px;
+    background: var(--key);
+    color: var(--on-key);
+    font-size: 11px;
+    font-weight: 800;
+    line-height: 1.35;
+    white-space: nowrap;
+  }
+  .tcard-meta {
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.4;
+  }
+  .tmix {
+    background: var(--fill);
+    border-radius: 12px;
+    padding: 12px 14px;
+    display: grid;
+    gap: 6px;
+    min-width: 0;
+  }
+  .tmix-label {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 8px;
+    font-size: 12px;
+    font-weight: 600;
+    color: var(--quiet);
+    line-height: 1.4;
+  }
+  .accent-line {
+    font-size: 13px;
+    font-weight: 700;
+    line-height: 1.5;
+  }
+  .accent-line .st { font-size: 11.5px; margin-right: 4px; }
+  .recipe {
+    background: var(--card);
+    border-radius: 10px;
+    padding: 10px 12px;
+    display: grid;
+    gap: 4px;
+    min-width: 0;
+  }
+  .recipe-head {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: baseline;
+    gap: 2px 8px;
+    line-height: 1.4;
+  }
+  .recipe-name {
+    font-size: 13px;
+    font-weight: 800;
+    white-space: nowrap;
+  }
+  .recipe-sum {
+    font-size: 11.5px;
+    font-weight: 600;
+    color: var(--quiet);
+  }
+  .drops {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 4px 6px;
+    font-size: 13.5px;
+    line-height: 1.55;
+  }
+  .drop { white-space: nowrap; }
+  .drop b { font-weight: 700; }
+  .drop strong { font-weight: 800; }
+  .plus { color: var(--quiet); }
+  .thin-line {
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.5;
+  }
+  .ttip {
+    font-size: 13px;
+    line-height: 1.6;
+  }
+  .tone-line {
+    font-size: 12px;
+    color: var(--quiet);
+    line-height: 1.4;
+  }
+  .color-empty {
+    grid-column: 1 / -1;
+    padding: 28px 16px;
+    text-align: center;
+    font-size: 14px;
+    color: var(--quiet);
+  }
+
+  @media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after {
+      transition-duration: 0.01ms !important;
+      animation-duration: 0.01ms !important;
+    }
+  }
+</style>
+</head>
+<body>
+<div class="wrap">
+  <header class="top">
+    <div class="title-block">
+      <h1>타일 복원 실전 가이드</h1>
+      <p>졸리컷·깨짐 보수 6단계 · 현장용</p>
+    </div>
+  </header>
+
+  <nav class="tabs" aria-label="가이드 구역">
+    <div class="tab-grid" role="tablist" aria-label="가이드 구역">
+      <button type="button" role="tab" id="tab-steps" data-tab="steps" aria-controls="panel-steps" aria-selected="true" tabindex="0">공정 순서</button>
+      <button type="button" role="tab" id="tab-compare" data-tab="compare" aria-controls="panel-compare" aria-selected="false" tabindex="-1">붓 vs 스프레이</button>
+      <button type="button" role="tab" id="tab-calc" data-tab="calc" aria-controls="panel-calc" aria-selected="false" tabindex="-1">자재 · 비율 계산기</button>
+      <button type="button" role="tab" id="tab-caution" data-tab="caution" aria-controls="panel-caution" aria-selected="false" tabindex="-1">주의 · 교정</button>
+      <button type="button" role="tab" id="tab-color" data-tab="color" aria-controls="panel-color" aria-selected="false" tabindex="-1">타일별 조색</button>
+    </div>
+  </nav>
+
+  <main>
+    <!-- ============ TAB 1: 공정 순서 ============ -->
+    <section role="tabpanel" id="panel-steps" aria-labelledby="tab-steps">
+      <div class="card progress-card">
+        <div class="progress-head">
+          <p class="progress-num"><span id="progress-count">0 / 6</span><span class="unit">단계 완료</span></p>
+          <button type="button" id="reset-checks" class="btn-fill">체크 초기화</button>
+        </div>
+        <div class="progress-track" id="progress-bar" role="progressbar" aria-valuemin="0" aria-valuemax="6" aria-valuenow="0" aria-valuetext="0단계 완료" aria-label="공정 체크 진행">
+          <div class="progress-fill" id="progress-fill"></div>
+        </div>
+      </div>
+
+      <ol class="steps">
+        <li class="card step" data-step="1">
+          <label class="step-head">
+            <input class="step-check" type="checkbox" id="step-check-1" data-step="1" aria-label="1단계 표면 정리 · 보양 (탈지) 완료 체크">
+            <span class="box" aria-hidden="true"></span>
+            <span class="step-titles">
+              <span class="step-kicker">1단계</span>
+              <span class="step-title">표면 정리 · 보양 (탈지)</span>
+            </span>
+            <span class="step-done" aria-hidden="true">완료</span>
+          </label>
+          <div class="step-body">
+            <div class="step-note">
+              <span class="step-note-label">왜</span>
+              <p>깨진 단면에 먼지·유분·물기가 남아 있으면 레진(테낙스)과 도료가 단단히 붙지 못해 나중에 들뜨거나 떨어짐. 타일 속에 눈에 안 보이게 스며든 습기도 열풍기로 먼저 말려야 레진이 굳은 뒤 들뜨거나 탈락하지 않음. 졸리컷(타일 모서리를 대각선으로 깎아 두 면을 맞대어 날카롭게 잇는 모서리 마감)에 마스킹 테이프로 직각 거푸집을 만들면 레진이 옆으로 흐르지 않고 직각 모서리가 깨끗하게 잡힘.</p>
+            </div>
+            <p class="step-how-label">방법</p>
+            <ol class="lines">
+              <li><b>부스러기·먼지 제거</b> — 깨진 단면의 부스러기를 솔·칼끝으로 긁어내고 먼지를 털어냄</li>
+              <li><b>유분·물기 제거</b> — 알코올 솜이나 아세톤으로 단면과 주변을 닦아냄 (기름기·물기가 남으면 접착 불량)</li>
+              <li><b>작업 전 내부 습기 제거</b> — 열풍기 <b>25~30cm</b>, <b>10~20초</b>로 건조 (타일 속 습기가 남으면 레진이 나중에 들뜨고 탈락)</li>
+              <li><b>직각 거푸집</b> — 졸리컷 양쪽 타일 면에 마스킹 테이프를 붙여 직각 틀을 만듦 (레진이 옆으로 흐르지 않고 직각 모서리가 깨끗하게 잡힘)</li>
+            </ol>
+            <div class="step-note step-note-miss">
+              <span class="step-note-label">놓치면</span>
+              <p>유분·물기가 남으면 레진·도료가 들뜨고, 습기를 말리지 않으면 테낙스가 굳어도 단면에서 탈락할 수 있음. 거푸집 없이 채우면 레진이 옆으로 흘러 모서리가 둥글게 굳고 졸리컷의 각이 사라짐.</p>
+            </div>
+          </div>
+        </li>
+
+        <li class="card step" data-step="2">
+          <label class="step-head">
+            <input class="step-check" type="checkbox" id="step-check-2" data-step="2" aria-label="2단계 충진 · 성형 (과충진) 완료 체크">
+            <span class="box" aria-hidden="true"></span>
+            <span class="step-titles">
+              <span class="step-kicker">2단계</span>
+              <span class="step-title">충진 · 성형 (과충진)</span>
+            </span>
+            <span class="step-done" aria-hidden="true">완료</span>
+          </label>
+          <div class="step-body">
+            <div class="step-note">
+              <span class="step-note-label">왜</span>
+              <p>레진은 굳으면서 살짝 수축하므로, 원래 타일 면보다 <b>0.5mm 볼록하게 과충진</b>(수축과 사포질로 깎일 여분을 남기려고 살짝 더 채우는 것)해야 사포질 후 홈이 꺼지지 않고 평평해짐. <b>반경화</b>(완전히 돌처럼 딱딱해지기 직전, 지우개처럼 쫀득하게 칼날이 들어가는 타이밍 — 보통 10분 전후)에 새 커터칼날을 눕혀 여분을 저미면 힘들이지 않고 깔끔하게 정리할 수 있음.</p>
+            </div>
+            <p class="step-how-label">방법</p>
+            <div class="sub">
+              <div class="sub-head"><span class="sub-tag">주력</span><span>테낙스 티타늄 (Tenax Titanium)</span></div>
+              <ul class="lines">
+                <li>무게비 <b>주제 100 : 경화제 2~3</b> — 주제 <b>10g(엄지손톱 크기)</b> 기준 경화제 <b>0.2~0.3g(성냥개비 머리~쌀알 2~3개 크기)</b> — 로 섞고, 기존 색소로 <b>90% 이상</b> 자체 조색</li>
+                <li>헤라로 기포 없이 눌러 채우며 <b>0.5mm 볼록하게 과충진</b></li>
+                <li>반경화(<b>10분</b>) 시 새 커터칼날을 타일 면에 눕혀 튀어나온 여분 저미기</li>
+                <li>완전 경화 <b>30~40분</b>까지 기다림</li>
+              </ul>
+            </div>
+            <div class="sub">
+              <div class="sub-head"><span class="sub-tag">서브 · 습한 현장</span><span>J-B Weld 워터웰드 (WaterWeld)</span></div>
+              <ul class="lines">
+                <li>회색 반죽이라 밝은 타일 밑색 가리기는 번거롭지만 <b>수중 경화 가능</b> — 습기가 차 있는 급한 현장용</li>
+                <li><b>손상 크기별로 칼로 썰어 쓰기</b> — 1~2cm 이하 작은 찍힘·모서리는 스틱에서 <b>약 3~5mm 두께</b>(새끼손톱 반쪽 크기), 3~5cm 깨짐·넓은 홈은 <b>약 8~10mm(1cm) 두께</b>로 썰어 <b>1~2분</b> 반죽</li>
+                <li><b>쓸 만큼만 자르기</b> — 한 번에 많이 자르면 반죽하다 남은 것이 굳어 버리므로 손상 부피보다 살짝 여유 있게만 잘라 씀</li>
+                <li>반죽한 것을 엄지로 강하게 압착하고, 손가락에 물을 묻혀 표면과 모서리 각을 빚은 뒤 <b>15분 내</b> 칼날로 여분 정리</li>
+                <li>경화 <b>1시간</b></li>
+              </ul>
+            </div>
+            <div class="step-note step-note-miss">
+              <span class="step-note-label">놓치면</span>
+              <p>덜 채우면 경화 후 수축과 사포질로 홈이 꺼지고, 반경화 타이밍을 놓치면 칼날이 들어가지 않아 사포질만으로 정리해야 해서 시간이 많이 들고 단차가 남음. 너무 이르게 저미면 레진이 뭉개짐.</p>
+            </div>
+          </div>
+        </li>
+
+        <li class="card step" data-step="3">
+          <label class="step-head">
+            <input class="step-check" type="checkbox" id="step-check-3" data-step="3" aria-label="3단계 습식 방수사포 연마 (평탄화) 완료 체크">
+            <span class="box" aria-hidden="true"></span>
+            <span class="step-titles">
+              <span class="step-kicker">3단계</span>
+              <span class="step-title">습식 방수사포 연마 (평탄화)</span>
+            </span>
+            <span class="step-done" aria-hidden="true">완료</span>
+          </label>
+          <div class="step-body">
+            <div class="step-note">
+              <span class="step-note-label">왜</span>
+              <p><b>습식 연마</b>(물을 묻혀가며 갈아 가루 날림을 막고 사포가 막히지 않게 하는 작업)로 갈아내며, 손가락으로 누르면 모서리가 둥글게 뭉개지므로 <b>직각 미니 샌딩블록</b>에 사포를 감싸 졸리컷의 칼각을 살림. 도색을 올릴 곳은 <b>#400 → #600</b>까지만 — <b>#1200</b>까지 너무 매끈하게 갈면 도료가 겉돌아 밀착이 떨어짐.</p>
+            </div>
+            <p class="step-how-label">방법</p>
+            <ul class="lines">
+              <li>직각 미니 샌딩블록에 방수사포를 감싸고 <b>물을 묻혀</b> 연마</li>
+              <li><b>#400(각 잡기)</b>으로 튀어나온 레진을 깎아 단면 모양을 잡음</li>
+              <li><b>#600(단차 제거)</b>로 타일과 보수 면의 높낮이를 맞춤</li>
+              <li>도색할 곳은 여기서 멈춤. <b>#1200</b>은 <b>도색 없이 테낙스 단독 마감</b> 시에만 사용</li>
+              <li>손끝으로 턱이 전혀 느껴지지 않는지 확인하고 연마 가루를 닦아 <b>완전 건조</b></li>
+            </ul>
+            <div class="step-note step-note-miss">
+              <span class="step-note-label">놓치면</span>
+              <p>손가락으로만 갈면 모서리가 둥글게 뭉개져 졸리컷 각이 무너지고, #1200까지 매끈하게 갈면 도료가 붙지 못해 걸레질에 벗겨짐. 연마 가루·물기가 남은 채 도색하면 도료 밀착이 떨어짐.</p>
+            </div>
+          </div>
+        </li>
+
+        <li class="card step" data-step="4">
+          <label class="step-head">
+            <input class="step-check" type="checkbox" id="step-check-4" data-step="4" aria-label="4단계 조색 · 블렌딩 · 무늬 완료 체크">
+            <span class="box" aria-hidden="true"></span>
+            <span class="step-titles">
+              <span class="step-kicker">4단계</span>
+              <span class="step-title">조색 · 블렌딩 · 무늬 (아크릴 · 에나멜)</span>
+            </span>
+            <span class="step-done" aria-hidden="true">완료</span>
+          </label>
+          <div class="step-body">
+            <div class="step-note">
+              <span class="step-note-label">왜</span>
+              <p>마감 코팅을 올리면 색이 <b>반 톤 정도 어두워지므로</b> 원래 타일보다 아주 미세하게 밝게 조색해 둠. 종이컵에 먼저 조색하고 자투리 타일에 한 점 찍어 <b>마른 뒤</b> 확인하는 이유는 젖었을 때와 마른 뒤 색이 다르기 때문이고, 에어브러시 컵에 도료를 직투입하지 않는 이유는 조색 비율을 맞출 수 없고 굳은 도료가 노즐을 막기 때문. <b>치핑(스펀지 톡톡)</b>은 붓 자국 없이 돌·타일 특유의 미세한 입자 질감과 자연스러운 경계 그라데이션을 찍어내는 기법.</p>
+            </div>
+            <p class="step-how-label">조색 2단계 — 색상 조색 → 신너 희석</p>
+            <div class="ratio-steps" aria-label="조색 2단계 순서">
+              <div class="ratio-step">
+                <span class="ratio-step-tag">1단계 · 색상 조색</span>
+                <p><b>💧 아크릴 6색</b>(<b>XF-2 플랫 화이트 · XF-1 플랫 블랙 · XF-55 덱 탄 · XF-57 버프 · XF-66 라이트 그레이 · XF-19 스카이 그레이</b>) 또는 <b>🛢️ 에나멜 4색</b>(<b>XF-2 무광 화이트 · XF-1 무광 블랙 · XF-57 버프 · XF-63 저먼 그레이</b>)을 섞어 타일과 같은 색을 먼저 만듦. <b>타일별 조색</b> 탭의 💧 아크릴 6색 배합 / 🛢️ 에나멜 4색 배합 방울표를 그대로 따름 — 이 단계에서는 신너를 섞지 않음.</p>
+              </div>
+              <div class="ratio-step">
+                <span class="ratio-step-tag">2단계 · 신너 희석</span>
+                <p>1단계에서 색을 맞춘 <b>완성 도료</b>에 전용 신너(<b>💧 아크릴 X-20A / 🛢️ 에나멜 X-20</b>)를 타서 농도를 맞춤. <b>세필붓은 도료 10방울에 신너 3~5방울</b>(1 : 0.3~0.5, 도료 양의 30~50%, 우유 농도) · <b>무선 에어브러시는 도료 10방울에 신너 10방울</b>(1 : 1, 물처럼 묽은 농도).</p>
+              </div>
+            </div>
+            <p class="step-how-label">조색 기준 — 도료 계열 비교</p>
+            <div class="pair-grid">
+              <div class="pair-card">
+                <div class="pair-head"><span>💧 아크릴 (X-20A)</span><span class="pair-tag">타미야 아크릴 미니 무광(Acrylic Mini)</span></div>
+                <ul class="lines">
+                  <li>종이컵에 <b>타미야 아크릴 미니 무광(Acrylic Mini) 보유 6색</b> — <b>XF-2 플랫 화이트 · XF-1 플랫 블랙 · XF-55 덱 탄 · XF-57 버프 · XF-66 라이트 그레이 · XF-19 스카이 그레이</b> — 으로 <b>1단계 색상 조색</b>을 먼저 하고, 색이 맞으면 <b>아크릴 신너(X-20A)</b>를 타서 <b>2단계 신너 희석</b></li>
+                  <li>수성 — <b>5~10분 빠른 건조</b>, 노루 우레탄 마감과 바로 호환</li>
+                  <li>에어브러시 컵에 도료 <b>직투입 금지</b></li>
+                  <li>자투리 타일에 찍어 말려 확인 — 마감하면 <b>반 톤 어두워지므로</b> 원래 타일보다 미세하게 밝게</li>
+                </ul>
+              </div>
+              <div class="pair-card">
+                <div class="pair-head"><span>🛢️ 에나멜 (X-20)</span><span class="pair-tag">타미야 에나멜 무광(Enamel Paint)</span></div>
+                <ul class="lines">
+                  <li>종이컵에 <b>타미야 에나멜 무광(Enamel Paint) 보유 4색</b> — <b>XF-2 무광 화이트 · XF-1 무광 블랙 · XF-57 버프 · XF-63 저먼 그레이</b> — 으로 <b>1단계 색상 조색</b>을 먼저 하고, 색이 맞으면 <b>전용 신너(X-20)</b>를 타서 <b>2단계 신너 희석</b></li>
+                  <li>에나멜 4색에는 밝은 회색이 없음 — 회색 타일은 <b>XF-2 화이트를 넉넉히 + XF-63 저먼 그레이를 소량</b>으로 섞음(타일별 조색 탭의 🛢️ 에나멜 4색 배합 참고)</li>
+                  <li>유성 — <b>작업 중 천천히 말라 블렌딩·수정 여유가 큼</b>, 대신 <b>완전 건조 12~24시간</b> 필요</li>
+                  <li>열풍기는 <b>30cm 거리로 약하게</b> — 가까이 대면 겉만 익어 주름이 짐</li>
+                  <li>에어브러시 컵에 도료 <b>직투입 금지</b></li>
+                  <li>자투리 타일에 찍어 말려 확인 — 마감하면 <b>반 톤 어두워지므로</b> 원래 타일보다 미세하게 밝게</li>
+                </ul>
+              </div>
+            </div>
+            <p class="note-box"><b>품번 혼동 주의</b> — 두 세트에 함께 있는 품번은 <b>XF-1 · XF-2 · XF-57</b> 3색. 아크릴에는 <b>XF-55 · XF-66 · XF-19</b>가 더 있고, 에나멜에는 <b>XF-63 저먼 그레이</b>가 더 있음. 같은 번호라도 라벨의 Acrylic Mini / Enamel Paint를 확인할 것. 신너는 아크릴 <b>X-20A(수성)</b> · 에나멜 <b>X-20(유성)</b>.</p>
+
+            <p class="step-how-label">채색 방법 — 작업 도구 비교</p>
+            <div class="pair-grid">
+              <div class="pair-card">
+                <div class="pair-head"><span>🖌️ 붓으로 할 때</span></div>
+                <ul class="lines">
+                  <li>세필붓 — <b>2단계 신너 희석</b>: 색상 조색이 끝난 도료 <b>10방울 기준, 신너 3~5방울</b>(💧 아크릴 X-20A / 🛢️ 에나멜 X-20, 도료 양의 30~50% — 비율 1 : 0.3~0.5)만큼 타서 <b>우유 농도</b>로 채색</li>
+                  <li>웨지 퍼프는 모서리를 손톱으로 뜯어내고, 신너를 타지 않은 <b>원액 도료</b>를 키친타월에 <b>5~6번</b> 덜어낸 뒤 경계선에 수직으로 톡톡 <b>(스펀지 치핑)</b> — 붓 자국 없이 미세한 입자 질감과 자연스러운 경계 그라데이션을 찍어내는 기법</li>
+                  <li>세필붓(000호)으로 <b>마블 실선</b></li>
+                </ul>
+              </div>
+              <div class="pair-card">
+                <div class="pair-head"><span>💨 무선 에어브러시로 할 때</span></div>
+                <ul class="lines">
+                  <li><b>2단계 신너 희석</b>: 색상 조색이 끝난 도료 <b>10방울 : 신너 10방울</b>(💧 아크릴 X-20A / 🛢️ 에나멜 X-20, 같은 양 1 : 1)로 <b>물처럼 묽게</b></li>
+                  <li>스포이드로 소량만 옮겨 보수 <b>중앙→바깥쪽</b>으로 얇게 흩뿌려 경계 흐리기</li>
+                  <li><b>💧 아크릴</b> — 열풍기 <b>30cm, 30초~1분</b> 건조</li>
+                  <li><b>🛢️ 에나멜</b> — 열풍기 <b>30cm 거리로 약하게</b>, 완전 건조까지 <b>12~24시간</b> 두고 다음 공정</li>
+                  <li>필요하면 세필붓·퍼프로 <b>마블 실선·입자</b> 추가</li>
+                </ul>
+              </div>
+            </div>
+            <div class="step-note step-note-miss">
+              <span class="step-note-label">놓치면</span>
+              <p>조색이 어둡거나 두꺼우면 보수 면이 얼룩처럼 떠 보이고, 충분히 말리지 않고 다음 공정으로 가면 번짐·리프팅이 생김. 마블 실선·입자(치핑)를 생략하면 깨진 흔적이 그대로 보임.</p>
+            </div>
+          </div>
+        </li>
+
+        <li class="card step" data-step="5">
+          <label class="step-head">
+            <input class="step-check" type="checkbox" id="step-check-5" data-step="5" aria-label="5단계 마감 코팅 (노루 우레탄 MC-2500 · 군제 B503 탑코트) 완료 체크">
+            <span class="box" aria-hidden="true"></span>
+            <span class="step-titles">
+              <span class="step-kicker">5단계</span>
+              <span class="step-title">마감 코팅 — 노루 우레탄 · 군제 B503</span>
+            </span>
+            <span class="step-done" aria-hidden="true">완료</span>
+          </label>
+          <div class="step-body">
+            <div class="step-note">
+              <span class="step-note-label">왜</span>
+              <p>노루 2액형 우레탄(MC-2500)은 물·세제·솔질에 강한 최종 방어막으로, 수성 1액형 마감보다 샤워부스 물 닦이와 마찰에 훨씬 강함 — 욕실·바닥·물 닿는 곳까지 <b>주력</b>. 이미 보유한 <b>군제 B503 탑코트(무광)</b>은 노루를 섞지 않고 캔으로 바로 뿌리는 수성 아크릴 스프레이로, <b>거실·복도 건조 벽체 전용 서브</b>. 주제와 경화제를 섞으면 <b>가사시간</b>(주제와 경화제를 섞은 뒤 굳기 시작하기 전까지 실제로 작업할 수 있는 제한 시간) <b>2시간</b> 안에 다 써야 하므로 쓸 만큼만 덜어 섞음.</p>
+            </div>
+            <p class="step-how-label">마감제 선택 — 주력 · 서브</p>
+            <div class="pair-grid">
+              <div class="pair-card">
+                <div class="pair-head"><span>🏆 주력 — 노루 하이큐 무광크리어 (MC-2500)</span><span class="pair-tag">2K 우레탄 · 전 공간</span></div>
+                <ul class="lines">
+                  <li><b>쓰는 곳</b> — 거실·현관·주방·욕실 건식은 물론 <b>샤워부스 내부·물 고이는 바닥</b>까지. 물·세제·솔질에 가장 강함</li>
+                  <li><b>배합</b> — 주제 2 : 경화제 1 + 우레탄 신너 합계의 20~30% (아래 배합 참고), 가사시간 2시간</li>
+                  <li><b>바르기</b> — 붓 1~2회 스치듯 또는 무선 에어브러시 0.5mm 노즐 2회 분사</li>
+                </ul>
+              </div>
+              <div class="pair-card">
+                <div class="pair-head"><span>🎨 서브 — 군제 B503 탑코트 (무광)</span><span class="pair-tag">수성 아크릴 스프레이 · 보유 · 거실·복도 건조 벽체 전용</span></div>
+                <ul class="lines">
+                  <li><b>쓰는 곳</b> — 이미 보유한 수성 아크릴 무광 스프레이. <b>거실·복도 건조 벽체</b>에서 노루를 섞지 않고 캔으로 간편하게 마감할 때만</li>
+                  <li><b>분사 순서</b> — 캔을 <b>1분 이상 충분히 흔들기</b> + 수전·실리콘 보양 + 마스크·환풍기 → <b>20~25cm 거리</b>에서 아주 얇게 1차 안개분사 → <b>15분 건조</b> 후 2차 분사</li>
+                  <li><b>안전</b> — 에나멜 밑색을 녹이는 성분이 적어 안전. 습도 높은 날(70%+) <b>백화 주의</b> — 환풍기 켜고 얇게 2회</li>
+                  <li><b>주의</b> — <b>욕실·바닥·물 닿는 곳은 사용 불가</b>(수성 1액형이라 물·솔질에 벗겨짐) — 노루 MC-2500 사용</li>
+                </ul>
+              </div>
+            </div>
+            <p class="step-how-label">방법 — 노루 2액형 우레탄 배합 · 시공</p>
+            <div class="sub">
+              <div class="sub-head"><span>배합 · 노루 2액형 우레탄</span></div>
+              <p><b>노루 하이큐 무광크리어 (MC-2500)</b> + 경화제 (CCH-116) + 우레탄 신너 (DR-700L)</p>
+              <ul class="lines">
+                <li><b>주제 2 : 경화제 1</b> — 예: 주제 <b>20ml : 경화제 10ml</b>(합계 30ml)</li>
+                <li><b>우레탄 신너는 합계의 20~30%</b> — 합계 30ml 기준 <b>6~9ml</b> 추가</li>
+                <li>가사시간(작업 가능한 제한 시간) <b>2시간</b> — 섞은 뒤 2시간 안에 사용</li>
+              </ul>
+            </div>
+            <p class="step-how-label">마감 전 건조 — 도료 계열 비교</p>
+            <div class="pair-grid">
+              <div class="pair-card">
+                <div class="pair-head"><span>💧 아크릴 (X-20A)</span><span class="pair-tag">5~10분 건조 후 바로 마감</span></div>
+                <p>아크릴은 <b>5~10분 건조</b> 후 바로 노루 우레탄 <b>1차 얇은 분사</b> 가능. 군제 B503 탑코트도 바로 분사 가능.</p>
+              </div>
+              <div class="pair-card">
+                <div class="pair-head"><span>🛢️ 에나멜 (X-20)</span><span class="pair-tag pair-tag-warn">리프팅 주의 · 최소 12~24시간</span></div>
+                <p>에나멜 위에 노루 우레탄을 분사할 때 <b>건조가 덜 되면 도막이 쭈글거리는 리프팅</b>이 발생할 수 있음. <b>최소 12~24시간 건조</b> 후 <b>1차 안개분사를 아주 얇게</b> 올릴 것.</p>
+                <p class="callout-def"><b>리프팅이란?</b> 밑에 바른 도료(특히 에나멜)가 속까지 마르기 전에 위에 독한 우레탄을 올렸을 때, 밑색이 녹아 부풀면서 비닐처럼 우글우글 들뜨고 주름지는 불량 현상.</p>
+                <p class="callout-sub">거실·복도 건조 벽체만 마감할 때는 보유한 <b>군제 B503 탑코트(무광)</b> 수성 스프레이가 간편한 서브 — 에나멜 밑색 녹임이 적어 안전하고, 욕실·바닥·물 닿는 곳만 노루 MC-2500으로.</p>
+              </div>
+            </div>
+
+            <p class="step-how-label">마감 방법 — 노루 MC-2500 작업 도구 비교</p>
+            <div class="pair-grid">
+              <div class="pair-card">
+                <div class="pair-head"><span>🖌️ 노루 MC-2500 — 붓으로 할 때</span></div>
+                <ul class="lines">
+                  <li>저가 평붓에 소량만 묻혀 <b>문지르지 말고 한 번에 쓱</b> 얇게 (노루 바른 평붓은 폐기하거나 따로 세척)</li>
+                  <li><b>10분 후</b> 1회 더</li>
+                  <li><b>5cm+</b> 넓은 면은 붓결이 티남</li>
+                </ul>
+              </div>
+              <div class="pair-card">
+                <div class="pair-head"><span>💨 노루 MC-2500 — 무선 에어브러시로 할 때</span></div>
+                <ul class="lines">
+                  <li>수전·거울·실리콘 라인 커버링 보양</li>
+                  <li>환풍기·방독/활성탄 마스크 필수</li>
+                  <li>노즐은 <b>0.5mm 권장</b> — 0.3mm는 우레탄 마감제가 잘 막힘</li>
+                  <li>습한 욕실에서는 <b>백화 현상</b>(습기가 많은 환경에서 우레탄 코팅을 한 번에 두껍게 뿌릴 때 공기 중 수분과 만나 코팅 면이 하얗게 뿌옇게 뜨는 현상) 주의 — <b>환풍기 켜고 얇게 2회</b> 나누어 분사</li>
+                  <li><b>15~20cm</b> 띄워 1차는 안개처럼 얇게(방어막) → <b>10분 대기</b> → 2차 분사</li>
+                </ul>
+              </div>
+            </div>
+            <ul class="lines">
+              <li><b>마감 건조 촉진</b> — 열풍기 <b>약풍·30cm</b>. 15cm 이내 과열 시 기포·황변·에나멜 주름 주의</li>
+            </ul>
+            <div class="step-note step-note-miss">
+              <span class="step-note-label">놓치면</span>
+              <p>배합 비율이 틀리면 굳지 않거나 너무 빨리 굳고, 가사시간 2시간을 넘기면 도료가 젤처럼 굳어 쓸 수 없음. 한 번에 두껍게 뿌리면 붓자국·흐름·백화·에나멜 리프팅이 생기고, 보양이 부족하면 수전·거울·실리콘에 미스트가 날려 거칠어짐. 서브 군제 B503을 욕실·바닥·물 닿는 곳에 쓰면 수성 1액형이라 물·솔질에 벗겨짐 — 그런 곳은 노루 MC-2500으로 마감.</p>
+            </div>
+          </div>
+        </li>
+
+        <li class="card step" data-step="6">
+          <label class="step-head">
+            <input class="step-check" type="checkbox" id="step-check-6" data-step="6" aria-label="6단계 즉시 세척 · 양생 완료 체크">
+            <span class="box" aria-hidden="true"></span>
+            <span class="step-titles">
+              <span class="step-kicker">6단계</span>
+              <span class="step-title">즉시 세척 · 양생</span>
+            </span>
+            <span class="step-done" aria-hidden="true">완료</span>
+          </label>
+          <div class="step-body">
+            <div class="step-note">
+              <span class="step-note-label">왜</span>
+              <p>도료와 우레탄은 일단 굳으면 신너로도 잘 지워지지 않으므로 작업 직후 바로 씻어야 붓·노즐을 오래 씀. 마감한 면은 <b>24~48시간</b> 물기를 차단해 양생해야 피막이 단단하게 굳음.</p>
+            </div>
+            <p class="step-how-label">세척 방법 — 작업 도구 비교</p>
+            <div class="pair-grid">
+              <div class="pair-card">
+                <div class="pair-head"><span>🖌️ 붓으로 할 때</span><span class="pair-tag">세필붓</span></div>
+                <div class="pair-sub">
+                  <p class="pair-sub-title">💧 아크릴 (X-20A)</p>
+                  <ul class="lines">
+                    <li>아크릴 붓은 <b>5~10분 내 굳으므로</b> 즉시 물 또는 X-20A로 세척</li>
+                  </ul>
+                </div>
+                <div class="pair-sub">
+                  <p class="pair-sub-title">🛢️ 에나멜 (X-20)</p>
+                  <ul class="lines">
+                    <li><b>물로 씻기지 않음!</b> <b>X-20 에나멜 신너(또는 라이터 기름)</b>로 씻은 뒤 키친타월로 닦고, 붓끝을 뾰족하게 모아 보호 캡 보관</li>
+                  </ul>
+                </div>
+              </div>
+              <div class="pair-card">
+                <div class="pair-head"><span>💨 무선 에어브러시로 할 때</span><span class="pair-tag">0.5mm 노즐</span></div>
+                <div class="pair-sub">
+                  <p class="pair-sub-title">💧 아크릴 (X-20A)</p>
+                  <ul class="lines">
+                    <li>마감 직후 <b>우레탄 신너</b>로 컵·노즐 즉시 헹굼 (마르기 전 물로도 됨)</li>
+                  </ul>
+                </div>
+                <div class="pair-sub">
+                  <p class="pair-sub-title">🛢️ 에나멜 (X-20)</p>
+                  <ul class="lines">
+                    <li>에어브러시 컵·노즐은 <b>X-20 또는 우레탄 신너</b>로 헹굼</li>
+                  </ul>
+                </div>
+              </div>
+            </div>
+            <ul class="lines">
+              <li><b>공통 양생</b> — 보수 면은 <b>24~48시간</b> 물기 차단 양생</li>
+            </ul>
+            <div class="step-note step-note-miss">
+              <span class="step-note-label">놓치면</span>
+              <p>붓이 굳으면 붓모가 상해 폐기해야 하고, 에어브러시 노즐이 막히면 헹궈도 잘 풀리지 않음. 양생 전에 물이 닿으면 피막이 하얗게 뜨거나 벗겨지고, 물기가 남은 밑색 위에 우레탄을 올리면 리프팅이 생김.</p>
+            </div>
+          </div>
+        </li>
+      </ol>
+    </section>
+
+    <!-- ============ TAB 2: 붓 vs 스프레이 ============ -->
+    <section role="tabpanel" id="panel-compare" aria-labelledby="tab-compare" hidden>
+      <div class="card table-card">
+        <table class="cmp">
+          <caption class="sr-only">붓 작업과 무선 에어브러시 비교</caption>
+          <thead>
+            <tr>
+              <th scope="col"><span class="sr-only">항목</span></th>
+              <th scope="col" data-col="brush">붓으로 작업</th>
+              <th scope="col" data-col="airbrush">무선 에어브러시</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <th scope="row">추천 크기</th>
+              <td data-col="brush">1~2cm 졸리컷 · 점 보수</td>
+              <td data-col="airbrush">3cm+ 넓은 파손 · 젠다이</td>
+            </tr>
+            <tr>
+              <th scope="row">도료 희석비<br><span class="cmp-sub">2단계 신너 희석</span></th>
+              <td data-col="brush">
+                <span class="cmp-dual"><b>아크릴</b> 색상 조색 도료 10방울 : X-20A 3~5방울 (1 : 0.3~0.5)</span>
+                <span class="cmp-dual"><b>에나멜</b> 색상 조색 도료 10방울 : X-20 3~5방울 (1 : 0.3~0.5)</span>
+              </td>
+              <td data-col="airbrush">
+                <span class="cmp-dual"><b>아크릴</b> 색상 조색 도료 10방울 : X-20A 10방울 (1 : 1)</span>
+                <span class="cmp-dual"><b>에나멜</b> 색상 조색 도료 10방울 : X-20 10방울 (1 : 1)</span>
+              </td>
+            </tr>
+            <tr>
+              <th scope="row">주변 보양</th>
+              <td data-col="brush">졸리컷 양쪽 마스킹 거푸집</td>
+              <td data-col="airbrush">수전·거울·실리콘 라인 커버링</td>
+            </tr>
+            <tr>
+              <th scope="row">마감 품질</th>
+              <td data-col="brush">5cm+ 넓은 면은 붓결 티남</td>
+              <td data-col="airbrush">안개 2회 분사로 균일 · 넓은 면 유리</td>
+            </tr>
+            <tr>
+              <th scope="row">세척 난이도</th>
+              <td data-col="brush">
+                <span class="cmp-dual"><b>아크릴</b> 물·X-20A로 간단</span>
+                <span class="cmp-dual"><b>에나멜</b> X-20 에나멜 신너로 씻김</span>
+              </td>
+              <td data-col="airbrush">
+                <span class="cmp-dual"><b>아크릴</b> 우레탄 신너로 컵·노즐 즉시 헹굼</span>
+                <span class="cmp-dual"><b>에나멜</b> X-20 또는 우레탄 신너로 컵·노즐 헹굼</span>
+              </td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+      <p class="note-line"><b>도료 희석비 읽는 법</b> — ‘색상 조색 도료’는 보유 도료(💧 아크릴 6색 · XF-2·XF-1·XF-55·XF-57·XF-66·XF-19 / 🛢️ 에나멜 4색 · XF-2·XF-1·XF-57·XF-63)로 타일 색을 맞춘 <b>1단계 완성 도료</b>이고, 그다음에 신너를 타는 것이 <b>2단계 신너 희석</b>. 1 : 0.3~0.5는 도료 10방울에 신너 3~5방울(도료 양의 30~50%, 우유 농도), 1 : 1은 도료 10방울에 신너 10방울(물처럼 묽은 농도).</p>
+      <div class="pair-grid">
+        <div class="pair-card">
+          <div class="pair-head"><span>💧 아크릴 (X-20A)</span><span class="pair-tag">수성 · 5~10분 건조</span></div>
+          <p>희석비는 타미야 아크릴 미니 무광(Acrylic Mini) 보유 6색(XF-2 · XF-1 · XF-55 · XF-57 · XF-66 · XF-19)으로 1단계 색상 조색을 마친 도료에 아크릴 신너 X-20A를 타는 2단계 기준. 노루 우레탄 마감과 바로 호환.</p>
+        </div>
+        <div class="pair-card">
+          <div class="pair-head"><span>🛢️ 에나멜 (X-20)</span><span class="pair-tag pair-tag-warn">유성 · 완전 건조 12~24시간</span></div>
+          <p>희석비는 타미야 에나멜 무광(Enamel Paint) 보유 4색(XF-2 · XF-1 · XF-57 · XF-63)으로 1단계 색상 조색을 마친 도료에 전용 신너 X-20을 타는 2단계 기준. 완전 건조 12~24시간이라 노루 우레탄 전에 충분히 건조할 것 — 거실·복도 건조 벽체만 간편하게 마감할 때는 보유한 <b>군제 B503 탑코트(무광)</b> 수성 스프레이를 서브로 씀.</p>
+        </div>
+      </div>
+      <p class="note-line"><b>무선 에어브러시 팁</b> — 노즐은 <b>0.5mm 권장</b>(0.3mm는 우레탄 마감제 막힘 쉬움). 습한 욕실에서 분사할 땐 <b>백화 현상</b>(하얗게 뿌옇게 뜸)에 주의해 환풍기를 켜고 <b>얇게 2회</b> 나누어 분사.</p>
+
+      <h2 class="sec-title">상황별 추천</h2>
+      <div class="recs">
+        <article class="card rec" data-rec="brush">
+          <div class="rec-top">
+            <span class="rec-tag">추천 · 붓으로 작업</span>
+          </div>
+          <h3>1~2cm 졸리컷 · 점 보수</h3>
+          <p>1단계 색상 조색이 끝난 도료 <b>10방울에 신너 3~5방울</b>(<b>아크릴 X-20A</b> / <b>에나멜 X-20</b>, 도료 양의 30~50%)을 타서 세필붓으로 채색. 졸리컷 양쪽에 마스킹 테이프로 거푸집만 잡아 두면 바로 채색할 수 있음.</p>
+        </article>
+        <article class="card rec" data-rec="airbrush">
+          <div class="rec-top">
+            <span class="rec-tag">추천 · 무선 에어브러시</span>
+          </div>
+          <h3>3cm+ 넓은 파손 · 젠다이</h3>
+          <p>색상 조색이 끝난 도료 <b>10방울에 신너 10방울</b>(<b>아크릴 X-20A</b> / <b>에나멜 X-20</b>, 1 : 1)을 타 물처럼 묽게 만든 뒤 보수 중앙→바깥쪽으로 얇게 흩뿌려 경계를 흐리기. 수전·거울·실리콘 라인 보양과 마스크가 필수.</p>
+        </article>
+        <article class="card rec" data-rec="pro">
+          <div class="rec-top">
+            <span class="rec-tag">유료 복원</span>
+          </div>
+          <h3>5cm+ 넓은 면 · 보양이 어려운 현장</h3>
+          <p>붓으로는 붓결이 남고, 스프레이도 보양·마스크 부담이 커지는 면적. 수전·거울·실리콘 라인이 많거나 광도·색 맞춤이 까다로우면 유료 복원으로 넘김.</p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ TAB 3: 자재 · 비율 계산기 ============ -->
+    <section role="tabpanel" id="panel-calc" aria-labelledby="tab-calc" hidden>
+      <div class="calc-grid">
+        <section class="card calc" aria-labelledby="uretan-title">
+          <div class="card-head">
+            <h2 id="uretan-title">노루 우레탄 혼합량</h2>
+            <p class="card-sub">MC-2500 + CCH-116 + DR-700L — 주제 2 : 경화제 1 + 우레탄 신너 20~30%</p>
+          </div>
+          <div class="stepper">
+            <button type="button" class="step-btn" data-calc-btn="uretan" data-delta="-5" aria-label="노루 우레탄 목표량 5ml 줄이기">−</button>
+            <label class="num-field">
+              <span class="sr-only">노루 우레탄 목표량 (ml)</span>
+              <input id="uretan-input" type="number" inputmode="numeric" min="1" max="500" step="5" value="30">
+              <span class="num-unit" aria-hidden="true">ml</span>
+            </label>
+            <button type="button" class="step-btn" data-calc-btn="uretan" data-delta="5" aria-label="노루 우레탄 목표량 5ml 늘리기">+</button>
+          </div>
+          <div class="presets" role="group" aria-label="노루 우레탄 목표량 프리셋">
+            <button type="button" class="chip" data-calc-btn="uretan" data-set="15" aria-pressed="false">15 ml</button>
+            <button type="button" class="chip" data-calc-btn="uretan" data-set="30" aria-pressed="true">30 ml</button>
+            <button type="button" class="chip" data-calc-btn="uretan" data-set="60" aria-pressed="false">60 ml</button>
+          </div>
+          <div class="results" aria-live="polite">
+            <div class="result">
+              <span class="r-k">주제</span>
+              <span class="r-v"><b id="uretan-main">20</b><span class="r-u">ml</span></span>
+            </div>
+            <div class="result">
+              <span class="r-k">경화제</span>
+              <span class="r-v"><b id="uretan-hard">10</b><span class="r-u">ml</span></span>
+            </div>
+            <div class="result">
+              <span class="r-k">우레탄 신너</span>
+              <span class="r-v"><b id="uretan-thin">6~9</b><span class="r-u">ml</span></span>
+            </div>
+          </div>
+          <p class="calc-note">목표량은 주제+경화제 합계 기준(주제 2 : 경화제 1 → 30ml면 주제 20ml : 경화제 10ml). 우레탄 신너 20~30%는 합계에 추가(30ml면 6~9ml). 가사시간 2시간.</p>
+        </section>
+
+        <section class="card calc" aria-labelledby="acrylic-title">
+          <div class="card-head">
+            <h2 id="acrylic-title">타미야 도료 조색 → 신너 희석</h2>
+            <p class="card-sub">💧 <b>아크릴</b> — 타미야 아크릴 미니 무광(Acrylic Mini) 보유 6색(XF-2 · XF-1 · XF-55 · XF-57 · XF-66 · XF-19) · 신너 X-20A</p>
+            <p class="card-sub">🛢️ <b>에나멜</b> — 타미야 에나멜 무광(Enamel Paint) 보유 4색(XF-2 · XF-1 · XF-57 · XF-63) · 신너 X-20</p>
+          </div>
+          <div class="ratio-steps" aria-label="조색 2단계 순서">
+            <div class="ratio-step">
+              <span class="ratio-step-tag">1단계 · 색상 조색</span>
+              <p>보유 도료(<b>💧 아크릴 6색 — XF-2 · XF-1 · XF-55 · XF-57 · XF-66 · XF-19</b> / <b>🛢️ 에나멜 4색 — XF-2 · XF-1 · XF-57 · XF-63</b>)을 <b>타일별 조색</b> 탭의 해당 배합표대로 섞어 타일과 같은 색의 <b>완성 도료</b>를 먼저 만듦 — 이 단계에서는 신너를 섞지 않음.</p>
+            </div>
+            <div class="ratio-step">
+              <span class="ratio-step-tag">2단계 · 신너 희석</span>
+              <p>1단계에서 색을 맞춘 <b>완성 도료</b>에 전용 신너(<b>X-20A</b> 아크릴 / <b>X-20</b> 에나멜)를 타서 농도를 맞춤 — 아래 계산기는 이 2단계에 필요한 신너 양만 계산.</p>
+            </div>
+          </div>
+          <p class="calc-note"><b>1단계 색상 조색</b>이 끝난 완성 도료의 양(ml)을 아래에 입력하면, <b>2단계 신너 희석</b>에 필요한 신너 ml를 계산함.</p>
+          <div class="stepper">
+            <button type="button" class="step-btn" data-calc-btn="acrylic" data-delta="-5" aria-label="1단계 색상 조색 완성 도료 5ml 줄이기">−</button>
+            <label class="num-field">
+              <span class="sr-only">1단계 색상 조색 완성 도료 (ml)</span>
+              <input id="acrylic-input" type="number" inputmode="numeric" min="1" max="200" step="5" value="10">
+              <span class="num-unit" aria-hidden="true">ml</span>
+            </label>
+            <button type="button" class="step-btn" data-calc-btn="acrylic" data-delta="5" aria-label="1단계 색상 조색 완성 도료 5ml 늘리기">+</button>
+          </div>
+          <div class="presets" role="group" aria-label="1단계 색상 조색 완성 도료 프리셋">
+            <button type="button" class="chip" data-calc-btn="acrylic" data-set="5" aria-pressed="false">5 ml</button>
+            <button type="button" class="chip" data-calc-btn="acrylic" data-set="10" aria-pressed="true">10 ml</button>
+            <button type="button" class="chip" data-calc-btn="acrylic" data-set="20" aria-pressed="false">20 ml</button>
+          </div>
+          <div class="mix-rows" aria-live="polite">
+            <div class="mix-row">
+              <div class="mix-info">
+                <span class="mix-name">💨 에어브러시용 — 신너 양</span>
+                <span class="mix-ratio">💧 아크릴 — 색상 조색 도료 10방울 : X-20A 10방울 (1 : 1, 물처럼 묽게)</span>
+                <span class="mix-ratio">🛢️ 에나멜 — 색상 조색 도료 10방울 : X-20 10방울 (1 : 1, 물처럼 묽게)</span>
+              </div>
+              <div class="mix-val"><b id="acrylic-air">10</b><span class="r-u">ml</span></div>
+            </div>
+            <div class="mix-row">
+              <div class="mix-info">
+                <span class="mix-name">🖌️ 세필붓용 — 신너 양</span>
+                <span class="mix-ratio">💧 아크릴 — 색상 조색 도료 10방울 : X-20A 3~5방울 (1 : 0.3~0.5, 도료의 30~50%, 우유 농도)</span>
+                <span class="mix-ratio">🛢️ 에나멜 — 색상 조색 도료 10방울 : X-20 3~5방울 (1 : 0.3~0.5, 도료의 30~50%, 우유 농도)</span>
+              </div>
+              <div class="mix-val"><b id="acrylic-brush">3~5</b><span class="r-u">ml</span></div>
+            </div>
+          </div>
+          <p class="calc-note">신너 양은 <b>1단계 색상 조색이 끝난 도료 양 기준</b> — 💧 아크릴 <b>X-20A</b> / 🛢️ 에나멜 <b>X-20</b>. 종이컵에서 1단계 색상 조색을 끝낸 뒤 신너를 타고, 에어브러시 컵 직투입은 하지 않음. 건조 — 아크릴 5~10분 / 에나멜 완전 건조 12~24시간.</p>
+        </section>
+      </div>
+
+      <h2 class="sec-title">자재별 역할 · 소모량 · 보관</h2>
+      <div class="card mats">
+        <article class="mat">
+          <div class="mat-head"><h3>테낙스 티타늄 (Tenax Titanium)</h3><span class="mat-tag">충진 주력</span></div>
+          <ul class="facts">
+            <li><span class="fk">역할</span><span>졸리컷·균열 충진 주력. 주제 10g당 경화제 0.2~0.3g으로 섞고, 기존 색소로 90% 이상 자체 조색</span></li>
+            <li><span class="fk">배합</span><span>무게비 <b>주제 100 : 경화제 2~3</b> — 주제 <b>10g(엄지손톱 크기)</b> 기준 경화제 <b>0.2~0.3g(성냥개비 머리~쌀알 2~3개 크기)</b></span></li>
+            <li><span class="fk">이유</span><span>일반 접착제보다 수축이 적고 수분·세제 저항성과 강도가 높아 졸리컷 모서리 성형에 유리. 기존 색소로 90% 이상 자체 조색되어 도색 없는 부분도 색이 맞음</span></li>
+            <li><span class="fk">차이</span><span>워터웰드보다 강하고 조색이 쉬움 — 건조된 현장은 테낙스가 주력, 습기가 찬 급한 현장만 워터웰드 서브</span></li>
+            <li><span class="fk">성형</span><span>0.5mm 볼록하게 과충진 → 반경화 10분에 여분 저미기 → 완전 경화 30~40분</span></li>
+            <li><span class="fk">연마</span><span>도색 없이 테낙스 단독 마감이면 #1200까지 사용</span></li>
+          </ul>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>J-B Weld 워터웰드 (WaterWeld)</h3><span class="mat-tag">서브 · 습한 현장</span></div>
+          <ul class="facts">
+            <li><span class="fk">역할</span><span>수중 경화 가능한 회색 반죽. 밝은 타일 밑색 가리기는 번거로움</span></li>
+            <li><span class="fk">자르기</span><span><b>1~2cm 이하 작은 찍힘·모서리</b>는 스틱 <b>3~5mm 두께</b>(새끼손톱 반쪽), <b>3~5cm 깨짐·넓은 홈</b>은 <b>8~10mm(1cm) 두께</b>로 칼로 썰어 반죽. 남으면 굳어 버리므로 손상 부피보다 살짝 여유 있게만 잘라 씀</span></li>
+            <li><span class="fk">이유</span><span>찰흙처럼 손으로 각을 빚을 수 있고 수중 경화가 가능해 습기가 차 있는 급한 현장에 최적</span></li>
+            <li><span class="fk">차이</span><span>회색 반죽이라 밝은 타일 밑색 가리기가 번거롭고 강도도 테낙스보다 떨어짐 — 서브용</span></li>
+            <li><span class="fk">소모량</span><span>1~2cm 25~30곳 / 3~5cm 10~15곳</span></li>
+            <li><span class="fk">보관</span><span>단면을 랩으로 밀봉하고 통 뚜껑을 닫아 6개월~1년</span></li>
+          </ul>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>방수사포 + 직각 미니 샌딩블록</h3><span class="mat-tag">평탄화</span></div>
+          <ul class="facts">
+            <li><span class="fk">역할</span><span>물을 묻혀 습식 연마. 직각 미니 샌딩블록에 감아 졸리컷 칼각을 살림</span></li>
+            <li><span class="fk">이유</span><span>물에 적셔 갈아도 찢어지지 않고 가루 날림 없이 매끈한 도색 바탕을 만듦. 손가락으로 누르면 모서리가 둥글게 뭉개지는 걸 막으려고 직각 샌딩블록을 씀</span></li>
+            <li><span class="fk">차이</span><span>#1200은 너무 매끈해 도료가 붙지 못함 — 도색할 곳은 #600까지, 도색 없이 레진 단독 마감일 때만 #1200</span></li>
+            <li><span class="fk">연마</span><span>#400(각 잡기) → #600(단차 제거)까지만. 손끝으로 턱 없는지 확인 후 완전 건조</span></li>
+          </ul>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>타미야 아크릴 미니 무광(Acrylic Mini)</h3><span class="mat-tag">조색 · 무늬 · 수성</span></div>
+          <ul class="facts">
+            <li><span class="fk">6색</span><span><b>1단계 색상 조색</b> 보유 아크릴 6색 — XF-2 플랫 화이트 · XF-1 플랫 블랙 · XF-55 덱 탄 · XF-57 버프 · XF-66 라이트 그레이 · XF-19 스카이 그레이</span></li>
+            <li><span class="fk">이유</span><span>자체 건조 후 광택이 죽어 포세린의 은은한 무광 질감과 이질감이 없음. 수성이라 5~10분 빠른 건조로 노루 우레탄·2K 캔 마감과 바로 호환</span></li>
+            <li><span class="fk">차이</span><span>에나멜과 품번이 겹치는 XF-1·XF-2·XF-57은 라벨로 구분. 아크릴에는 밝은 회색 XF-66·XF-19와 덱 탄 XF-55가 더 있고, 신너 X-20A·건조 5~10분·물 세척 가능. 블렌딩·수정 여유는 에나멜이 더 큼</span></li>
+            <li><span class="fk">신너</span><span><b>2단계 신너 희석</b> — 전용 아크릴 신너 X-20A(수성). 색상 조색이 끝난 도료 10방울 기준 세필붓 3~5방울(1 : 0.3~0.5) / 에어브러시 10방울(1 : 1)</span></li>
+            <li><span class="fk">건조</span><span>5~10분 빠른 건조, 노루 우레탄 마감과 궁합 좋음</span></li>
+            <li><span class="fk">주의</span><span>에나멜(Enamel Paint)과 품번이 겹치는 XF-1·XF-2·XF-57 — 라벨의 Acrylic Mini 확인. 종이컵에 먼저 조색, 에어브러시 컵 직투입 금지</span></li>
+          </ul>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>타미야 에나멜 무광(Enamel Paint)</h3><span class="mat-tag">에나멜 · 유성</span></div>
+          <ul class="facts">
+            <li><span class="fk">4색</span><span><b>1단계 색상 조색</b> 보유 에나멜 4색 — XF-2 무광 화이트 · XF-1 무광 블랙 · XF-57 버프 · XF-63 저먼 그레이 — 아크릴과 겹치는 XF-1·XF-2·XF-57은 라벨 확인</span></li>
+            <li><span class="fk">이유</span><span>작업 중 천천히 말라 블렌딩·수정 여유가 큼. 수성 아크릴보다 늦게 굳어 경계를 섞어 이어 붙이기 좋음</span></li>
+            <li><span class="fk">차이</span><span>밝은 회색(XF-66·XF-19)이 없고 XF-63 저먼 그레이가 어두운 차콜이라, 회색 타일은 XF-2 화이트를 많이 + XF-63을 소량으로. 완전 건조 12~24시간으로 길고, 노루 우레탄 직후 분사 시 리프팅 주의. 물로 안 씻김 — X-20(또는 라이터 기름)로 세척, 신너 X-20</span></li>
+            <li><span class="fk">신너</span><span><b>2단계 신너 희석</b> — 전용 에나멜 신너 X-20(유성). 색상 조색이 끝난 도료 10방울 기준 세필붓 3~5방울(1 : 0.3~0.5) / 에어브러시 10방울(1 : 1)</span></li>
+            <li><span class="fk">건조</span><span>완전 건조 12~24시간</span></li>
+            <li><span class="fk">궁합</span><span>노루 2K 우레탄(MC-2500)을 올리기 전 최소 12~24시간 완전 건조 — 덜 마른 위에 분사하면 리프팅 주의. 거실·복도 건조 벽체만 마감할 때는 보유한 <b>군제 B503 탑코트(무광)</b> 수성 스프레이를 서브로.</span></li>
+          </ul>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>군제 B503 탑코트 (무광)</h3><span class="mat-tag">서브 마감 · 수성 아크릴 스프레이 · 보유</span></div>
+          <ul class="facts">
+            <li><span class="fk">역할</span><span><b>서브 마감</b> — 거실·복도 건조 벽체 전용. 노루 2K 우레탄(MC-2500)을 섞지 않고 캔으로 간편하게 마감할 때 씀</span></li>
+            <li><span class="fk">이유</span><span>이미 보유한 수성 아크릴 무광 스프레이. 1액형 캔이라 배합·세척 없이 바로 뿌릴 수 있고, 에나멜 밑색을 녹이는 성분이 적어 안전</span></li>
+            <li><span class="fk">시공</span><span>캔을 <b>1분 이상 충분히 흔들고</b> 수전·실리콘 보양 + 마스크·환풍기 → <b>20~25cm</b>에서 얇게 1차 안개분사 → <b>15분 건조</b> → 2차 분사</span></li>
+            <li><span class="fk">한계</span><span>수성 1액형이라 물·솔질에 벗겨짐 — <b>욕실·바닥·물 닿는 곳은 사용 불가</b>. 현관·주방·욕실 건식·샤워부스 내부·물 고이는 바닥은 노루 2K 우레탄(MC-2500)으로 마감</span></li>
+            <li><span class="fk">주의</span><span>습도 높은 날(70%+) 백화 주의 — <b>환풍기 켜고 얇게 2회</b> 나누어 분사. 실외·직사광선 불가</span></li>
+          </ul>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>노루 하이큐 무광크리어 (MC-2500) + 경화제 (CCH-116) + 우레탄 신너 (DR-700L)</h3><span class="mat-tag">주력 2K 우레탄 마감</span></div>
+          <ul class="facts">
+            <li><span class="fk">역할</span><span><b>주력 최종 마감</b> — 거실·현관·주방·욕실·샤워부스 내부·물 고이는 바닥까지 전 공간</span></li>
+            <li><span class="fk">이유</span><span>자동차 외장용 2액형 무광 클리어라 황변 없이 방수·세제·스크래치에 가장 강해 샤워부스 내부·물 고이는 바닥까지 커버</span></li>
+            <li><span class="fk">차이</span><span>1액형 수성 스프레이(군제 B503)와 달리 주제 2 : 경화제 1로 직접 섞어 씀 — 가사시간 2시간. 샤워부스 물·솔질 잦은 곳까지 커버</span></li>
+            <li><span class="fk">용량</span><span>1L 세트 = 주제 MC-2500 1L + 경화제 CCH-116 0.5L(주제 2 : 경화제 1) + 우레탄 신너 500ml~1L(합계의 20~30%)</span></li>
+            <li><span class="fk">배합</span><span>주제 <b>20ml : 경화제 10ml</b>(합계 30ml, 2 : 1) + 우레탄 신너 <b>6~9ml</b>(합계의 20~30%)</span></li>
+            <li><span class="fk">시간</span><span>가사시간 2시간</span></li>
+          </ul>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>세필붓</h3><span class="mat-tag">채색 · 실선</span></div>
+          <ul class="facts">
+            <li><span class="fk">역할</span><span>0호는 채색, 000호는 마블 실선</span></li>
+            <li><span class="fk">이유</span><span>굵은 붓으로는 낼 수 없는 가는 마블 실선과 경계 채색용. 인조모는 에나멜 신너에 붓모가 녹지 않음</span></li>
+            <li><span class="fk">보관</span><span>보호 캡을 씌워 보관</span></li>
+            <li><span class="fk">세척</span><span>아크릴은 물·X-20A로 즉시 / 에나멜은 X-20(또는 라이터 기름)로 씻은 뒤 키친타월로 닦기. 우레탄 신너·아세톤·락카신너는 금지</span></li>
+          </ul>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>웨지 퍼프 (화장용 스펀지)</h3><span class="mat-tag">스펀지 치핑</span></div>
+          <ul class="facts">
+            <li><span class="fk">역할</span><span>모서리를 손톱으로 뜯어 신너를 타지 않은 <b>원액 도료</b>를 키친타월에 5~6번 덜어내고 경계선에 수직으로 톡톡</span></li>
+            <li><span class="fk">이유</span><span>붓으로 그리면 남는 붓자국 없이 미세한 입자 질감과 경계 그라데이션을 찍어내는 치핑용 — 세필붓과 역할이 다름</span></li>
+          </ul>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>열풍기</h3><span class="mat-tag">3단계 활용 타이밍</span></div>
+          <ul class="facts">
+            <li><span class="fk">① 습기</span><span>작업 전 내부 습기 제거 — <b>25~30cm, 10~20초</b></span></li>
+            <li><span class="fk">② 중간</span><span>도색 중간 건조 — <b>30cm, 30초~1분</b> (에나멜은 약풍으로)</span></li>
+            <li><span class="fk">③ 마감</span><span>마감 건조 촉진 — <b>약풍·30cm</b></span></li>
+            <li><span class="fk">이유</span><span>내부 습기 제거·중간 건조·마감 건조 촉진 3가지 타이밍에 씀. 습기가 남으면 레진이 들뜨고, 레이어를 빨리 말려 다음 공정으로 넘어감</span></li>
+            <li><span class="fk">차이</span><span>과열 금지 — 15cm 이내 가까이 대면 테낙스 기포·황변과 에나멜 주름이 생김</span></li>
+            <li><span class="fk">주의</span><span><b>15cm 이내 과열 금지</b> — 기포·황변·에나멜 주름</span></li>
+          </ul>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>무선 에어브러시 (미니)</h3><span class="mat-tag">분사 장비</span></div>
+          <ul class="facts">
+            <li><span class="fk">이유</span><span>붓자국 없이 안개처럼 얇게 뿌려 넓은 면·경계 블렌딩·투명 마감에 유리. 다만 가는 마블 실선·입자 점은 세필붓·퍼프가 유리</span></li>
+            <li><span class="fk">노즐</span><span><b>0.5mm 권장</b> — 0.3mm는 우레탄 마감제 막힘 쉬움</span></li>
+            <li><span class="fk">백화</span><span>습한 욕실 분사 시 <b>백화 현상</b>(하얗게 뿌옇게 뜸) 주의 — <b>환풍기 켜고 얇게 2회</b> 나누어 분사</span></li>
+            <li><span class="fk">세척</span><span>사용 직후 컵·노즐을 즉시 헹굼 — 아크릴은 물·X-20A 또는 우레탄 신너, 우레탄은 우레탄 신너</span></li>
+          </ul>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>2K 무광 스프레이 캔 (참고)</h3><span class="mat-tag">일회성 · 소량</span></div>
+          <ul class="facts facts-wide">
+            <li><span class="fk">이유</span><span>혼합형 노루 MC-2500 외에 일회성·소량 출장용 옵션. 핀을 작동하면 정해진 기간 안에 다 써야 함</span></li>
+            <li><span class="fk">탑코트</span><span><b>이젠몰 탑코트 무광</b> — 핀 작동 후 <b>상온 3일 / 냉동 3주</b></span></li>
+            <li><span class="fk">카멜레온</span><span><b>카멜레온 2K 클리어</b> — 핀 작동 후 <b>24~48시간</b></span></li>
+            <li><span class="fk">차이</span><span>노루 MC-2500은 쓸 만큼만 덜어 섞어 남은 통을 보관하지만, 스프레이 캔은 핀 작동 후 정해진 기간 안에 다 써야 함 — 여러 곳을 한 번에 처리할 때 유리</span></li>
+            <li><span class="fk">주의</span><span>에나멜이 덜 마르면 도막 주름 — 12~24시간 건조 후 1차는 아주 얇게. 실리콘·주변 타일 마스킹, 환풍기·마스크 필수</span></li>
+          </ul>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ TAB 4: 주의 · 교정 ============ -->
+    <section role="tabpanel" id="panel-caution" aria-labelledby="tab-caution" hidden>
+      <h2 class="sec-title">제품별 사용 가능 공간</h2>
+      <div class="card matrix-card">
+        <div class="matrix-scroll" tabindex="0" role="region" aria-label="제품별 공간 사용 가능 요약표">
+          <table class="matrix">
+            <caption class="sr-only">제품별 공간 사용 가능 요약</caption>
+            <thead>
+              <tr>
+                <th scope="col">공간</th>
+                <th scope="col">테낙스</th>
+                <th scope="col">워터웰드</th>
+                <th scope="col">아크릴 단독</th>
+                <th scope="col">에나멜 단독</th>
+                <th scope="col">MC-2500</th>
+                <th scope="col">군제 B503</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <th scope="row">거실·복도 건조 벽체</th>
+                <td><span class="st st-ok">가능</span></td>
+                <td><span class="st st-ok">가능</span></td>
+                <td><span class="st st-ok">가능</span></td>
+                <td><span class="st st-ok">가능</span></td>
+                <td><span class="st st-ok">가능</span></td>
+                <td><span class="st st-ok">가능</span></td>
+              </tr>
+              <tr>
+                <th scope="row">현관·주방 바닥·벽</th>
+                <td><span class="st st-ok">가능</span></td>
+                <td><span class="st st-ok">가능</span></td>
+                <td><span class="st st-warn">주의</span></td>
+                <td><span class="st st-warn">주의</span></td>
+                <td><span class="st st-ok">가능</span></td>
+                <td><span class="st st-bad">불가</span></td>
+              </tr>
+              <tr>
+                <th scope="row">욕실 건식(세면대·변기 주변)</th>
+                <td><span class="st st-ok">가능</span></td>
+                <td><span class="st st-ok">가능</span></td>
+                <td><span class="st st-warn">주의</span></td>
+                <td><span class="st st-warn">주의</span></td>
+                <td><span class="st st-ok">가능</span></td>
+                <td><span class="st st-bad">불가</span></td>
+              </tr>
+              <tr>
+                <th scope="row">샤워부스 내부·물 고이는 바닥</th>
+                <td><span class="st st-warn">주의</span></td>
+                <td><span class="st st-ok">가능</span></td>
+                <td><span class="st st-bad">불가</span></td>
+                <td><span class="st st-bad">불가</span></td>
+                <td><span class="st st-ok">가능</span></td>
+                <td><span class="st st-bad">불가</span></td>
+              </tr>
+              <tr>
+                <th scope="row">실외·직사광선</th>
+                <td><span class="st st-bad">비추천</span></td>
+                <td><span class="st st-warn">주의</span></td>
+                <td><span class="st st-bad">불가</span></td>
+                <td><span class="st st-bad">불가</span></td>
+                <td><span class="st st-warn">주의</span></td>
+                <td><span class="st st-bad">불가</span></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="note-line matrix-note">요약표 좌우로 밀어서 볼 수 있음. “도료 단독”은 마감 코팅 없이 도료만 바른 상태. <b>군제 B503 탑코트(무광)</b>은 거실·복도 건조 벽체 전용 서브 마감 — 욕실·바닥·물 닿는 곳은 노루 2K 우레탄(MC-2500)으로 마감. 제품 라벨과 현장 상태를 우선 확인.</p>
+      </div>
+
+      <div class="space-cards">
+        <article class="card space-card">
+          <div class="space-card-head"><h3>테낙스 티타늄 (Tenax Titanium)</h3><span class="space-card-tag">충진 주력</span></div>
+          <div class="space-list">
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">거실·복도 건조 벽체</span><span class="st st-ok">가능</span></div>
+              <p class="space-why">주력 충진재. 주제 100 : 경화제 2~3(주제 10g이면 경화제 0.2~0.3g), 기존 색소로 90% 이상 자체 조색.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">현관·주방 바닥·벽</span><span class="st st-ok">가능</span></div>
+              <p class="space-why">경화 후 단단해 바닥·벽 충진에 사용. 최종 마감 도료와 함께.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">욕실 건식(세면대·변기 주변)</span><span class="st st-ok">가능</span></div>
+              <p class="space-why">건조한 모서리 충진 주력. 테낙스 자체 조색으로 밑색까지 맞춤.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">샤워부스 내부·물 고이는 바닥</span><span class="st st-warn">주의</span></div>
+              <p class="space-why">충진은 가능하나 물 닿는 곳은 노루 2K 우레탄(MC-2500) 마감 필수. 코팅 없이 테낙스 자체 조색 + 사포(#1200) 연마로 끝내는 방법도 안전함.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">실외·직사광선</span><span class="st st-bad">비추천</span></div>
+              <p class="space-why">황변 우려로 직사광선 노출은 비추천.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card space-card">
+          <div class="space-card-head"><h3>J-B Weld 워터웰드 (WaterWeld)</h3><span class="space-card-tag">서브 · 습한 현장</span></div>
+          <div class="space-list">
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">거실·복도 건조 벽체</span><span class="st st-ok">가능</span></div>
+              <p class="space-why">건조 현장에서도 쓰는 서브 충진재. 회색 반죽이라 밝은 타일은 밑색 가리기 필요.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">현관·주방 바닥·벽</span><span class="st st-ok">가능</span></div>
+              <p class="space-why">수중 경화 가능하고 단단하게 경화. 밝은 타일은 회색 밑색 가리기가 번거로움.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">욕실 건식(세면대·변기 주변)</span><span class="st st-ok">가능</span></div>
+              <p class="space-why">물기 있는 세면대·변기 주변에 적합.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">샤워부스 내부·물 고이는 바닥</span><span class="st st-ok">가능</span></div>
+              <p class="space-why">수중 경화 가능한 습한 현장용 서브. 15분 내 칼날 정리, 1시간 경화.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">실외·직사광선</span><span class="st st-warn">주의</span></div>
+              <p class="space-why">실외 내후성 자료 없음. 직사광선 노출은 권하지 않음.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card space-card">
+          <div class="space-card-head"><h3>타미야 아크릴 미니 무광(Acrylic Mini) 단독</h3><span class="space-card-tag">도료만 · X-20A</span></div>
+          <div class="space-list">
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">거실·복도 건조 벽체</span><span class="st st-ok">가능</span></div>
+              <p class="space-why">건조 벽체 전용. 수성이라 5~10분 빠르게 건조.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">현관·주방 바닥·벽</span><span class="st st-warn">주의</span></div>
+              <p class="space-why">벽은 가능하나 바닥은 물걸레·마찰에 단독 불가. 우레탄 마감 필요.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">욕실 건식(세면대·변기 주변)</span><span class="st st-warn">주의</span></div>
+              <p class="space-why">마른 구역만. 물 튀는 곳은 단독 불가로 우레탄 마감 필요.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">샤워부스 내부·물 고이는 바닥</span><span class="st st-bad">불가</span></div>
+              <p class="space-why">물·솔질에 수성 아크릴 단독은 벗겨짐. 노루 2K 우레탄 마감 필수.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">실외·직사광선</span><span class="st st-bad">불가</span></div>
+              <p class="space-why">비·직사광선에 수성 아크릴 단독 불가.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card space-card">
+          <div class="space-card-head"><h3>타미야 에나멜 무광(Enamel Paint) 단독</h3><span class="space-card-tag">도료만 · X-20</span></div>
+          <div class="space-list">
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">거실·복도 건조 벽체</span><span class="st st-ok">가능</span></div>
+              <p class="space-why">건조 벽체 OK. 완전 건조 12~24시간 후 노루 2K 우레탄(MC-2500)으로 마감 — 거실·복도 건조 벽체만이면 보유한 군제 B503 탑코트(무광)로 간편하게.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">현관·주방 바닥·벽</span><span class="st st-warn">주의</span></div>
+              <p class="space-why">벽은 가능, 바닥은 마찰·물걸레에 단독 불가.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">욕실 건식(세면대·변기 주변)</span><span class="st st-warn">주의</span></div>
+              <p class="space-why">건조 구역만. 물 튀는 곳은 우레탄 마감 필요.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">샤워부스 내부·물 고이는 바닥</span><span class="st st-bad">불가</span></div>
+              <p class="space-why">물·솔질 불가. 노루 우레탄 직후 분사 시 리프팅 주의.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">실외·직사광선</span><span class="st st-bad">불가</span></div>
+              <p class="space-why">직사광선·비에 도료 단독 불가.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card space-card">
+          <div class="space-card-head"><h3>군제 B503 탑코트 (무광)</h3><span class="space-card-tag">서브 마감 · 수성 아크릴 스프레이 · 보유</span></div>
+          <div class="space-list">
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">거실·복도 건조 벽체</span><span class="st st-ok">가능</span></div>
+              <p class="space-why">건조 벽체 전용 서브 마감. 노루 MC-2500을 섞지 않고 캔으로 간편하게 — 1분 이상 흔들고 20~25cm에서 얇게 1차 → 15분 건조 → 2차. 에나멜 밑색 녹임이 적어 안전.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">현관·주방 바닥·벽</span><span class="st st-bad">불가</span></div>
+              <p class="space-why">수성 1액형이라 물걸레·마찰에 벗겨짐 — 노루 2K 우레탄(MC-2500)으로 마감.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">욕실 건식(세면대·변기 주변)</span><span class="st st-bad">불가</span></div>
+              <p class="space-why">물 튀는 곳은 수성 1액형 불가 — 노루 2K 우레탄(MC-2500)으로 마감.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">샤워부스 내부·물 고이는 바닥</span><span class="st st-bad">불가</span></div>
+              <p class="space-why">물·솔질에 벗겨짐. 노루 2K 우레탄(MC-2500) 마감 필수.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">실외·직사광선</span><span class="st st-bad">불가</span></div>
+              <p class="space-why">직사광선·비에 수성 1액형 불가.</p>
+            </div>
+          </div>
+        </article>
+
+        <article class="card space-card">
+          <div class="space-card-head"><h3>노루 하이큐 무광크리어 (MC-2500) + 경화제 (CCH-116) + 우레탄 신너 (DR-700L)</h3><span class="space-card-tag">주력 2K 우레탄</span></div>
+          <div class="space-list">
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">거실·복도 건조 벽체</span><span class="st st-ok">가능</span></div>
+              <p class="space-why">2K 우레탄 최종 마감. 무광.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">현관·주방 바닥·벽</span><span class="st st-ok">가능</span></div>
+              <p class="space-why">경화 후 단단해 바닥·벽 마감 가능. 실리콘 위 도포는 금지.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">욕실 건식(세면대·변기 주변)</span><span class="st st-ok">가능</span></div>
+              <p class="space-why">물 튀는 곳까지 2K 우레탄 마감.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">샤워부스 내부·물 고이는 바닥</span><span class="st st-ok">가능</span></div>
+              <p class="space-why">샤워부스 내부·물 고이는 바닥용. 보양·환풍기·방독/활성탄 마스크 필수.</p>
+            </div>
+            <div class="space-item">
+              <div class="space-row-head"><span class="space-name">실외·직사광선</span><span class="st st-warn">주의</span></div>
+              <p class="space-why">실외 직사광선용 내후성 제품이 아님. 실내용으로 사용.</p>
+            </div>
+          </div>
+        </article>
+      </div>
+
+      <h2 class="sec-title">현장 용어 사전</h2>
+      <div class="card mats">
+        <article class="mat">
+          <div class="mat-head"><h3>졸리컷</h3><span class="mat-tag">모서리 마감</span></div>
+          <p class="term-def">타일 모서리를 대각선으로 깎아 두 면을 맞대어 날카롭게 잇는 모서리 마감.</p>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>과충진</h3><span class="mat-tag">충진 · 성형</span></div>
+          <p class="term-def">레진이 마르며 살짝 수축하고 나중에 사포로 갈아낼 여분이 필요하므로, 원래 타일 면보다 0.5mm 정도 살짝 볼록하게 더 채우는 것.</p>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>반경화</h3><span class="mat-tag">칼날 정리 타이밍</span></div>
+          <p class="term-def">완전히 돌처럼 딱딱하게 굳기 직전, 지우개처럼 쫀득하게 칼날이 들어가는 타이밍(보통 10분 전후).</p>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>치핑 (스펀지 톡톡)</h3><span class="mat-tag">무늬 · 질감</span></div>
+          <p class="term-def">붓 자국 없이 돌·타일 특유의 미세한 입자 질감과 자연스러운 경계 그라데이션을 찍어내는 기법.</p>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>리프팅</h3><span class="mat-tag">도막 불량</span></div>
+          <p class="term-def"><b>리프팅이란?</b> 밑에 바른 도료(특히 에나멜)가 속까지 마르기 전에 위에 독한 우레탄을 올렸을 때, 밑색이 녹아 부풀면서 비닐처럼 우글우글 들뜨고 주름지는 불량 현상.</p>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>백화 현상</h3><span class="mat-tag">도막 불량</span></div>
+          <p class="term-def">습기가 많은 환경에서 우레탄 코팅을 한 번에 두껍게 뿌릴 때, 공기 중 수분과 만나 코팅 면이 하얗게 뿌옇게 뜨는 현상.</p>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>가사시간</h3><span class="mat-tag">2액형 우레탄</span></div>
+          <p class="term-def">주제와 경화제를 섞은 뒤 굳기 시작하기 전까지 실제로 작업할 수 있는 제한 시간.</p>
+        </article>
+        <article class="mat">
+          <div class="mat-head"><h3>습식 연마</h3><span class="mat-tag">사포질</span></div>
+          <p class="term-def">가루 날림을 막고 사포가 막히지 않게 물을 묻혀가며 갈아내는 작업.</p>
+        </article>
+      </div>
+
+      <h2 class="sec-title">기존 레시피에서 바로잡은 3가지</h2>
+      <div class="card fixes">
+        <article class="fix">
+          <p class="fix-line fix-old"><span class="fk">기존</span><span>#1200 사포 후 도색</span></p>
+          <p class="fix-line fix-new"><span class="fk">교정</span><span>도색할 곳은 <b>#600까지만</b>. #1200까지 매끈하게 갈면 도료 밀착 저하. #1200은 도색 없이 테낙스 단독 마감 시에만.</span></p>
+        </article>
+        <article class="fix">
+          <p class="fix-line fix-old"><span class="fk">기존</span><span>에나멜 도료 한 가지 기준</span></p>
+          <p class="fix-line fix-new"><span class="fk">교정</span><span>보유 도료 두 세트를 상황에 맞게 골라 씀 — <b>아크릴 6색(Acrylic Mini · X-20A)</b>은 5~10분 건조·우레탄 호환, <b>에나멜 4색(Enamel Paint · X-20)</b>은 블렌딩·수정 여유. 배합은 <b>타일별 조색</b> 탭에 세트별로 따로.</span></p>
+        </article>
+        <article class="fix">
+          <p class="fix-line fix-old"><span class="fk">기존</span><span>워터웰드로 밝은 타일 보수</span></p>
+          <p class="fix-line fix-new"><span class="fk">교정</span><span>회색 반죽이라 밝은 타일 밑색 가리기가 번거로움. 건조한 모서리는 <b>테낙스 티타늄 자체 조색</b> 주력.</span></p>
+        </article>
+      </div>
+
+      <h2 class="sec-title">현장 절대 금지사항</h2>
+      <div class="card bans">
+        <article class="ban">
+          <p class="ban-title"><span class="ban-tag">금지</span><span>열풍기 15cm 이내 과열</span></p>
+          <p class="ban-why">기포 · 황변 · 에나멜 주름</p>
+        </article>
+        <article class="ban">
+          <p class="ban-title"><span class="ban-tag">금지</span><span>에나멜 붓을 물로 세척</span></p>
+          <p class="ban-why">물로는 안 씻김. X-20 에나멜 신너(또는 라이터 기름)로 씻은 뒤 키친타월로 닦기</p>
+        </article>
+        <article class="ban">
+          <p class="ban-title"><span class="ban-tag">금지</span><span>아크릴 희석에 우레탄 신너 혼합</span></p>
+          <p class="ban-why">엉김. 아크릴은 X-20A로만 희석</p>
+        </article>
+        <article class="ban">
+          <p class="ban-title"><span class="ban-tag">금지</span><span>세필붓을 우레탄 신너·아세톤·락카신너로 세척</span></p>
+          <p class="ban-why">붓모 녹음. 물·X-20A로 세척</p>
+        </article>
+        <article class="ban">
+          <p class="ban-title"><span class="ban-tag">금지</span><span>군제 B503을 욕실·바닥·물 닿는 곳에 쓰기</span></p>
+          <p class="ban-why">수성 1액형이라 물·솔질에 벗겨짐 — 거실·복도 건조 벽체 전용 서브. 그 외는 노루 MC-2500으로 마감</p>
+        </article>
+        <article class="ban">
+          <p class="ban-title"><span class="ban-tag">금지</span><span>신너 통에 붓 담가두기</span></p>
+        </article>
+        <article class="ban">
+          <p class="ban-title"><span class="ban-tag">금지</span><span>실리콘 위 우레탄 도포</span></p>
+        </article>
+      </div>
+    </section>
+
+    <!-- ============ TAB 5: 타일별 조색 ============ -->
+    <section role="tabpanel" id="panel-color" aria-labelledby="tab-color" hidden>
+      <div class="card color-head">
+        <div>
+          <h2>타일별 조색 비율</h2>
+          <p class="color-lead"><b>1단계 [색상 조색] 방울 배합표</b> — 실제 보유한 타미야 도료 두 세트로 타일마다 배합을 따로 적어 두었음. 💧 <b>아크릴 6색</b>(타미야 아크릴 미니 무광 · 신너 X-20A) <b>XF-2 플랫 화이트 · XF-1 플랫 블랙 · XF-55 덱 탄 · XF-57 버프 · XF-66 라이트 그레이 · XF-19 스카이 그레이</b> / 🛢️ <b>에나멜 4색</b>(타미야 에나멜 무광 · 신너 X-20) <b>XF-2 무광 화이트 · XF-1 무광 블랙 · XF-57 버프 · XF-63 저먼 그레이</b>. 카드에서 쓰는 세트의 방울 수대로 섞어 타일과 같은 색의 완성 도료를 만든 뒤, <b>2단계 [신너 희석]</b>에서 그 완성 도료에 신너를 탄다. 레진 가이드 16종 + 메지 시뮬레이터 22종 + 현장 다빈도 보강 4종, 총 42종.</p>
+        </div>
+        <div class="ratio-steps" aria-label="조색 2단계 순서">
+          <div class="ratio-step">
+            <span class="ratio-step-tag">1단계 · 색상 조색</span>
+            <p>아래 카드의 <b>💧 아크릴 6색 배합</b> / <b>🛢️ 에나멜 4색 배합</b>(각 12방울 기준) 중 쓰는 도료의 배합으로 타일과 같은 색의 <b>완성 도료</b>를 먼저 만듦 — 이 단계에서는 신너를 섞지 않음. 에나멜은 XF-63 저먼 그레이가 어두워 회색 타일일수록 XF-2 화이트 비중이 큼.</p>
+          </div>
+          <div class="ratio-step">
+            <span class="ratio-step-tag">2단계 · 신너 희석</span>
+            <p>1단계 완성 도료 <b>10방울 기준</b> — 세필붓은 신너 <b>3~5방울</b>(1 : 0.3~0.5, 도료의 30~50%, 우유 농도), 무선 에어브러시는 신너 <b>10방울</b>(1 : 1, 물처럼 묽은 농도). 💧 아크릴 X-20A / 🛢️ 에나멜 X-20.</p>
+          </div>
+        </div>
+        <div class="pair-grid">
+          <div class="pair-card">
+            <div class="pair-head"><span>💧 아크릴 (X-20A)</span><span class="pair-tag">수성 · 5~10분 빠른 건조</span></div>
+            <p><b>1단계 색상 조색</b>은 <b>타미야 아크릴 미니 무광(Acrylic Mini) 보유 6색</b>(XF-2 · XF-1 · XF-55 · XF-57 · XF-66 · XF-19 — 카드의 💧 아크릴 6색 배합). <b>2단계 신너 희석</b>은 완성 도료에 전용 신너 <b>X-20A</b> — 도료 10방울 기준 세필붓 3~5방울 / 에어브러시 10방울. 노루 우레탄 마감과 궁합 좋음.</p>
+          </div>
+          <div class="pair-card">
+            <div class="pair-head"><span>🛢️ 에나멜 (X-20)</span><span class="pair-tag pair-tag-warn">유성 · 완전 건조 12~24시간</span></div>
+            <p><b>1단계 색상 조색</b>은 <b>타미야 에나멜 무광(Enamel Paint) 보유 4색</b>(XF-2 · XF-1 · XF-57 · XF-63 — 카드의 🛢️ 에나멜 4색 배합). <b>2단계 신너 희석</b>은 완성 도료에 전용 신너 <b>X-20</b> — 도료 10방울 기준 세필붓 3~5방울 / 에어브러시 10방울. 노루 우레탄 직후 분사 시 리프팅 주의(12~24시간 완전 건조 후).</p>
+          </div>
+        </div>
+        <p class="note-box"><b>품번 혼동 주의</b> — 두 세트에 함께 있는 품번은 <b>XF-1 · XF-2 · XF-57</b>. 아크릴에만 <b>XF-55 · XF-66 · XF-19</b>, 에나멜에만 <b>XF-63</b>이 있음. 라벨의 Acrylic Mini / Enamel Paint 표기를 확인할 것. 1단계 배합은 세트마다 따로 적어 두었고, 2단계 신너만 X-20A(아크릴) / X-20(에나멜)로 다름.</p>
+        <p class="note-line"><b>보조 1색이 필요한 6종</b> — 모던 세이지 · 딥 네이비 포세린 · 젤리지 올리브 · 젤리지 스카이블루 · 젤리지 테라코타 · 테라코타 클레이. 이 6종은 보유 세트(아크릴 6색 · 에나멜 4색)만으로 색이 안 나와 보조 1색(XF-58 올리브 그린 · XF-8 플랫 블루 · XF-23 라이트 블루 · XF-64 레드 브라운)이 각각 필요하며, 카드의 두 배합 모두 보조색 포함 12방울로 적어 두었음.</p>
+      </div>
+
+      <div class="card color-tools">
+        <label class="search-field">
+          <span class="sr-only">타일 이름·HEX·도료 번호 검색</span>
+          <input id="color-search" type="search" placeholder="타일 이름 · HEX · 도료 번호 검색 (예: 그레이지, #C6BCB1, XF-63)" autocomplete="off" spellcheck="false">
+        </label>
+        <div class="chips-row" role="group" aria-label="타일 계열 필터">
+          <button type="button" class="chip filter-chip" data-family="all" aria-pressed="true">전체</button>
+          <button type="button" class="chip filter-chip" data-family="hot" aria-pressed="false">현장 다빈도</button>
+          <button type="button" class="chip filter-chip" data-family="white" aria-pressed="false">화이트·아이보리</button>
+          <button type="button" class="chip filter-chip" data-family="beige" aria-pressed="false">베이지·샌드</button>
+          <button type="button" class="chip filter-chip" data-family="grey" aria-pressed="false">그레이·차콜</button>
+          <button type="button" class="chip filter-chip" data-family="vivid" aria-pressed="false">우드·테라코타·유채색</button>
+        </div>
+        <p class="result-count" id="color-count" aria-live="polite">42종</p>
+        <p class="note-line"><b>현장 다빈도</b> — 신축·리모델링에서 가장 자주 만나는 대중 타일 10종. 카드에 ‘현장 다빈도’ 표시가 붙고, 위 칩으로 모아 볼 수 있음.</p>
+      </div>
+
+      <div class="tile-colors" id="color-grid"></div>
+
+      <p class="note-line">출처: 레진 가이드 16종(site/tilemate/resin) · 메지 시뮬레이터 22종(site/tilemate/match)의 타일 이름과 실측 평균 HEX + 현장 다빈도 보강 4종(대표 HEX 기준). 헷갈리는 중복 색은 한 카드로 합쳤음. 방울 수는 <b>1단계 색상 조색</b> 시작 배합(세트별 12방울 기준)이므로 타일 실물과 자투리에서 미세 조정하고, <b>2단계 신너 희석</b>은 카드 아래 신너 줄을 따를 것. <b>공통:</b> 마감 후 반 톤 어두워지므로 원래 타일보다 살짝 밝게 조색.</p>
+    </section>
+  </main>
+
+  <footer class="foot">타일메이트 · 현장용 타일 복원 가이드</footer>
+</div>
+
+<script>
+(function () {
+  'use strict';
+
+  var TAB_KEY = 'restore_tab';
+
+  function storeGet(kind, key) {
+    try { return window[kind].getItem(key); } catch (e) { return null; }
+  }
+  function storeSet(kind, key, val) {
+    try { window[kind].setItem(key, val); } catch (e) {}
+  }
+  function storeRemove(kind, key) {
+    try { window[kind].removeItem(key); } catch (e) {}
+  }
+
+  /* ---------- Tabs ---------- */
+  var tabs = Array.prototype.slice.call(document.querySelectorAll('[role="tab"]'));
+  var panels = Array.prototype.slice.call(document.querySelectorAll('[role="tabpanel"]'));
+
+  function activateTab(name, opts) {
+    opts = opts || {};
+    var target = document.getElementById('tab-' + name);
+    if (!target) return;
+    tabs.forEach(function (t) {
+      var on = t === target;
+      t.setAttribute('aria-selected', on ? 'true' : 'false');
+      t.tabIndex = on ? 0 : -1;
+    });
+    panels.forEach(function (p) {
+      p.hidden = p.id !== 'panel-' + name;
+    });
+    if (opts.focus) target.focus();
+    if (opts.persist !== false) storeSet('sessionStorage', TAB_KEY, name);
+  }
+
+  tabs.forEach(function (t, i) {
+    t.addEventListener('click', function () {
+      activateTab(t.getAttribute('data-tab'));
+    });
+    t.addEventListener('keydown', function (e) {
+      var next = null;
+      if (e.key === 'ArrowRight') next = (i + 1) % tabs.length;
+      else if (e.key === 'ArrowLeft') next = (i - 1 + tabs.length) % tabs.length;
+      else if (e.key === 'Home') next = 0;
+      else if (e.key === 'End') next = tabs.length - 1;
+      if (next !== null) {
+        e.preventDefault();
+        activateTab(tabs[next].getAttribute('data-tab'), { focus: true });
+      }
+    });
+  });
+
+  var savedTab = storeGet('sessionStorage', TAB_KEY);
+  var tabNames = tabs.map(function (t) { return t.getAttribute('data-tab'); });
+  activateTab(tabNames.indexOf(savedTab) !== -1 ? savedTab : 'steps', { persist: false });
+
+  /* ---------- Checklist (localStorage per step) ---------- */
+  var checks = Array.prototype.slice.call(document.querySelectorAll('.step-check'));
+  var countEl = document.getElementById('progress-count');
+  var fillEl = document.getElementById('progress-fill');
+  var barEl = document.getElementById('progress-bar');
+  var resetBtn = document.getElementById('reset-checks');
+  var STEP_PREFIX = 'restore_step_';
+
+  function applyCheck(c, on, persist) {
+    c.checked = on;
+    var step = c.closest('.step');
+    if (step) step.classList.toggle('is-done', on);
+    if (persist) storeSet('localStorage', STEP_PREFIX + c.getAttribute('data-step'), on ? '1' : '0');
+  }
+
+  function updateProgress() {
+    var done = checks.filter(function (c) { return c.checked; }).length;
+    var total = checks.length;
+    countEl.textContent = done + ' / ' + total;
+    fillEl.style.width = (total ? (done / total) * 100 : 0) + '%';
+    barEl.setAttribute('aria-valuenow', String(done));
+    barEl.setAttribute('aria-valuemax', String(total));
+    barEl.setAttribute('aria-valuetext', done + '단계 완료');
+  }
+
+  checks.forEach(function (c) {
+    var saved = storeGet('localStorage', STEP_PREFIX + c.getAttribute('data-step'));
+    applyCheck(c, saved === '1', false);
+    c.addEventListener('change', function () {
+      applyCheck(c, c.checked, true);
+      updateProgress();
+    });
+  });
+  updateProgress();
+
+  resetBtn.addEventListener('click', function () {
+    checks.forEach(function (c) {
+      applyCheck(c, false, false);
+      storeRemove('localStorage', STEP_PREFIX + c.getAttribute('data-step'));
+    });
+    updateProgress();
+  });
+
+  /* ---------- Ratio calculators ---------- */
+  function fmt(n) {
+    var r = Math.round(n * 10) / 10;
+    if (Math.abs(r - Math.round(r)) < 0.0001) return String(Math.round(r));
+    return r.toFixed(1);
+  }
+  function clamp(v, min, max) {
+    return Math.min(max, Math.max(min, v));
+  }
+
+  var uretan = {
+    min: 1, max: 500, value: 30,
+    input: document.getElementById('uretan-input'),
+    main: document.getElementById('uretan-main'),
+    hard: document.getElementById('uretan-hard'),
+    thin: document.getElementById('uretan-thin')
+  };
+  var acrylic = {
+    min: 1, max: 200, value: 10,
+    input: document.getElementById('acrylic-input'),
+    air: document.getElementById('acrylic-air'),
+    brush: document.getElementById('acrylic-brush')
+  };
+
+  function renderPresets(name, value) {
+    var btns = document.querySelectorAll('[data-calc-btn="' + name + '"][data-set]');
+    Array.prototype.forEach.call(btns, function (b) {
+      var on = Number(b.getAttribute('data-set')) === value;
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+  }
+
+  function renderUretan() {
+    var t = uretan.value;
+    uretan.main.textContent = fmt(t * 2 / 3);
+    uretan.hard.textContent = fmt(t / 3);
+    var lo = fmt(t * 0.20), hi = fmt(t * 0.30);
+    uretan.thin.textContent = lo === hi ? lo : lo + '~' + hi;
+    renderPresets('uretan', t);
+  }
+
+  function renderAcrylic() {
+    var t = acrylic.value;
+    acrylic.air.textContent = fmt(t);
+    var lo = fmt(t * 0.3), hi = fmt(t * 0.5);
+    acrylic.brush.textContent = lo === hi ? lo : lo + '~' + hi;
+    renderPresets('acrylic', t);
+  }
+
+  function bindCalc(calc, render) {
+    calc.input.addEventListener('input', function () {
+      var raw = calc.input.value.trim();
+      var v = Number(raw);
+      if (raw !== '' && isFinite(v) && v > 0) {
+        calc.value = v;
+        render();
+      }
+    });
+    calc.input.addEventListener('blur', function () {
+      var v = Number(calc.input.value);
+      if (calc.input.value.trim() === '' || !isFinite(v) || v <= 0) v = calc.value;
+      v = clamp(Math.round(v), calc.min, calc.max);
+      calc.value = v;
+      calc.input.value = String(v);
+      render();
+    });
+    calc.input.addEventListener('keydown', function (e) {
+      if (e.key === 'Enter') {
+        calc.input.blur();
+      }
+    });
+  }
+
+  bindCalc(uretan, renderUretan);
+  bindCalc(acrylic, renderAcrylic);
+  renderUretan();
+  renderAcrylic();
+
+  var calcBtns = document.querySelectorAll('[data-calc-btn]');
+  Array.prototype.forEach.call(calcBtns, function (btn) {
+    btn.addEventListener('click', function () {
+      var name = btn.getAttribute('data-calc-btn');
+      var calc = name === 'uretan' ? uretan : acrylic;
+      var render = name === 'uretan' ? renderUretan : renderAcrylic;
+      var set = btn.getAttribute('data-set');
+      var delta = btn.getAttribute('data-delta');
+      var v = set !== null ? Number(set) : calc.value + Number(delta || 0);
+      v = clamp(Math.round(v), calc.min, calc.max);
+      calc.value = v;
+      calc.input.value = String(v);
+      render();
+    });
+  });
+
+  /* ---------- Tile color recipes (Tab 5) ---------- */
+  var FAMILY_LABEL = {
+    white: '화이트·아이보리',
+    beige: '베이지·샌드',
+    grey: '그레이·차콜',
+    vivid: '우드·테라코타·유채색'
+  };
+  var TILE_COLORS = [
+    // ---- 레진 가이드 16종 ----
+    { name: '이모션 화이트 (국민 포세린)', hex: '#D9D8D3', family: 'white', src: '레진 가이드', hot: true,
+      acrylic: [['XF-2', '화이트', 7], ['XF-19', '스카이 그레이', 4], ['XF-55', '덱 탄', 1]],
+      enamel: [['XF-2', '화이트', 10], ['XF-63', '저먼 그레이', 2]],
+      tip: '전구색·주광색에 따라 색이 확 바뀌니 욕실 불을 켜고 자투리에서 비교. 아크릴은 XF-19 스카이 그레이로 밝은 회색 기를 얹고, 에나멜은 XF-63 저먼 그레이가 진하므로 XF-2 10방울에 2방울만. 누래지면 베이지(XF-55·XF-57)는 더 줄이기.' },
+    { name: '퓨어 화이트 (순백색)', hex: '#EBE7DC', family: 'white', src: '레진 가이드',
+      acrylic: [['XF-2', '화이트', 10], ['XF-57', '버프', 2]],
+      enamel: [['XF-2', '화이트', 10], ['XF-57', '버프', 2]],
+      tip: '순백은 화이트 베이스가 기본. XF-57 버프 2방울로 살짝 크림 기를 넣음. 사포질 때 속살(비스킷)이 비치지 않게 주의. 완전한 무광 순백 600각은 ‘순백 무광 화이트’ 참고.' },
+    { name: '내추럴 아이보리 (우유·크림)', hex: '#E9E1D6', family: 'white', src: '레진 가이드', hot: true,
+      acrylic: [['XF-2', '화이트', 9], ['XF-55', '덱 탄', 3]],
+      enamel: [['XF-2', '화이트', 9], ['XF-57', '버프', 3]],
+      tip: '우유빛 크림은 XF-2로 밝기를 잡고 베이지를 한 방울씩 더하며 맞춤 — 아크릴은 XF-55 덱 탄 3방울, 에나멜은 XF-57 버프 3방울.' },
+    { name: '스톤 웜 아이보리', hex: '#D6D2CF', family: 'white', src: '레진 가이드',
+      acrylic: [['XF-2', '화이트', 8], ['XF-66', '라이트 그레이', 4]],
+      enamel: [['XF-2', '화이트', 10], ['XF-63', '저먼 그레이', 2]],
+      tip: '표면 모래 알갱이 때문에 단색보다 살짝 눌러야 모서리가 안 뜸. 아크릴은 XF-66 라이트 그레이 4방울로, 에나멜은 XF-2 10방울 + XF-63 2방울로 은은하게.' },
+    { name: '크림 라임스톤 (돌 무늬)', hex: '#E7DFD3', family: 'white', src: '레진 가이드',
+      acrylic: [['XF-2', '화이트', 8], ['XF-55', '덱 탄', 4]],
+      enamel: [['XF-2', '화이트', 9], ['XF-57', '버프', 3]],
+      tip: '돌 무늬는 밝은 부분이 아니라 평균 톤에 맞추기. 중간 어두운 얼룩에 맞추면 시선이 덜 걸림. 아크릴은 XF-55, 에나멜은 XF-57로 크림 기를 냄.' },
+    { name: '트래버틴 크림 베이지', hex: '#DDCEBB', family: 'beige', src: '레진 가이드', hot: true,
+      acrylic: [['XF-55', '덱 탄', 8], ['XF-2', '화이트', 4]],
+      enamel: [['XF-2', '화이트', 6], ['XF-57', '버프', 5], ['XF-63', '저먼 그레이', 1]],
+      tip: '줄무늬 트래버틴은 밝은 줄 말고 두 걸음 떨어져 본 평균 베이지 톤에 맞추기. 밝은 줄은 XF-2를 섞어 채색. 모래 입자감은 밝은 알갱이 XF-2 쪽, 어두운 알갱이 베이지(XF-55·XF-57) 쪽으로.' },
+    { name: '스톤 라이트 그레이', hex: '#B1B1B5', family: 'grey', src: '레진 가이드',
+      acrylic: [['XF-66', '라이트 그레이', 9], ['XF-2', '화이트', 3]],
+      enamel: [['XF-2', '화이트', 7], ['XF-63', '저먼 그레이', 5]],
+      tip: '밝은 회색은 화이트가 많아야 함 — 에나멜은 XF-2 7방울에 XF-63 저먼 그레이 5방울만. XF-66처럼 9방울 넣으면 확 어두워짐. 아크릴은 XF-66 9 + XF-2 3.' },
+    { name: '중간 뉴트럴 스톤 그레이', hex: '#797976', family: 'grey', src: '레진 가이드',
+      acrylic: [['XF-66', '라이트 그레이', 6], ['XF-1', '블랙', 4], ['XF-55', '덱 탄', 2]],
+      enamel: [['XF-1', '블랙', 6], ['XF-2', '화이트', 4], ['XF-57', '버프', 1], ['XF-63', '저먼 그레이', 1]],
+      tip: '실측 HEX는 중간 회색(#797976). 아크릴은 XF-66 중심에 XF-1로 톤을 내리고, 에나멜은 XF-1 6 + XF-2 4로 기본 회색을 잡은 뒤 XF-57·XF-63 1방울씩으로 결을 맞춤.' },
+    { name: '스톤 미디엄 그레이', hex: '#939396', family: 'grey', src: '레진 가이드',
+      acrylic: [['XF-66', '라이트 그레이', 11], ['XF-1', '블랙', 1]],
+      enamel: [['XF-63', '저먼 그레이', 7], ['XF-2', '화이트', 5]],
+      tip: '중간 회색은 화이트를 많이 넣으면 뿌옇게 뜸 — 아크릴은 XF-66 11 + XF-1 1, 에나멜은 XF-63 7 + XF-2 5.' },
+    { name: '미드톤 웜 그레이지', hex: '#B5ADA2', family: 'grey', src: '레진 가이드',
+      acrylic: [['XF-55', '덱 탄', 6], ['XF-66', '라이트 그레이', 6]],
+      enamel: [['XF-2', '화이트', 5], ['XF-63', '저먼 그레이', 4], ['XF-57', '버프', 3]],
+      tip: '웜그레이는 베이지를 먼저 깐 뒤 회색을 얹는 느낌으로. 아크릴은 XF-55 6 + XF-66 6, 에나멜은 XF-2 5 + XF-57 3 + XF-63 4. XF-1을 많이 넣으면 시멘트색이 됨. 더 밝은 그레이지는 ‘웜 그레이지’ 참고.' },
+    { name: '쿨그레이 시멘트', hex: '#7C7974', family: 'grey', src: '레진 가이드',
+      acrylic: [['XF-1', '블랙', 5], ['XF-55', '덱 탄', 3], ['XF-66', '라이트 그레이', 3], ['XF-2', '화이트', 1]],
+      enamel: [['XF-1', '블랙', 5], ['XF-2', '화이트', 3], ['XF-57', '버프', 2], ['XF-63', '저먼 그레이', 2]],
+      tip: '실측 HEX가 살짝 따뜻한 회색(#7C7974)이라 베이지를 2~3방울 넣어 톤을 맞춤. 더 차갑게 가려면 베이지(XF-55·XF-57)를 줄이고 회색(XF-66·XF-63)을 늘리기.' },
+    { name: '스톤 다크 그레이', hex: '#6B6B6D', family: 'grey', src: '레진 가이드',
+      acrylic: [['XF-66', '라이트 그레이', 7], ['XF-1', '블랙', 5]],
+      enamel: [['XF-63', '저먼 그레이', 10], ['XF-2', '화이트', 2]],
+      tip: '어두운 타일일수록 자른 단면이 밝으면 티가 남 — 단면 밑까지 빈틈없이 채우고 조금 더 어둡게 맞추기. 에나멜은 XF-63 10방울이 중심.' },
+    { name: '다크 차콜 그레이 (욕실 바닥)', hex: '#53524F', family: 'grey', src: '레진 가이드', hot: true,
+      acrylic: [['XF-1', '블랙', 8], ['XF-55', '덱 탄', 2], ['XF-66', '라이트 그레이', 2]],
+      enamel: [['XF-1', '블랙', 5], ['XF-63', '저먼 그레이', 5], ['XF-57', '버프', 2]],
+      tip: '완전 순블랙은 플라스틱처럼 떠 보임 — 한 톤 밝게 잡은 현무암 먹색(바살티나). 아크릴은 XF-1 8 + XF-55·XF-66 2방울씩, 에나멜은 XF-1 5 + XF-63 5 + XF-57 2.' },
+    { name: '테라조 (도끼다시 패턴)', hex: '#E1DBD0', family: 'beige', src: '레진 가이드',
+      acrylic: [['XF-2', '화이트', 8], ['XF-55', '덱 탄', 4]],
+      enamel: [['XF-2', '화이트', 9], ['XF-57', '버프', 2], ['XF-63', '저먼 그레이', 1]],
+      tip: '큰 돌 알갱이 색이 아니라 면적이 넓은 바탕 배경에 맞추기. 알갱이는 XF-1과 베이지(XF-55·XF-57)로 점 찍기.' },
+    { name: '오크 우드 타일', hex: '#C4A37E', family: 'vivid', src: '레진 가이드', hot: true,
+      acrylic: [['XF-57', '버프', 10], ['XF-1', '블랙', 2]],
+      enamel: [['XF-57', '버프', 10], ['XF-1', '블랙', 2]],
+      tip: 'XF-57 버프 10방울 중심으로 오크의 따뜻한 베이지 갈색. 기본 세트만으로는 노란 기가 약하니 XF-57 한 방울을 빼고 XF-55(아크릴)로 바꿔 보기. 나뭇결 어두운 선에는 XF-57 + XF-1.' },
+    { name: '칼라카타 골드 (비앙코 마블)', hex: '#DFD5C5', family: 'white', src: '레진 가이드',
+      acrylic: [['XF-2', '화이트', 6], ['XF-55', '덱 탄', 6]],
+      enamel: [['XF-2', '화이트', 7], ['XF-57', '버프', 4], ['XF-63', '저먼 그레이', 1]],
+      tip: '칼라카타 골드 바탕은 베이지를 섞은 따뜻한 흰색 — 아크릴 XF-2 6 + XF-55 6, 에나멜 XF-2 7 + XF-57 4 + XF-63 1. 비앙코 마블 결은 XF-66(아크릴)·XF-63(에나멜)을 섞어 아주 가늘게.' },
+
+    // ---- 메지 시뮬레이터 33종 중 중복 정리 후 22종 ----
+    { name: '애쉬 그레이', hex: '#B2AFAA', family: 'grey', src: '메지 시뮬레이터',
+      acrylic: [['XF-2', '화이트', 6], ['XF-1', '블랙', 3], ['XF-55', '덱 탄', 2], ['XF-19', '스카이 그레이', 1]],
+      enamel: [['XF-2', '화이트', 7], ['XF-1', '블랙', 2], ['XF-63', '저먼 그레이', 2], ['XF-57', '버프', 1]],
+      tip: '살짝 따뜻한 회색 — 베이지(XF-55·XF-57) 1~2방울이 포인트. 차갑게 느껴지면 베이지를 빼고 회색을 한 방울 늘리기.' },
+    { name: '웜 베이지', hex: '#D8CBBB', family: 'beige', src: '메지 시뮬레이터',
+      acrylic: [['XF-55', '덱 탄', 8], ['XF-2', '화이트', 4]],
+      enamel: [['XF-2', '화이트', 6], ['XF-57', '버프', 5], ['XF-1', '블랙', 1]],
+      tip: '베이지 중심 배합. 밝은 부분은 XF-2를 한 방울 더하고 어두운 이음매는 베이지를 더함. 프렌치 라임스톤 돌 무늬도 이 바탕 배합.' },
+    { name: '토프 그레이지', hex: '#BCAFA5', family: 'grey', src: '메지 시뮬레이터',
+      acrylic: [['XF-55', '덱 탄', 6], ['XF-2', '화이트', 4], ['XF-1', '블랙', 2]],
+      enamel: [['XF-2', '화이트', 5], ['XF-63', '저먼 그레이', 4], ['XF-57', '버프', 3]],
+      tip: '그레이지는 XF-55·XF-57로 따뜻함을 먼저 깔고 회색 기를 얹음. 에나멜은 XF-63 4방울이 회색 기 담당 — XF-1은 빼도 됨.' },
+    { name: '차콜 슬레이트', hex: '#3B3B3A', family: 'grey', src: '메지 시뮬레이터',
+      acrylic: [['XF-1', '블랙', 10], ['XF-57', '버프', 1], ['XF-66', '라이트 그레이', 1]],
+      enamel: [['XF-1', '블랙', 8], ['XF-63', '저먼 그레이', 3], ['XF-57', '버프', 1]],
+      tip: 'XF-1 중심에 회색 1~3방울로 밝기만 조절. 아크릴은 XF-66 1방울, 에나멜은 XF-63 3방울. 자연스러운 결은 회색으로 가는 선.' },
+    { name: '딥 블랙 포세린', hex: '#1F1F1E', family: 'grey', src: '메지 시뮬레이터',
+      acrylic: [['XF-1', '블랙', 12]],
+      enamel: [['XF-1', '블랙', 12]],
+      tip: '딥 블랙은 XF-1 단독 배합. 광택 차이는 우레탄 마감으로 맞추기.' },
+    { name: '모던 세이지', hex: '#8A9585', family: 'vivid', src: '메지 시뮬레이터', accent: 'XF-58 올리브 그린',
+      acrylic: [['XF-19', '스카이 그레이', 5], ['XF-58', '올리브 그린', 4], ['XF-66', '라이트 그레이', 3]],
+      enamel: [['XF-2', '화이트', 5], ['XF-58', '올리브 그린', 4], ['XF-63', '저먼 그레이', 2], ['XF-1', '블랙', 1]],
+      tip: '보조 1색 필요 — XF-58 올리브 그린 4방울이 초록빛 핵심. 아크릴은 XF-19·XF-66으로 밝은 회색 기를, 에나멜은 XF-2 5방울에 XF-63 2방울로 밝기를 잡음. 회색이 과하면 XF-2를 늘리기.' },
+    { name: '딥 네이비 포세린', hex: '#3B4757', family: 'vivid', src: '메지 시뮬레이터', accent: 'XF-8 플랫 블루',
+      acrylic: [['XF-1', '블랙', 6], ['XF-8', '플랫 블루', 4], ['XF-66', '라이트 그레이', 1], ['XF-19', '스카이 그레이', 1]],
+      enamel: [['XF-63', '저먼 그레이', 7], ['XF-8', '플랫 블루', 3], ['XF-1', '블랙', 2]],
+      tip: '보조 1색 필요 — XF-8 플랫 블루 3~4방울로 파란 기를 넣고 XF-1로 밀도를 잡음. 에나멜은 XF-63 7방울이 어두운 바탕이라 XF-1을 2방울만.' },
+    { name: '비앙코 카라라 (마블 화이트)', hex: '#E4E0D6', family: 'white', src: '메지 시뮬레이터',
+      acrylic: [['XF-2', '화이트', 9], ['XF-55', '덱 탄', 3]],
+      enamel: [['XF-2', '화이트', 9], ['XF-57', '버프', 2], ['XF-63', '저먼 그레이', 1]],
+      tip: '밝은 바탕은 XF-2 9방울 중심. 회색 결은 XF-66(아크릴)·XF-63(에나멜) 소량을 세필붓으로. 더 차가운 카라라는 ‘카라라 쿨 화이트’ 참고.' },
+    { name: '트래버틴 실버', hex: '#BCB9B5', family: 'grey', src: '메지 시뮬레이터',
+      acrylic: [['XF-2', '화이트', 8], ['XF-1', '블랙', 3], ['XF-55', '덱 탄', 1]],
+      enamel: [['XF-2', '화이트', 7], ['XF-63', '저먼 그레이', 4], ['XF-57', '버프', 1]],
+      tip: '실버 그레이지만 약간 따뜻함 — 베이지 1방울로 돌 느낌. 에나멜은 XF-2 7방울 + XF-63 4방울이 기본. 베이지를 늘리면 누래짐.' },
+    { name: '피에트라 그레이', hex: '#70665D', family: 'grey', src: '메지 시뮬레이터',
+      acrylic: [['XF-1', '블랙', 7], ['XF-55', '덱 탄', 5]],
+      enamel: [['XF-1', '블랙', 4], ['XF-57', '버프', 4], ['XF-63', '저먼 그레이', 4]],
+      tip: '짙은 회갈색 — 베이지(XF-55·XF-57)로 갈색 기, XF-1로 깊이. 에나멜은 XF-63 4방울이 회색 기를 받침.' },
+    { name: '네로 마퀴나', hex: '#2C2C2C', family: 'grey', src: '메지 시뮬레이터',
+      acrylic: [['XF-1', '블랙', 11], ['XF-66', '라이트 그레이', 1]],
+      enamel: [['XF-1', '블랙', 10], ['XF-63', '저먼 그레이', 2]],
+      tip: '거의 검정은 XF-1 중심. 아크릴은 XF-66 1방울, 에나멜은 XF-63 2방울로 밝기만 올림. 흰 결은 XF-2를 섞어 아주 가늘게.' },
+    { name: '젤리지 화이트', hex: '#DCD5CB', family: 'white', src: '메지 시뮬레이터',
+      acrylic: [['XF-2', '화이트', 7], ['XF-55', '덱 탄', 4], ['XF-66', '라이트 그레이', 1]],
+      enamel: [['XF-2', '화이트', 9], ['XF-57', '버프', 2], ['XF-1', '블랙', 1]],
+      tip: '손맛 있는 회베이지 — 아크릴은 XF-55 4방울 + XF-66 1방울, 에나멜은 XF-57 2방울 + XF-1 1방울로 톤을 가라앉힘. 유약 요철로 음영이 생기니 밝은 면 기준.' },
+    { name: '젤리지 크림', hex: '#E4D8C4', family: 'white', src: '메지 시뮬레이터',
+      acrylic: [['XF-2', '화이트', 6], ['XF-57', '버프', 4], ['XF-55', '덱 탄', 2]],
+      enamel: [['XF-2', '화이트', 6], ['XF-57', '버프', 6]],
+      tip: '크림빛은 베이지를 6방울까지 — 마감 후 반 톤 어두워지므로 약간 밝게 잡기.' },
+    { name: '젤리지 올리브', hex: '#768364', family: 'vivid', src: '메지 시뮬레이터', accent: 'XF-58 올리브 그린',
+      acrylic: [['XF-58', '올리브 그린', 8], ['XF-2', '화이트', 2], ['XF-66', '라이트 그레이', 2]],
+      enamel: [['XF-58', '올리브 그린', 8], ['XF-2', '화이트', 3], ['XF-63', '저먼 그레이', 1]],
+      tip: '보조 1색 필요 — XF-58 올리브 그린 8방울 주력. 초록이 탁하면 XF-2 1방울로 밝기 조절. 에나멜은 XF-63 1방울로 어두운 기.' },
+    { name: '젤리지 스카이블루', hex: '#A2C0C7', family: 'vivid', src: '메지 시뮬레이터', accent: 'XF-23 라이트 블루',
+      acrylic: [['XF-19', '스카이 그레이', 6], ['XF-2', '화이트', 3], ['XF-23', '라이트 블루', 3]],
+      enamel: [['XF-23', '라이트 블루', 5], ['XF-2', '화이트', 4], ['XF-57', '버프', 3]],
+      tip: '보조 1색 필요 — XF-23 라이트 블루가 핵심. 아크릴은 XF-19 스카이 그레이 6방울 + XF-23 3방울, 에나멜은 XF-23 5방울 + XF-2 4방울 + XF-57 3방울. 청록 기가 부족하면 XF-23을 한 방울 더.' },
+    { name: '젤리지 테라코타', hex: '#A9592B', family: 'vivid', src: '메지 시뮬레이터', accent: 'XF-64 레드 브라운',
+      acrylic: [['XF-64', '레드 브라운', 9], ['XF-57', '버프', 3]],
+      enamel: [['XF-64', '레드 브라운', 9], ['XF-57', '버프', 3]],
+      tip: '보조 1색 필요 — XF-64 레드 브라운 9방울 주력 + XF-57 3방울. 기본 세트만으로는 주황 기가 아쉬우니 XF-57을 줄이고 XF-64를 늘려 보기.' },
+    { name: '웜 그레이지 (신축·리모델링 최다)', hex: '#C6BCB1', family: 'beige', src: '메지 시뮬레이터', hot: true,
+      acrylic: [['XF-55', '덱 탄', 5], ['XF-66', '라이트 그레이', 4], ['XF-2', '화이트', 3]],
+      enamel: [['XF-2', '화이트', 6], ['XF-57', '버프', 3], ['XF-63', '저먼 그레이', 3]],
+      tip: '그레이지 — 아크릴은 XF-55 5방울로 베이지를 먼저, XF-66 4방울로 회색 기를 얹음. 에나멜은 XF-2 6방울 + XF-57 3방울 + XF-63 3방울. 신축·리모델링 현장에서 가장 자주 보는 톤.' },
+    { name: '그레이 테라조', hex: '#C1C1BE', family: 'grey', src: '메지 시뮬레이터',
+      acrylic: [['XF-66', '라이트 그레이', 6], ['XF-2', '화이트', 5], ['XF-55', '덱 탄', 1]],
+      enamel: [['XF-2', '화이트', 9], ['XF-1', '블랙', 2], ['XF-63', '저먼 그레이', 1]],
+      tip: '중성 그레이 바탕 — 돌 조각은 XF-1 + XF-66(아크릴)·XF-63(에나멜)으로 점 찍기.' },
+    { name: '테라코타 클레이', hex: '#B88164', family: 'vivid', src: '메지 시뮬레이터', accent: 'XF-64 레드 브라운',
+      acrylic: [['XF-57', '버프', 6], ['XF-64', '레드 브라운', 6]],
+      enamel: [['XF-57', '버프', 6], ['XF-64', '레드 브라운', 6]],
+      tip: '보조 1색 필요 — XF-64 레드 브라운 6 + XF-57 6. 분홍·주황 기가 부족하면 XF-64 비중을 늘리기.' },
+    { name: '애쉬 우드 포세린', hex: '#D9CAB6', family: 'vivid', src: '메지 시뮬레이터',
+      acrylic: [['XF-55', '덱 탄', 8], ['XF-2', '화이트', 4]],
+      enamel: [['XF-57', '버프', 6], ['XF-2', '화이트', 5], ['XF-63', '저먼 그레이', 1]],
+      tip: '밝은 나무톤 — 아크릴 XF-55 8 + XF-2 4, 에나멜 XF-57 6 + XF-2 5 + XF-63 1. 나뭇결 어두운 선에는 베이지 + XF-1.' },
+    { name: '딥 월넛 우드', hex: '#5D4433', family: 'vivid', src: '메지 시뮬레이터',
+      acrylic: [['XF-1', '블랙', 9], ['XF-57', '버프', 3]],
+      enamel: [['XF-1', '블랙', 9], ['XF-57', '버프', 3]],
+      tip: '짙은 월넛 — XF-1 9 + XF-57 3. 기본 세트만으로는 붉은 기가 약하니 XF-57 한 방울을 XF-55로 바꿔 보기(아크릴). 결 방향으로 채색.' },
+    { name: '유광 서브웨이 화이트', hex: '#EDECEA', family: 'white', src: '메지 시뮬레이터',
+      acrylic: [['XF-2', '화이트', 11], ['XF-19', '스카이 그레이', 1]],
+      enamel: [['XF-2', '화이트', 12]],
+      tip: '거의 순백 — 아크릴은 XF-2 11 + XF-19 1, 에나멜은 XF-2 12방울. 스태츄아리오 같은 쿨 화이트 마블도 이 배합. 유광은 얼룩이 도드라지니 얇게 여러 번.' },
+
+    // ---- 현장 다빈도 보강 4종 (대중 타일) ----
+    { name: '순백 무광 화이트 (600각 기본)', hex: '#F0EFEC', family: 'white', src: '현장 보강', hot: true,
+      acrylic: [['XF-2', '화이트', 12]],
+      enamel: [['XF-2', '화이트', 12]],
+      tip: '600각 무광 순백의 기본. XF-2만 12방울로 누런 기 없이 깨끗한 흰색. 마감하면 반 톤 어두워지므로 이것보다 살짝 밝게 시작.' },
+    { name: '카라라 쿨 화이트 (화이트 마블)', hex: '#E8E7E4', family: 'white', src: '현장 보강', hot: true,
+      acrylic: [['XF-2', '화이트', 10], ['XF-19', '스카이 그레이', 2]],
+      enamel: [['XF-2', '화이트', 11], ['XF-63', '저먼 그레이', 1]],
+      tip: '푸른 기가 도는 쿨 화이트 카라라 바탕 — 아크릴은 XF-19 2방울, 에나멜은 XF-63 1방울. 회색 결은 XF-66·XF-63 + XF-1을 섞어 세필붓으로 아주 가늘게.' },
+    { name: '콘크리트 스톤 그레이 (시멘트 600각)', hex: '#9C9A96', family: 'grey', src: '현장 보강', hot: true,
+      acrylic: [['XF-2', '화이트', 5], ['XF-1', '블랙', 4], ['XF-66', '라이트 그레이', 2], ['XF-57', '버프', 1]],
+      enamel: [['XF-2', '화이트', 6], ['XF-1', '블랙', 4], ['XF-57', '버프', 1], ['XF-63', '저먼 그레이', 1]],
+      tip: '시멘트 600각 대표 중간 회색 — 살짝 따뜻하게 돌 질감이 나도록 베이지 1방울. 더 차갑게 가려면 베이지를 빼고 회색(XF-66·XF-63)을 1방울 늘리기.' },
+    { name: '모카 우드 타일', hex: '#8C6B50', family: 'vivid', src: '현장 보강', hot: true,
+      acrylic: [['XF-1', '블랙', 6], ['XF-57', '버프', 6]],
+      enamel: [['XF-1', '블랙', 6], ['XF-57', '버프', 6]],
+      tip: '오크보다 어두운 모카 브라운 — XF-57 6 + XF-1 6. 기본 세트만으로는 붉은 기가 아쉬우니 XF-57 한 방울을 XF-55로 바꿔 보기(아크릴). 결 방향으로 채색.' }
+  ];
+
+  var colorState = { family: 'all', query: '' };
+  var colorGrid = document.getElementById('color-grid');
+  var colorCount = document.getElementById('color-count');
+  var colorSearch = document.getElementById('color-search');
+  var familyBtns = Array.prototype.slice.call(document.querySelectorAll('.filter-chip[data-family]'));
+
+  function escHtml(s) {
+    return String(s).replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
+  }
+
+  function dropsHtml(drops) {
+    return drops.map(function (d) {
+      return '<span class="drop"><b>' + escHtml(d[0]) + '</b> ' + escHtml(d[1]) + ' <strong>' + d[2] + '방울</strong></span>';
+    }).join('<span class="plus">+</span>');
+  }
+
+  function recipeHtml(kind, drops, withHelper) {
+    var sum = drops.reduce(function (a, d) { return a + d[2]; }, 0);
+    var isAcrylic = kind === 'acrylic';
+    var name = isAcrylic ? '💧 아크릴 6색 배합' : '🛢️ 에나멜 4색 배합';
+    return '' +
+      '<div class="recipe recipe-' + kind + '" data-recipe="' + kind + '">' +
+        '<p class="recipe-head"><span class="recipe-name">' + name + '</span><span class="recipe-sum">1단계 색상 조색 · ' + sum + '방울' + (withHelper ? ' · 보조 1색 포함' : '') + '</span></p>' +
+        '<p class="drops">' + dropsHtml(drops) + '</p>' +
+      '</div>';
+  }
+
+  function tileCardHtml(t) {
+    var isAccent = !!t.accent;
+    return '' +
+      '<article class="card tcard" data-tile="' + escHtml(t.name) + '">' +
+        '<div class="tcard-top">' +
+          '<span class="swatch" style="background:' + escHtml(t.hex) + '" aria-hidden="true"></span>' +
+          '<div class="tcard-titles">' +
+            '<div class="tcard-name-row"><h3>' + escHtml(t.name) + '</h3>' + (t.hot ? '<span class="hot-badge">현장 다빈도</span>' : '') + '</div>' +
+            '<p class="tcard-meta"><span>' + escHtml(t.hex) + '</span> · <span>' + escHtml(t.src) + '</span> · <span>' + escHtml(FAMILY_LABEL[t.family]) + '</span></p>' +
+          '</div>' +
+        '</div>' +
+        '<div class="tmix' + (isAccent ? ' tmix-accent' : '') + '">' +
+          (isAccent ? '<p class="accent-line"><span class="st st-bad">보조 1색 필요</span>추가 보조색 — <b>' + escHtml(t.accent) + '</b></p>' : '') +
+          recipeHtml('acrylic', t.acrylic, isAccent) +
+          recipeHtml('enamel', t.enamel, isAccent) +
+          '<p class="thin-line"><b>2단계 신너 희석 · 💧 아크릴</b> X-20A — 완성 도료 10방울에 3~5방울(붓) / 10방울(에어브러시) · 5~10분 건조 · 우레탄 궁합 좋음</p>' +
+          '<p class="thin-line"><b>2단계 신너 희석 · 🛢️ 에나멜</b> X-20 — 완성 도료 10방울에 3~5방울(붓) / 10방울(에어브러시) · 완전 건조 12~24시간 · 우레탄 직후 리프팅 주의</p>' +
+        '</div>' +
+        '<p class="ttip"><b>조색 팁</b> — ' + escHtml(t.tip) + '</p>' +
+        '<p class="tone-line">마감 후 반 톤 어두워짐 — 타일보다 살짝 밝게 조색</p>' +
+      '</article>';
+  }
+
+  function renderColors() {
+    var q = colorState.query;
+    var fam = colorState.family;
+    var list = TILE_COLORS.filter(function (t) {
+      if (fam === 'hot') { if (!t.hot) return false; }
+      else if (fam !== 'all' && t.family !== fam) return false;
+      if (!q) return true;
+      var paintHay = t.acrylic.concat(t.enamel).map(function (d) { return d[0] + ' ' + d[1]; }).join(' ');
+      var hay = (t.name + ' ' + t.hex + ' ' + FAMILY_LABEL[t.family] + ' ' + t.tip + ' ' + paintHay + ' ' + (t.accent || '') + (t.hot ? ' 현장 다빈도 대중 인기' : '')).toLowerCase();
+      return hay.indexOf(q) !== -1;
+    });
+    colorCount.textContent = list.length + '종 표시 · 전체 ' + TILE_COLORS.length + '종';
+    if (!list.length) {
+      colorGrid.innerHTML = '<p class="color-empty">조건에 맞는 타일이 없음. 검색어나 계열 필터를 바꿔 보세요.</p>';
+      return;
+    }
+    colorGrid.innerHTML = list.map(tileCardHtml).join('');
+  }
+
+  familyBtns.forEach(function (b) {
+    b.addEventListener('click', function () {
+      colorState.family = b.getAttribute('data-family');
+      familyBtns.forEach(function (x) {
+        x.setAttribute('aria-pressed', x === b ? 'true' : 'false');
+      });
+      renderColors();
+    });
+  });
+  colorSearch.addEventListener('input', function () {
+    colorState.query = colorSearch.value.trim().toLowerCase();
+    renderColors();
+  });
+  renderColors();
+})();
+</script>
+</body>
+</html>
