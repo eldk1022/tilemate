@@ -604,6 +604,9 @@
       gap: 10px;
       margin-top: 14px;
     }
+    @media (max-width: 640px) {
+      .inquiry-btns { grid-template-columns: 1fr; }
+    }
 
     /* Bottom Dock */
     .bottom-dock {
@@ -622,8 +625,12 @@
       max-width: 1080px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1.6fr;
+      grid-template-columns: 1fr 1.5fr;
       gap: 10px;
+    }
+    .bottom-dock-inner .btn-sm {
+      padding: 0 10px;
+      font-size: 0.85rem;
     }
 
     /* Lightbox */
@@ -981,7 +988,7 @@
   <div class="bottom-dock">
     <div class="bottom-dock-inner">
       <a class="btn btn-ghost btn-sm" style="min-height:44px;" href="tel:01026137989">전화 문의</a>
-      <a class="btn btn-accent btn-sm" style="min-height:44px;" href="https://open.kakao.com/o/sz0rdg2i">카톡으로 견적, 협업 문의</a>
+      <a class="btn btn-accent btn-sm" style="min-height:44px;" href="https://open.kakao.com/o/sz0rdg2i">카톡 견적·협업 문의</a>
     </div>
   </div>
 
