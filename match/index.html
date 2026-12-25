@@ -423,6 +423,45 @@
 
     .saved-card-share[hidden] { display: none; }
 
+    /* 인앱 브라우저(인스타·카톡·네이버·페북·라인) 저장 안내 */
+    .inapp-save-notice {
+      display: flex;
+      flex-direction: column;
+      gap: 8px;
+      padding: 10px 12px;
+      border: 1px solid var(--accent);
+      border-radius: 5px;
+      background: var(--accent-bg);
+      color: var(--text);
+    }
+
+    .inapp-save-notice[hidden] { display: none; }
+
+    .inapp-save-notice-text {
+      margin: 0;
+      font-size: 0.76rem;
+      line-height: 1.5;
+      font-weight: 600;
+      text-align: center;
+      overflow-wrap: anywhere;
+    }
+
+    .inapp-open-browser {
+      display: inline-flex;
+      align-items: center;
+      justify-content: center;
+      min-height: 42px;
+      padding: 0 14px;
+      border-radius: 4px;
+      background: var(--accent);
+      color: #ffffff;
+      font-size: 0.8rem;
+      font-weight: 700;
+      text-align: center;
+    }
+
+    .inapp-open-browser[hidden] { display: none; }
+
     /* Real-time Advice Comment Box — 조합 판정 배지 + 시공 팁 */
     .advice-box {
       padding: 11px 14px 12px;
@@ -1584,6 +1623,10 @@
           <span class="save-card-status" id="saveCardStatus" role="status" aria-live="polite">품명 · 타일 · 메지가 한 장에 담긴 이미지로 저장돼요</span>
           <div class="saved-card-preview" id="savedCardPreviewWrap" hidden>
             <img id="savedCardPreview" alt="품명 · 타일 · 메지 조합 이미지 (길게 눌러 갤러리에 저장)" />
+            <div class="inapp-save-notice" id="inAppSaveNotice" hidden>
+              <p class="inapp-save-notice-text" id="inAppSaveNoticeText">인스타·카톡 안에서는 보안상 사진 저장이 막혀 있어요. 아래 버튼으로 외부 브라우저에서 열거나, 오른쪽 위 ⋮ → '외부 브라우저로 열기'를 눌러 저장해 주세요.</p>
+              <a class="inapp-open-browser" id="inAppOpenBrowser" href="#" hidden>크롬(Chrome)으로 열기</a>
+            </div>
             <p class="saved-card-guide">위 이미지를 길게 눌러 갤러리에 바로 저장하거나 공유할 수 있어요</p>
             <div class="saved-card-links">
               <a class="saved-card-link" id="savedCardDownload" href="#" download="tilemate-match-card.png" role="button">이미지 다시 다운로드</a>
@@ -4239,6 +4282,53 @@
       a.remove();
     }
 
+    // 인스타그램·카카오톡·네이버·페이스북·라인 인앱 브라우저 감지
+    function isInAppBrowser() {
+      return /Instagram|KAKAOTALK|NAVER|FBAN|FBAV|Line/i.test(navigator.userAgent || '');
+    }
+    function isAndroidUA() {
+      return /Android/i.test(navigator.userAgent || '');
+    }
+    function isIOSUA() {
+      return /iPhone|iPad|iPod/i.test(navigator.userAgent || '');
+    }
+
+    const IN_APP_NOTICE_ANDROID = "인스타·카톡 안에서는 보안상 사진 저장이 막혀 있어요. 아래 버튼으로 외부 브라우저에서 열거나, 오른쪽 위 ⋮ → '외부 브라우저로 열기'를 눌러 저장해 주세요.";
+    const IN_APP_NOTICE_IOS = "인스타·카톡 안에서는 보안상 사진 저장이 막혀 있어요. 오른쪽 아래/위 공유 아이콘 → 'Safari로 열기'를 눌러 저장해 주세요.";
+    const IN_APP_NOTICE_ETC = "인스타·카톡 안에서는 보안상 사진 저장이 막혀 있어요. 오른쪽 위 ⋮ → '외부 브라우저로 열기'를 눌러 저장해 주세요.";
+
+    function buildChromeIntentUrl() {
+      const host = location.host || 'tilemate.co.kr';
+      const path = (location.pathname || '/match/') + (location.search || '');
+      return 'intent://' + host + path + '#Intent;scheme=https;package=com.android.chrome;end';
+    }
+
+    function showInAppSaveNotice() {
+      const notice = document.getElementById('inAppSaveNotice');
+      const text = document.getElementById('inAppSaveNoticeText');
+      const openBtn = document.getElementById('inAppOpenBrowser');
+      if (!notice) return;
+      if (isAndroidUA()) {
+        if (text) text.textContent = IN_APP_NOTICE_ANDROID;
+        if (openBtn) {
+          openBtn.href = buildChromeIntentUrl();
+          openBtn.hidden = false;
+        }
+      } else if (isIOSUA()) {
+        if (text) text.textContent = IN_APP_NOTICE_IOS;
+        if (openBtn) openBtn.hidden = true;
+      } else {
+        if (text) text.textContent = IN_APP_NOTICE_ETC;
+        if (openBtn) openBtn.hidden = true;
+      }
+      notice.hidden = false;
+    }
+
+    function hideInAppSaveNotice() {
+      const notice = document.getElementById('inAppSaveNotice');
+      if (notice) notice.hidden = true;
+    }
+
     // 3중 안전장치:
     // ① 클릭 핸들러 안에서 동기적으로 캔버스 생성 + toDataURL (toBlob 비동기 콜백은 웹뷰에서 제스처가 끊겨 차단됨)
     // ② data: URL 로 <a download> 를 같은 제스처 안에서 즉시 클릭
@@ -4267,6 +4357,47 @@
           try { lastCardBlobUrl = URL.createObjectURL(lastCardFile); } catch (e) { lastCardBlobUrl = ''; }
         }
         const dlHref = lastCardBlobUrl || dataUrl;
+
+        // 인앱 브라우저(인스타·카톡·네이버·페북·라인)는 blob:/data: 다운로드를 막으므로
+        // 공유 시트 시도 → 외부 브라우저(크롬/사파리) 열기 안내로 우회한다.
+        if (isInAppBrowser()) {
+          if (preview) preview.src = dataUrl;
+          if (link) link.href = dlHref;
+          if (wrap) wrap.hidden = false;
+          if (shareBtn) shareBtn.hidden = !canShareCardFile(lastCardFile);
+          showInAppSaveNotice();
+          let shared = false;
+          if (canShareCardFile(lastCardFile)) {
+            try {
+              const shareResult = navigator.share({
+                files: [lastCardFile],
+                title: '타일메이트 조합 이미지'
+              });
+              shared = true;
+              if (shareResult && typeof shareResult.then === 'function') {
+                shareResult.then(() => {
+                  setSaveStatus('공유 시트로 보냈어요', true);
+                }).catch((shareErr) => {
+                  if (shareErr && shareErr.name === 'AbortError') {
+                    setSaveStatus('공유를 취소했어요 · 아래 버튼으로 외부 브라우저에서 저장해 주세요', false);
+                  } else {
+                    setSaveStatus('공유 시트를 열지 못했어요 · 아래 버튼으로 외부 브라우저에서 저장해 주세요', false);
+                  }
+                });
+              } else {
+                setSaveStatus('공유 시트로 보냈어요', true);
+              }
+            } catch (shareErr) {
+              shared = false;
+            }
+          }
+          if (!shared) {
+            setSaveStatus('인앱 브라우저에서는 사진 저장이 막혀 있어요 · 아래 안내를 확인해 주세요', false);
+          }
+          return;
+        }
+
+        hideInAppSaveNotice();
 
         // 즉시 다운로드 시도 (blob: URL로 안드로이드 웹뷰 공유 시트/다운로드 호환성 확보)
         try { triggerCardDownload(dlHref); } catch (dlErr) {}
