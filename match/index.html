@@ -2936,6 +2936,10 @@
 
       syncPhotoUI();
       drawAll();
+
+      // 인앱 브라우저 안내의 크롬 열기 버튼이 보이는 중이면 현재 선택 상태로 링크를 갱신
+      const inAppOpenBtn = document.getElementById('inAppOpenBrowser');
+      if (inAppOpenBtn && !inAppOpenBtn.hidden) inAppOpenBtn.href = buildChromeIntentUrl();
     }
 
     /* ===== 타일 품명 표시 · 한 장 조합 이미지 저장 ===== */
@@ -4297,10 +4301,149 @@
     const IN_APP_NOTICE_IOS = "인스타·카톡 안에서는 보안상 사진 저장이 막혀 있어요. 오른쪽 아래/위 공유 아이콘 → 'Safari로 열기'를 눌러 저장해 주세요.";
     const IN_APP_NOTICE_ETC = "인스타·카톡 안에서는 보안상 사진 저장이 막혀 있어요. 오른쪽 위 ⋮ → '외부 브라우저로 열기'를 눌러 저장해 주세요.";
 
+    /* ===== 선택 상태 URL 쿼리 인코딩 · 복원 (인앱 브라우저 → 크롬 열기 시 유지) ===== */
+    const MATCH_QUERY_STATE_KEYS = ['m', 't', 'sc', 'sz', 'pt', 'or', 'gb', 'gc', 'gx', 'gp', 'pn'];
+
+    function findGroutByCode(brand, code) {
+      return (GROUT_PALETTES[brand] || []).find(it => it.code === code) || null;
+    }
+
+    function hex6(v) {
+      const h = String(v || '').trim().replace('#', '').toLowerCase();
+      return /^[0-9a-f]{6}$/.test(h) ? h : '';
+    }
+
+    // 현재 state 를 짧고 읽기 쉬운 쿼리 파라미터로 직렬화한다.
+    // m=모드(p 사진 타일 / s 직접 색), t=타일 키, sc=직접 색, sz=규격, pt=배열, or=v(세로),
+    // gb=메지 브랜드(m 마페이), gc=메지 코드, gx=직접 조색, gp=간격, pn=품명
+    // v=2 같은 상태 외 파라미터는 그대로 보존하고 상태 키만 새 값으로 교체한다.
+    function encodeMatchStateToQuery() {
+      const params = new URLSearchParams();
+      try {
+        const cur = new URLSearchParams(location.search || '');
+        cur.forEach((value, key) => {
+          if (!MATCH_QUERY_STATE_KEYS.includes(key)) params.set(key, value);
+        });
+      } catch (err) {}
+
+      if (state.mode !== 'upload') params.set('m', state.mode === 'solid' ? 's' : 'p');
+      if (state.mode === 'solid') {
+        const sc = hex6(state.solidColor);
+        if (sc) params.set('sc', sc);
+      } else if (state.texKey) {
+        params.set('t', state.texKey);
+      }
+      if (state.size) params.set('sz', state.size);
+      if (state.pattern) params.set('pt', state.pattern);
+      if (state.orient === 'vertical') params.set('or', 'v');
+      if (state.groutBrand === 'mapei') params.set('gb', 'm');
+      const groutHit = (GROUT_PALETTES[state.groutBrand] || []).find(it => it.name === state.groutName);
+      if (groutHit) {
+        params.set('gc', groutHit.code);
+      } else {
+        const gx = hex6(state.groutColor);
+        if (gx) params.set('gx', gx);
+      }
+      const gapNum = parseFloat(state.gap);
+      if (isFinite(gapNum)) params.set('gp', clampNum(gapNum, 1, 5).toFixed(1));
+      const pn = getProductName();
+      if (pn) params.set('pn', pn);
+      return params.toString();
+    }
+
+    // 페이지 로드 시 URL 쿼리에 담긴 선택 상태를 state 로 복원한다. (renderGroutSwatches/updateUI 호출 전에 실행)
+    function restoreMatchStateFromQuery() {
+      let params;
+      try { params = new URLSearchParams(location.search || ''); } catch (err) { return false; }
+      if (!MATCH_QUERY_STATE_KEYS.some(k => params.has(k))) return false;
+
+      try {
+        const m = params.get('m');
+        const sc = hex6(params.get('sc'));
+        if (m === 's' && sc) {
+          state.mode = 'solid';
+          state.texKey = 'stone';
+          state.isZellige = false;
+          state.solidColor = '#' + sc;
+          state.tileName = '직접 고른 타일 (#' + sc.toUpperCase() + ')';
+          const picker = document.getElementById('tilePicker');
+          if (picker) picker.value = '#' + sc;
+        } else {
+          state.mode = 'photo';
+          const t = params.get('t');
+          if (t && Object.prototype.hasOwnProperty.call(TILE_META, t)) {
+            const btn = document.querySelector('#texGrid .tex-btn[data-tex="' + t + '"]');
+            state.texKey = t;
+            if (btn) {
+              state.tileName = btn.dataset.name || state.tileName;
+              state.isZellige = btn.dataset.zellige === '1';
+            } else {
+              state.isZellige = /^zellige_/.test(t);
+            }
+          }
+        }
+
+        const sz = params.get('sz');
+        if (sz && document.querySelector('#sizeChips .chip[data-size="' + sz + '"]')) state.size = sz;
+        if (state.isZellige) state.size = '100x100';
+
+        const pt = params.get('pt');
+        if (pt) {
+          const pchip = Array.from(document.querySelectorAll('#patternChips .chip')).find(c => c.dataset.pattern === pt);
+          if (pchip && !(state.isZellige && pt === 'herringbone')) {
+            state.pattern = pt;
+            state.patternName = pchip.dataset.pname || state.patternName;
+          }
+        }
+
+        const or = params.get('or');
+        if (or === 'v') state.orient = 'vertical';
+        else if (or !== null) state.orient = 'horizontal';
+
+        const gb = params.get('gb');
+        if (gb === 'm' || gb === 'mapei') state.groutBrand = 'mapei';
+        else if (gb === 'a' || gb === 'ardex') state.groutBrand = 'ardex';
+
+        const gc = params.get('gc');
+        const gx = hex6(params.get('gx'));
+        if (gc) {
+          const hit = findGroutByCode(state.groutBrand, gc);
+          if (hit) {
+            state.groutName = hit.name;
+            state.groutColor = hit.color;
+          }
+        } else if (gx) {
+          state.groutColor = '#' + gx;
+          state.groutName = '조색 메지 (#' + gx.toUpperCase() + ')';
+        } else if (gb) {
+          const first = (GROUT_PALETTES[state.groutBrand] || [])[0];
+          if (first) {
+            state.groutName = first.name;
+            state.groutColor = first.color;
+          }
+        }
+
+        const gp = parseFloat(params.get('gp'));
+        if (isFinite(gp)) state.gap = clampNum(Math.round(gp * 10) / 10, 1, 5);
+
+        const pn = params.get('pn');
+        if (pn !== null) {
+          const cleanPn = String(pn).slice(0, 40);
+          state.productName = cleanPn;
+          const input = document.getElementById('tileProductInput');
+          if (input) input.value = cleanPn;
+        }
+        return true;
+      } catch (err) {
+        return false;
+      }
+    }
+
     function buildChromeIntentUrl() {
       const host = location.host || 'tilemate.co.kr';
-      const path = (location.pathname || '/match/') + (location.search || '');
-      return 'intent://' + host + path + '#Intent;scheme=https;package=com.android.chrome;end';
+      const path = location.pathname || '/match/';
+      const qs = encodeMatchStateToQuery();
+      return 'intent://' + host + path + (qs ? ('?' + qs) : '') + '#Intent;scheme=https;package=com.android.chrome;end';
     }
 
     function showInAppSaveNotice() {
@@ -4442,6 +4585,7 @@
       drawAll();
       if (state.customPhoto && (state.extractMode === 'pick' || state.extractMode === 'crop')) drawExtractPreview();
     });
+    restoreMatchStateFromQuery();
     renderGroutSwatches();
     updateUI();
   </script>
