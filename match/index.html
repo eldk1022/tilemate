@@ -1586,7 +1586,7 @@
             <img id="savedCardPreview" alt="품명 · 타일 · 메지 조합 이미지 (길게 눌러 갤러리에 저장)" />
             <p class="saved-card-guide">위 이미지를 길게 눌러 갤러리에 바로 저장하거나 공유할 수 있어요</p>
             <div class="saved-card-links">
-              <a class="saved-card-link" id="savedCardDownload" href="#" download="tilemate-match-조합.png" role="button">이미지 다시 다운로드</a>
+              <a class="saved-card-link" id="savedCardDownload" href="#" download="tilemate-match-card.png" role="button">이미지 다시 다운로드</a>
               <button class="saved-card-share" id="shareCardBtn" type="button" hidden>공유 시트로 보내기</button>
             </div>
           </div>
@@ -1914,6 +1914,7 @@
     </div>
   </div>
 
+  <script src="tex-data.js"></script>
   <script>
     const TILE_META = {
       solid_grey: { luma: 158 },
@@ -2093,7 +2094,7 @@
     Object.keys(TILE_META).forEach(key => {
       const img = new Image();
       img.onload = () => drawAll();
-      img.src = `tex/${key}.jpg`;
+      img.src = (window.TILE_TEX_DATA && window.TILE_TEX_DATA[key]) || `tex/${key}.jpg`;
       textures[key] = img;
     });
 
@@ -4189,9 +4190,10 @@
     }
 
     const SAVE_CARD_HINT = '품명 · 타일 · 메지가 한 장에 담긴 이미지로 저장돼요';
-    const SAVE_CARD_FILE = 'tilemate-match-조합.png';
+    const SAVE_CARD_FILE = 'tilemate-match-card.png';
     let saveCardTimer = null;
     let lastCardDataUrl = '';
+    let lastCardBlobUrl = '';
     let lastCardFile = null;
 
     function setSaveStatus(msg, ok) {
@@ -4257,16 +4259,24 @@
         }
         lastCardDataUrl = dataUrl;
         try { lastCardFile = dataUrlToFile(dataUrl, SAVE_CARD_FILE); } catch (err) { lastCardFile = null; }
+        if (lastCardBlobUrl) {
+          try { URL.revokeObjectURL(lastCardBlobUrl); } catch (e) {}
+          lastCardBlobUrl = '';
+        }
+        if (lastCardFile) {
+          try { lastCardBlobUrl = URL.createObjectURL(lastCardFile); } catch (e) { lastCardBlobUrl = ''; }
+        }
+        const dlHref = lastCardBlobUrl || dataUrl;
 
-        // 즉시 다운로드 시도 (예외가 나더라도 아래 미리보기 이미지는 반드시 띄움)
-        try { triggerCardDownload(dataUrl); } catch (dlErr) {}
+        // 즉시 다운로드 시도 (blob: URL로 안드로이드 웹뷰 공유 시트/다운로드 호환성 확보)
+        try { triggerCardDownload(dlHref); } catch (dlErr) {}
 
         // 웹뷰·모바일 어떤 환경에서도 저장할 수 있는 미리보기 패널
         if (preview) preview.src = dataUrl;
-        if (link) link.href = dataUrl;
+        if (link) link.href = dlHref;
         if (wrap) wrap.hidden = false;
         if (shareBtn) shareBtn.hidden = !canShareCardFile(lastCardFile);
-        setSaveStatus('이미지를 만들었어요 · 저장이 안 되면 아래 이미지를 길게 눌러 주세요', true);
+        setSaveStatus('이미지를 만들었어요 · 저장/공유 시트가 안 뜨면 아래 버튼을 눌러 주세요', true);
       } catch (err) {
         const msg = err && err.name ? ` (${err.name})` : '';
         if (status) setSaveStatus(`이미지 저장에 실패했어요${msg}. 다시 한 번 눌러 주세요.`, false);
