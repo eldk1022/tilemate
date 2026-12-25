@@ -11,74 +11,56 @@
   <meta property="og:description" content="수입·대형 포세린 타일 전문 시공 | 도면 검토부터 선발주 치수 안내, 공정 조율까지 책임 시공" />
   <meta property="og:url" content="https://tilemate.co.kr/" />
   <meta property="og:image" content="https://tilemate.co.kr/img/hero_bath.jpg" />
+  <meta name="description" content="수입·대형 포세린 타일 전문 시공 | 도면 검토부터 선발주 치수 안내, 공정 조율까지 책임 시공" />
   <style>
-    /*
-     * Three materials this page could be:
-     * 1. An anthracite porcelain tile sample board with brass inlays & 1px grout lines (CHOSEN)
-     * 2. A rolled white architectural blueprint on a drafting table
-     * 3. A warm travertine showroom wall with recessed linear LED lighting
-     *
-     * Chosen: Anthracite Slate & Warm Porcelain Architectural Showroom (#121211 ground,
-     * #1B1B19 slate surface, #EAE6DF warm porcelain text, #C6A676 matte brass accent),
-     * structured by 1px hairline grout-line grids and drafting crosshairs (+).
-     */
-
     :root {
       --bg: #f3f1ec;
       --surface: #ffffff;
       --surface-2: #f7f5f0;
-      --line: rgba(24, 22, 19, 0.09);
-      --line-strong: rgba(24, 22, 19, 0.18);
-      --text: #1c1a17;
-      --text-muted: #666159;
+      --ink: #1c1a17;
+      --ink-soft: #666159;
+      --ink-faint: #8c857b;
       --accent: #9e7945;
       --accent-dark: #ffffff;
-      --font-display: 'Hahmlet', 'Pretendard', serif;
-      --font-sans: 'Pretendard', -apple-system, BlinkMacSystemFont, sans-serif;
-      --font-mono: 'JetBrains Mono', monospace;
+      --line: rgba(24, 22, 19, 0.09);
+      --line-strong: rgba(24, 22, 19, 0.18);
+      --ease: cubic-bezier(0.16, 1, 0.3, 1);
+      --font: 'Pretendard', -apple-system, BlinkMacSystemFont, 'Apple SD Gothic Neo', 'Noto Sans KR', sans-serif;
     }
 
-    * {
-      box-sizing: border-box;
-      -webkit-tap-highlight-color: transparent;
-    }
+    * { box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
 
     html {
       scroll-behavior: smooth;
       background: var(--bg);
-      color: var(--text);
-      font-family: var(--font-sans);
+      color: var(--ink);
+      font-family: var(--font);
       font-size: 16px;
-      line-height: 1.55;
+      line-height: 1.58;
     }
 
     body {
       margin: 0;
       padding: 0 0 calc(84px + env(safe-area-inset-bottom)) 0;
       background: var(--bg);
-      color: var(--text);
+      color: var(--ink);
       overflow-x: hidden;
+      -webkit-font-smoothing: antialiased;
     }
 
-    a {
-      color: inherit;
-      text-decoration: none;
-    }
+    a { color: inherit; text-decoration: none; }
+    img { display: block; max-width: 100%; }
+    button { font-family: inherit; }
 
-    img {
-      display: block;
-      max-width: 100%;
-    }
-
-    .container {
+    .wrap {
       width: 100%;
       max-width: 1080px;
       margin: 0 auto;
       padding: 0 20px;
     }
 
-    /* Sticky Top Bar */
-    .topbar {
+    /* Header */
+    .header {
       position: sticky;
       top: 0;
       z-index: 40;
@@ -88,442 +70,369 @@
       border-bottom: 1px solid var(--line);
     }
 
-    .topbar-inner {
+    .header-inner {
       display: flex;
       align-items: center;
       justify-content: space-between;
       min-height: 58px;
-      padding: 8px 0;
       gap: 10px;
-      flex-wrap: wrap;
     }
 
     .brand {
-      display: flex;
+      display: inline-flex;
       align-items: baseline;
       gap: 8px;
       white-space: nowrap;
       flex-shrink: 0;
     }
 
-    .brand-logo {
-      display: inline-flex;
-      align-items: center;
-      font-family: var(--font-sans);
+    .brand-mark {
       font-weight: 900;
       font-size: 1.05rem;
       letter-spacing: 0.03em;
-      white-space: nowrap;
       line-height: 1;
     }
-    .brand-logo .t { color: #0f172a; }
-    .brand-logo .m { color: #0052cc; }
-    .brand-kor {
-      font-family: var(--font-sans);
-      font-weight: 600;
+    .brand-mark .t { color: #0f172a; }
+    .brand-mark .m { color: #0052cc; }
+    .brand-sub {
       font-size: 0.78rem;
-      color: var(--text-muted);
-      letter-spacing: 0.02em;
-      white-space: nowrap;
+      font-weight: 600;
+      color: var(--ink-soft);
     }
 
-    .topbar-actions {
+    .nav {
       display: flex;
       align-items: center;
       gap: 6px;
-      flex-wrap: nowrap;
     }
 
-    .topbar-actions a {
-      white-space: nowrap;
-    }
-
-    @media (max-width: 600px) {
-      .topbar-actions {
-        width: 100%;
-        justify-content: space-between;
-      }
-      .topbar-actions .btn-ghost,
-      .topbar-actions .btn-accent {
-        flex: 1;
-        min-height: 36px !important;
-        padding: 0 8px !important;
-        font-size: 0.78rem !important;
-      }
-    }
-
-    .btn-ghost {
-      display: inline-flex;
-      align-items: center;
-      justify-content: center;
-      min-height: 40px;
-      padding: 0 12px;
-      border: 1px solid var(--line-strong);
-      border-radius: 4px;
-      font-size: 0.85rem;
-      font-weight: 500;
-      color: var(--text);
-      background: transparent;
-      cursor: pointer;
-      transition: background 0.15s, border-color 0.15s;
-    }
-
-    .btn-ghost:active {
-      background: var(--surface-2);
-    }
-
-    .btn-accent {
+    .btn {
       display: inline-flex;
       align-items: center;
       justify-content: center;
       min-height: 44px;
       padding: 0 18px;
-      border: 1px solid var(--accent);
       border-radius: 4px;
-      font-size: 0.92rem;
+      font-size: 0.9rem;
       font-weight: 600;
-      color: var(--accent-dark);
-      background: var(--accent);
       cursor: pointer;
-      transition: opacity 0.15s, transform 0.1s;
+      white-space: nowrap;
+      transition: opacity 0.15s, transform 0.12s, background 0.15s;
+    }
+    .btn:active { transform: scale(0.985); }
+
+    .btn-accent {
+      background: var(--accent);
+      color: var(--accent-dark);
+      border: 1px solid var(--accent);
     }
 
-    .btn-accent:active {
-      transform: scale(0.98);
-      opacity: 0.9;
+    .btn-ghost {
+      background: var(--surface);
+      color: var(--ink);
+      border: 1px solid var(--line-strong);
     }
 
-    /* Hero Section */
+    .btn-glass {
+      background: rgba(255, 255, 255, 0.16);
+      color: #ffffff;
+      border: 1px solid rgba(255, 255, 255, 0.42);
+      backdrop-filter: blur(6px);
+    }
+
+    .btn-sm {
+      min-height: 38px;
+      padding: 0 13px;
+      font-size: 0.84rem;
+    }
+
+    /* Fullscreen Editorial Hero (Light Theme with Photo Scrim) */
     .hero {
       position: relative;
-      border-bottom: 1px solid var(--line);
-    }
-
-    .hero-grid {
-      display: grid;
-      grid-template-columns: 1fr;
-    }
-
-    @media (min-width: 820px) {
-      .hero-grid {
-        grid-template-columns: 1.15fr 0.85fr;
-        min-height: 540px;
-      }
-    }
-
-    .hero-copy {
-      padding: 40px 20px 36px;
+      min-height: 80svh;
+      min-height: 520px;
       display: flex;
-      flex-direction: column;
-      justify-content: center;
-      position: relative;
-      border-bottom: 1px solid var(--line);
-    }
-
-    @media (min-width: 820px) {
-      .hero-copy {
-        padding: 56px 40px 56px max(20px, calc((100vw - 1080px) / 2 + 20px));
-        border-bottom: none;
-        border-right: 1px solid var(--line);
-      }
-    }
-
-    .hero-tag {
-      display: inline-flex;
-      align-items: center;
-      font-family: var(--font-sans);
-      font-size: 0.82rem;
-      font-weight: 600;
-      letter-spacing: 0.01em;
-      color: var(--accent);
-      margin-bottom: 18px;
-    }
-
-    .hero-title {
-      font-family: var(--font-display);
-      font-size: clamp(1.85rem, 5.2vw, 2.75rem);
-      font-weight: 600;
-      line-height: 1.28;
-      margin: 0 0 18px;
-      letter-spacing: -0.02em;
-      color: var(--text);
-    }
-
-    .hero-desc {
-      font-size: 0.98rem;
-      color: var(--text-muted);
-      margin: 0 0 28px;
-      max-width: 460px;
-      line-height: 1.65;
-    }
-
-    .hero-cta-row {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 10px;
-      margin-bottom: 32px;
-    }
-
-    .hero-metrics {
-      display: grid;
-      grid-template-columns: repeat(3, 1fr);
-      border-top: 1px solid var(--line);
-      padding-top: 20px;
-      gap: 12px;
-    }
-
-    .metric-val {
-      font-family: var(--font-mono);
-      font-size: clamp(0.95rem, 3.8vw, 1.15rem);
-      font-weight: 600;
-      color: var(--text);
-      white-space: nowrap;
-    }
-
-    .metric-label {
-      font-size: 0.78rem;
-      color: var(--text-muted);
-      margin-top: 2px;
-      word-break: keep-all;
-    }
-
-    .hero-media {
-      position: relative;
-      min-height: 320px;
-      max-height: 560px;
+      align-items: flex-end;
       overflow: hidden;
-      background: var(--surface);
+      border-bottom: 1px solid var(--line);
+      background: #1c1a17;
     }
 
-    .hero-media img {
+    .hero-bg {
+      position: absolute;
+      inset: 0;
+      z-index: 0;
+    }
+
+    .hero-bg img {
       width: 100%;
       height: 100%;
       object-fit: cover;
-      object-position: center;
+      animation: heroScale 1.6s var(--ease) both;
     }
 
-    .hero-media-caption {
+    .hero-scrim {
       position: absolute;
-      left: 16px;
-      bottom: 16px;
-      right: 16px;
-      padding: 10px 14px;
-      background: rgba(18, 18, 17, 0.82);
-      border: 1px solid var(--line-strong);
-      backdrop-filter: blur(8px);
-      display: flex;
-      justify-content: space-between;
-      align-items: center;
-      font-size: 0.8rem;
-      color: #f5f2eb;
+      inset: 0;
+      z-index: 1;
+      background: linear-gradient(
+        180deg,
+        rgba(28, 26, 23, 0.15) 0%,
+        rgba(28, 26, 23, 0.35) 45%,
+        rgba(24, 22, 19, 0.88) 100%
+      );
     }
 
-    .hero-media-caption span + span {
-      font-family: var(--font-sans);
-      color: #dfc192;
+    .hero-content {
+      position: relative;
+      z-index: 2;
+      width: 100%;
+      padding: 44px 0 38px;
+    }
+
+    .hero-kicker {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 3px;
+      background: rgba(158, 121, 69, 0.9);
+      color: #ffffff;
       font-size: 0.78rem;
+      font-weight: 700;
+      margin-bottom: 12px;
+      animation: fadeUp 0.95s var(--ease) 0.08s both;
     }
 
-    /* Section Commons */
-    .section {
-      padding: 52px 0;
+    .hero-title {
+      margin: 0 0 14px;
+      font-size: clamp(1.95rem, 5.2vw, 3.1rem);
+      font-weight: 800;
+      line-height: 1.18;
+      letter-spacing: -0.025em;
+      color: #ffffff;
+      animation: fadeUp 1.05s var(--ease) 0.2s both;
+    }
+
+    .hero-lead {
+      margin: 0 0 24px;
+      max-width: 480px;
+      font-size: 0.95rem;
+      color: rgba(255, 255, 255, 0.88);
+      line-height: 1.62;
+      animation: fadeUp 1.05s var(--ease) 0.32s both;
+    }
+
+    .hero-actions {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 10px;
+      margin-bottom: 28px;
+      animation: fadeUp 1.05s var(--ease) 0.44s both;
+    }
+
+    .hero-stats {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 14px;
+      padding-top: 18px;
+      border-top: 1px solid rgba(255, 255, 255, 0.24);
+      max-width: 560px;
+      animation: fadeUp 1.1s var(--ease) 0.56s both;
+    }
+
+    .stat-val {
+      font-size: 0.98rem;
+      font-weight: 800;
+      color: #ffffff;
+    }
+    .stat-sub {
+      font-size: 0.74rem;
+      color: rgba(255, 255, 255, 0.78);
+      margin-top: 2px;
+      line-height: 1.38;
+    }
+
+    /* Section */
+    .band {
+      padding: 60px 0;
       border-bottom: 1px solid var(--line);
     }
 
-    .section-head {
-      display: flex;
-      flex-direction: column;
-      gap: 8px;
+    .band-white {
+      background: var(--surface);
+    }
+
+    .band-head {
       margin-bottom: 28px;
     }
 
-    .section-num {
-      font-family: var(--font-sans);
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.01em;
+    .band-num {
+      display: inline-block;
+      font-size: 0.76rem;
+      font-weight: 700;
       color: var(--accent);
+      margin-bottom: 5px;
     }
 
-    .section-title {
-      font-family: var(--font-display);
-      font-size: clamp(1.35rem, 3.8vw, 1.8rem);
-      font-weight: 600;
+    .band-title {
+      margin: 0 0 8px;
+      font-size: clamp(1.38rem, 3vw, 1.85rem);
+      font-weight: 800;
+      letter-spacing: -0.02em;
+      line-height: 1.28;
+    }
+
+    .band-sub {
       margin: 0;
-      letter-spacing: -0.015em;
+      font-size: 0.92rem;
+      color: var(--ink-soft);
+      max-width: 580px;
     }
 
-    .section-sub {
-      font-size: 0.93rem;
-      color: var(--text-muted);
-      margin: 0;
+    /* Criteria List */
+    .criteria-list {
+      border-top: 1px solid var(--line-strong);
     }
 
-    /* 3 Pillars Grid (Grout-line bordered) */
-    .pillars {
+    .criteria-row {
       display: grid;
       grid-template-columns: 1fr;
-      border-top: 1px solid var(--line);
-      border-left: 1px solid var(--line);
-    }
-
-    @media (min-width: 760px) {
-      .pillars {
-        grid-template-columns: repeat(3, 1fr);
-      }
-    }
-
-    .pillar {
-      padding: 26px 22px;
-      background: var(--surface);
-      border-right: 1px solid var(--line);
+      gap: 6px;
+      padding: 22px 0;
       border-bottom: 1px solid var(--line);
     }
 
-    .pillar-code {
-      font-family: var(--font-sans);
-      font-size: 0.8rem;
-      font-weight: 600;
-      letter-spacing: 0.01em;
+    @media (min-width: 760px) {
+      .criteria-row {
+        grid-template-columns: 270px 1fr;
+        gap: 36px;
+      }
+    }
+
+    .criteria-code {
+      font-size: 0.75rem;
+      font-weight: 700;
       color: var(--accent);
-      margin-bottom: 12px;
+      margin-bottom: 4px;
     }
 
-    .pillar-title {
-      font-size: 1.08rem;
-      font-weight: 600;
-      margin: 0 0 10px;
-      color: var(--text);
+    .criteria-name {
+      font-size: 1.02rem;
+      font-weight: 700;
+      color: var(--ink);
     }
 
-    .pillar-text {
-      font-size: 0.9rem;
-      color: var(--text-muted);
+    .criteria-body {
       margin: 0;
-      line-height: 1.6;
+      font-size: 0.9rem;
+      color: var(--ink-soft);
+      line-height: 1.64;
     }
 
-    /* Portfolio Filter & Grid */
-    .filter-row {
+    /* Editorial Rhythm Gallery (Light Theme) */
+    .filter-bar {
       display: flex;
       gap: 8px;
-      flex-wrap: wrap;
       margin-bottom: 22px;
+      flex-wrap: wrap;
     }
 
     .filter-btn {
-      min-height: 44px;
-      padding: 0 16px;
-      border: 1px solid var(--line-strong);
+      min-height: 36px;
+      padding: 0 14px;
       border-radius: 4px;
+      border: 1px solid var(--line-strong);
       background: var(--surface);
-      color: var(--text-muted);
-      font-size: 0.88rem;
-      font-weight: 500;
+      color: var(--ink-soft);
+      font-size: 0.83rem;
+      font-weight: 600;
       cursor: pointer;
-      transition: all 0.15s;
     }
-
     .filter-btn.active {
       background: var(--accent);
-      color: var(--accent-dark);
       border-color: var(--accent);
-      font-weight: 600;
+      color: #ffffff;
     }
 
-    .gallery-grid {
+    .editorial-grid {
       display: grid;
       grid-template-columns: repeat(2, 1fr);
-      gap: 12px;
+      gap: 22px 12px;
     }
 
     @media (min-width: 760px) {
-      .gallery-grid {
-        grid-template-columns: repeat(3, 1fr);
-        gap: 16px;
+      .editorial-grid {
+        gap: 30px 22px;
       }
     }
 
     .work-card {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      overflow: hidden;
       cursor: pointer;
       display: flex;
       flex-direction: column;
-      transition: border-color 0.15s;
     }
 
-    .work-card:active {
-      border-color: var(--accent);
+    .work-card.span-2 {
+      grid-column: span 2;
     }
 
     .work-card.hidden {
       display: none;
     }
 
-    .work-thumb {
-      position: relative;
+    .work-frame {
       aspect-ratio: 4 / 5;
+      background: var(--surface-2);
+      border-radius: 4px;
       overflow: hidden;
-      background: #0b0b0a;
+      margin-bottom: 10px;
+      border: 1px solid var(--line);
     }
 
-    .work-thumb img {
+    .work-card.span-2 .work-frame {
+      aspect-ratio: 16 / 10;
+    }
+
+    .work-frame img {
       width: 100%;
       height: 100%;
       object-fit: cover;
+      transition: transform 0.8s var(--ease);
     }
 
-    .work-spec-badge {
-      position: absolute;
-      top: 10px;
-      left: 10px;
-      padding: 4px 8px;
-      background: rgba(18, 18, 17, 0.84);
-      border: 1px solid var(--line-strong);
-      font-family: var(--font-mono);
-      font-size: 0.7rem;
-      color: #dfc192;
-    }
-
-    .work-body {
-      padding: 14px;
+    .work-card:hover .work-frame img,
+    .work-card:active .work-frame img {
+      transform: scale(1.04);
     }
 
     .work-title {
-      font-size: 0.94rem;
-      font-weight: 600;
-      margin: 0 0 4px;
-      color: var(--text);
+      margin: 0 0 3px;
+      font-size: 0.96rem;
+      font-weight: 700;
+      line-height: 1.35;
     }
 
-    .work-meta {
-      font-size: 0.8rem;
-      color: var(--text-muted);
+    .work-card.span-2 .work-title {
+      font-size: 1.08rem;
+    }
+
+    .work-desc {
       margin: 0;
+      font-size: 0.81rem;
+      color: var(--ink-soft);
+      line-height: 1.48;
     }
 
-    /* Before & After Compare */
-    .compare-wrap {
-      background: var(--surface);
-      border: 1px solid var(--line);
-      border-radius: 4px;
-      padding: 16px;
-    }
-
+    /* Before & After */
     .compare-box {
       position: relative;
-      width: 100%;
-      max-width: 520px;
-      margin: 0 auto;
-      aspect-ratio: 3 / 4;
+      aspect-ratio: 4 / 3;
+      max-width: 780px;
+      border-radius: 4px;
       overflow: hidden;
-      border-radius: 2px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface-2);
       user-select: none;
-      touch-action: pan-y;
-      background: #0b0b0a;
+      touch-action: none;
     }
 
     .compare-box img {
@@ -534,575 +443,434 @@
       object-fit: cover;
     }
 
-    .compare-after-clip {
+    .compare-after {
       position: absolute;
       inset: 0;
-      overflow: hidden;
       clip-path: inset(0 0 0 50%);
     }
 
-    .compare-divider {
+    .compare-line {
       position: absolute;
       top: 0;
       bottom: 0;
       left: 50%;
       width: 2px;
-      background: var(--accent);
-      transform: translateX(-50%);
-      pointer-events: none;
+      background: #ffffff;
+      box-shadow: 0 0 6px rgba(0, 0, 0, 0.35);
     }
 
-    .compare-handle {
+    .compare-knob {
       position: absolute;
       top: 50%;
       left: 50%;
       transform: translate(-50%, -50%);
-      width: 40px;
-      height: 40px;
+      width: 38px;
+      height: 38px;
       border-radius: 50%;
-      background: var(--accent);
-      color: var(--accent-dark);
-      font-weight: 700;
-      font-size: 0.85rem;
+      background: #ffffff;
+      color: var(--ink);
+      font-weight: 800;
+      font-size: 0.84rem;
       display: flex;
       align-items: center;
       justify-content: center;
-      box-shadow: 0 4px 14px rgba(0,0,0,0.45);
-      pointer-events: none;
+      box-shadow: 0 2px 10px rgba(0, 0, 0, 0.25);
     }
 
-    .compare-label {
+    .compare-tag {
       position: absolute;
       bottom: 12px;
       padding: 4px 10px;
-      background: rgba(18, 18, 17, 0.82);
-      border: 1px solid var(--line-strong);
-      font-family: var(--font-sans);
-      font-size: 0.75rem;
+      border-radius: 3px;
+      background: rgba(24, 22, 19, 0.76);
+      color: #ffffff;
+      font-size: 0.74rem;
       font-weight: 600;
-      color: #f5f2eb;
     }
+    .compare-tag.left { left: 12px; }
+    .compare-tag.right { right: 12px; }
 
-    .compare-label.left { left: 12px; }
-    .compare-label.right { right: 12px; color: #dfc192; }
-
-    .compare-range {
+    .compare-slider {
       width: 100%;
-      margin-top: 14px;
+      max-width: 780px;
+      margin-top: 12px;
       accent-color: var(--accent);
-      height: 32px;
-      cursor: pointer;
     }
 
     /* Spec Table */
     .spec-table {
-      border: 1px solid var(--line);
       background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      overflow: hidden;
     }
 
     .spec-row {
       display: grid;
-      grid-template-columns: 120px 1fr;
+      grid-template-columns: 105px 1fr;
+      gap: 12px;
+      padding: 13px 16px;
       border-bottom: 1px solid var(--line);
-    }
-
-    @media (min-width: 640px) {
-      .spec-row {
-        grid-template-columns: 180px 1fr;
-      }
-    }
-
-    .spec-row:last-child {
-      border-bottom: none;
-    }
-
-    .spec-key {
-      padding: 16px 14px;
-      font-size: 0.85rem;
-      font-weight: 600;
-      color: var(--accent);
-      border-right: 1px solid var(--line);
-      background: var(--surface-2);
-    }
-
-    .spec-val {
-      padding: 16px 16px;
-      font-size: 0.9rem;
-      color: var(--text);
-    }
-
-    /* Inquiry Builder */
-    .inquiry-box {
-      background: var(--surface);
-      border: 1px solid var(--line-strong);
-      border-radius: 4px;
-      padding: 24px 20px;
-    }
-
-    .chip-group-label {
-      font-size: 0.84rem;
-      font-weight: 600;
-      color: var(--text-muted);
-      margin: 0 0 10px;
-    }
-
-    .chips {
-      display: flex;
-      flex-wrap: wrap;
-      gap: 8px;
-      margin-bottom: 20px;
-    }
-
-    .chip {
-      min-height: 44px;
-      padding: 0 14px;
-      border: 1px solid var(--line-strong);
-      border-radius: 4px;
-      background: var(--bg);
-      color: var(--text);
       font-size: 0.88rem;
-      cursor: pointer;
-      transition: all 0.15s;
     }
+    .spec-row:last-child { border-bottom: none; }
+    .spec-key { font-weight: 700; color: var(--ink); }
+    .spec-val { color: var(--ink-soft); line-height: 1.55; }
 
-    .chip.selected {
-      background: var(--accent);
-      color: var(--accent-dark);
-      border-color: var(--accent);
-      font-weight: 600;
-    }
-
-    .inquiry-preview {
-      background: var(--bg);
-      border: 1px solid var(--line);
-      padding: 14px;
-      border-radius: 4px;
-      font-size: 0.88rem;
-      color: var(--text-muted);
-      white-space: pre-line;
-      margin-bottom: 18px;
-    }
-
-    .inquiry-actions {
+    /* Tools */
+    .tools-grid {
       display: grid;
       grid-template-columns: 1fr;
+      gap: 14px;
+    }
+    @media (min-width: 720px) {
+      .tools-grid { grid-template-columns: repeat(2, 1fr); }
+    }
+    .tool-card {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 6px;
+      padding: 22px 20px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 14px;
+      box-shadow: 0 4px 16px rgba(24, 22, 19, 0.04);
+    }
+    .tool-name { margin: 0 0 6px; font-size: 1.08rem; font-weight: 700; }
+    .tool-copy { margin: 0; font-size: 0.85rem; color: var(--ink-soft); line-height: 1.55; }
+
+    /* Inquiry */
+    .inquiry-notice {
+      background: rgba(194, 158, 108, 0.09);
+      border: 1px solid rgba(194, 158, 108, 0.34);
+      border-radius: 4px;
+      padding: 14px 16px;
+      margin-bottom: 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 4px;
+    }
+
+    .inquiry-box {
+      background: var(--surface);
+      border: 1px solid var(--line);
+      border-radius: 4px;
+      padding: 22px 18px;
+    }
+
+    .chip-label {
+      margin: 14px 0 8px;
+      font-size: 0.82rem;
+      font-weight: 700;
+    }
+    .chip-label:first-child { margin-top: 0; }
+
+    .chips { display: flex; flex-wrap: wrap; gap: 8px; }
+    .chip {
+      min-height: 36px;
+      padding: 0 13px;
+      border-radius: 4px;
+      border: 1px solid var(--line-strong);
+      background: var(--surface);
+      color: var(--ink);
+      font-size: 0.84rem;
+      font-weight: 500;
+      cursor: pointer;
+    }
+    .chip.selected {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #ffffff;
+      font-weight: 600;
+    }
+
+    .inquiry-draft {
+      margin: 16px 0 8px;
+      padding: 14px;
+      border-radius: 4px;
+      background: var(--surface-2);
+      border: 1px solid var(--line);
+      font-size: 0.84rem;
+      line-height: 1.6;
+      white-space: pre-wrap;
+      user-select: text;
+      -webkit-user-select: text;
+    }
+
+    .inquiry-btns {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
       gap: 10px;
+      margin-top: 14px;
     }
 
-    @media (min-width: 640px) {
-      .inquiry-actions {
-        grid-template-columns: 1fr 1fr 1fr;
-      }
-    }
-
-    /* Bottom Floating Action Bar */
-    .bottom-bar {
+    /* Bottom Dock */
+    .bottom-dock {
       position: fixed;
       left: 0;
       right: 0;
       bottom: 0;
-      z-index: 45;
-      background: rgba(255, 255, 255, 0.94);
-      backdrop-filter: blur(12px);
-      -webkit-backdrop-filter: blur(12px);
-      border-top: 1px solid var(--line-strong);
+      z-index: 35;
+      background: rgba(255, 255, 255, 0.96);
+      backdrop-filter: blur(10px);
+      -webkit-backdrop-filter: blur(10px);
+      border-top: 1px solid var(--line);
       padding: 10px 16px calc(10px + env(safe-area-inset-bottom));
     }
-
-    .bottom-bar-inner {
+    .bottom-dock-inner {
       max-width: 1080px;
       margin: 0 auto;
       display: grid;
-      grid-template-columns: 1fr 1.4fr;
+      grid-template-columns: 1fr 1.6fr;
       gap: 10px;
     }
 
-    @media (min-width: 900px) {
-      body {
-        padding-bottom: 0;
-      }
-      .bottom-bar {
-        display: none;
-      }
-      .toast {
-        bottom: 24px;
-      }
-    }
-
-    /* Lightbox Modal */
+    /* Lightbox */
     .modal {
       position: fixed;
       inset: 0;
       z-index: 60;
-      background: rgba(10, 10, 9, 0.92);
+      background: rgba(20, 18, 16, 0.84);
       display: none;
       align-items: center;
       justify-content: center;
-      padding: 20px;
+      padding: 16px;
     }
-
-    .modal.open {
-      display: flex;
-    }
-
-    .modal-inner {
-      max-width: 720px;
+    .modal.open { display: flex; }
+    .modal-box {
       width: 100%;
+      max-width: 820px;
       background: var(--surface);
-      border: 1px solid var(--line-strong);
-      border-radius: 4px;
+      border-radius: 6px;
       overflow: hidden;
-      display: flex;
-      flex-direction: column;
-      max-height: 92vh;
     }
-
     .modal-stage {
-      position: relative;
-      width: 100%;
-      height: 68vh;
-      background: #090908;
+      max-height: 70vh;
       overflow: auto;
-      -webkit-overflow-scrolling: touch;
-      display: flex;
-      align-items: center;
-      justify-content: center;
+      background: #1c1a17;
       cursor: zoom-in;
     }
-
-    .modal-stage.zoomed {
-      display: block;
-      cursor: zoom-out;
-    }
-
-    .modal-img {
-      width: 100%;
-      height: 100%;
-      object-fit: contain;
-      display: block;
-      transition: width 0.18s ease;
-    }
-
-    .modal-stage.zoomed .modal-img {
-      width: 220%;
-      max-width: none;
-      height: auto;
-      object-fit: initial;
-    }
-
-    .modal-actions {
-      display: flex;
-      gap: 8px;
-      flex-shrink: 0;
-    }
-
-    .modal-foot {
-      padding: 16px;
+    .modal-stage.zoomed { cursor: zoom-out; }
+    .modal-img { width: 100%; height: auto; transition: width 0.2s; }
+    .modal-stage.zoomed .modal-img { width: 220%; max-width: none; }
+    .modal-bar {
+      padding: 14px 16px;
       display: flex;
       justify-content: space-between;
       align-items: center;
       gap: 12px;
+      flex-wrap: wrap;
       border-top: 1px solid var(--line);
     }
 
-    /* Toast */
-    .toast {
-      position: fixed;
-      left: 50%;
-      bottom: calc(82px + env(safe-area-inset-bottom));
-      transform: translateX(-50%) translateY(12px);
-      background: var(--accent);
-      color: var(--accent-dark);
-      padding: 10px 18px;
-      border-radius: 4px;
-      font-size: 0.88rem;
-      font-weight: 600;
-      opacity: 0;
-      pointer-events: none;
-      transition: opacity 0.2s, transform 0.2s;
-      z-index: 70;
+    /* Motion */
+    @keyframes fadeUp {
+      from { opacity: 0; transform: translateY(18px); }
+      to { opacity: 1; transform: translateY(0); }
     }
-
-    .toast.show {
-      opacity: 1;
-      transform: translateX(-50%) translateY(0);
+    @keyframes heroScale {
+      from { transform: scale(1.07); }
+      to { transform: scale(1); }
     }
-
-    /* Architectural Showroom Motion */
-    @keyframes heroFadeUp {
-      from {
-        opacity: 0;
-        transform: translateY(14px);
-      }
-      to {
-        opacity: 1;
-        transform: translateY(0);
-      }
-    }
-
-    @keyframes heroImgSettle {
-      from {
-        opacity: 0.82;
-        transform: scale(1.045);
-      }
-      to {
-        opacity: 1;
-        transform: scale(1);
-      }
-    }
-
-    .hero-tag {
-      animation: heroFadeUp 0.95s cubic-bezier(0.16, 1, 0.3, 1) 0.08s both;
-    }
-    .hero-title {
-      animation: heroFadeUp 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.20s both;
-    }
-    .hero-desc {
-      animation: heroFadeUp 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.32s both;
-    }
-    .hero-cta-row {
-      animation: heroFadeUp 1.05s cubic-bezier(0.16, 1, 0.3, 1) 0.44s both;
-    }
-    .hero-metrics {
-      animation: heroFadeUp 1.1s cubic-bezier(0.16, 1, 0.3, 1) 0.56s both;
-    }
-    .hero-media img {
-      animation: heroImgSettle 1.35s cubic-bezier(0.16, 1, 0.3, 1) 0.1s both;
-    }
-
-    .work-thumb {
-      overflow: hidden;
-    }
-    .work-thumb img {
-      transition: transform 0.75s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: transform;
-    }
-    .work-card:hover .work-thumb img,
-    .work-card:active .work-thumb img {
-      transform: scale(1.035);
-    }
-
-    .reveal-item {
+    .reveal {
       opacity: 0;
       transform: translateY(20px);
-      transition: opacity 1.0s cubic-bezier(0.16, 1, 0.3, 1), transform 1.0s cubic-bezier(0.16, 1, 0.3, 1);
-      will-change: opacity, transform;
+      transition: opacity 1.0s var(--ease), transform 1.0s var(--ease);
     }
-    .reveal-item.is-visible {
+    .reveal.is-visible {
       opacity: 1;
       transform: translateY(0);
     }
-
     @media (prefers-reduced-motion: reduce) {
-      .hero-tag, .hero-title, .hero-desc, .hero-cta-row, .hero-metrics, .hero-media img {
-        animation: none !important;
-      }
-      .reveal-item {
-        opacity: 1 !important;
-        transform: none !important;
-        transition: none !important;
-      }
-      .work-thumb img {
-        transition: none !important;
-      }
+      .hero-kicker, .hero-title, .hero-lead, .hero-actions, .hero-stats, .hero-bg img { animation: none !important; }
+      .reveal { opacity: 1 !important; transform: none !important; transition: none !important; }
     }
   </style>
 </head>
 <body>
 
-  <!-- Top Bar -->
-  <header class="topbar">
-    <div class="container topbar-inner">
-      <div class="brand">
-        <span class="brand-logo"><span class="t">TILE</span><span class="m">MATE</span></span>
-        <span class="brand-kor">타일메이트</span>
-      </div>
-      <div class="topbar-actions">
-        <a class="btn-ghost" href="#portfolio">시공 사례</a>
-        <a class="btn-ghost" href="tel:01026137989">전화</a>
-        <a class="btn-accent" href="#inquiry" style="min-height:40px; padding:0 14px; font-size:0.85rem;">문의</a>
-      </div>
+  <header class="header">
+    <div class="wrap header-inner">
+      <a class="brand" href="#">
+        <span class="brand-mark"><span class="t">TILE</span><span class="m">MATE</span></span>
+        <span class="brand-sub">타일메이트</span>
+      </a>
+      <nav class="nav">
+        <a class="btn btn-ghost btn-sm" href="#portfolio">시공 사례</a>
+        <a class="btn btn-ghost btn-sm" href="tel:01026137989">전화</a>
+        <a class="btn btn-accent btn-sm" href="#inquiry">문의</a>
+      </nav>
     </div>
   </header>
 
-  <!-- Hero -->
   <section class="hero">
-    <div class="hero-grid">
-      <div class="hero-copy">
-        <div class="hero-tag">수입·대형 포세린 타일 전문 시공</div>
+    <div class="hero-bg">
+      <img src="img/hero_bath.jpg" alt="타일메이트 완성 욕실 조적 파티션 및 매립 수전 시공" />
+    </div>
+    <div class="hero-scrim"></div>
+    <div class="hero-content">
+      <div class="wrap">
+        <span class="hero-kicker">수입·대형 포세린 타일 전문 시공</span>
         <h1 class="hero-title">도면 그대로,<br>현장에서 완성합니다.</h1>
-        <p class="hero-desc">
-          조적 파티션, 졸리컷, 매립 유가, 대형 포세린까지.
+        <p class="hero-lead">
+          조적 파티션, 졸리컷, 매립 유가, 대형 포세린까지.<br>
           도면 검토부터 선발주 치수 안내, 공정 조율까지 책임 시공합니다.
         </p>
-        <div class="hero-cta-row">
-          <a class="btn-accent" href="#inquiry">업체 협업, 견적 문의</a>
-          <a class="btn-ghost" style="min-height:44px; padding:0 16px;" href="#portfolio">시공 사례 보기</a>
+        <div class="hero-actions">
+          <a class="btn btn-accent" href="#inquiry">업체 협업, 견적 문의</a>
+          <a class="btn btn-glass" href="#portfolio">시공 사례 보기</a>
         </div>
-        <div class="hero-metrics">
+        <div class="hero-stats">
           <div>
-            <div class="metric-val">졸리컷</div>
-            <div class="metric-label">코너 비드 없는 일체 마감</div>
+            <div class="stat-val">졸리컷</div>
+            <div class="stat-sub">코너 비드 없는 일체 마감</div>
           </div>
           <div>
-            <div class="metric-val">대형·박판</div>
-            <div class="metric-label">600각부터 2400 슬랩까지 대응</div>
+            <div class="stat-val">대형·박판</div>
+            <div class="stat-sub">600각부터 2400 슬랩까지 대응</div>
           </div>
           <div>
-            <div class="metric-val">현장</div>
-            <div class="metric-label">서울·경기, 전국 출장 시공</div>
+            <div class="stat-val">현장</div>
+            <div class="stat-sub">서울·경기, 전국 출장 시공</div>
           </div>
-        </div>
-      </div>
-      <div class="hero-media">
-        <img src="img/hero_bath.jpg" alt="타일메이트 완성 욕실 조적 파티션 및 매립 수전 시공" />
-        <div class="hero-media-caption">
-          <span>완성 욕실 · 조적 파티션 &amp; 매립 수전</span>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- 01. Why Tilemate -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-num">시공 기준</span>
-        <h2 class="section-title">빈틈없는 사전 확인과 정밀 마감</h2>
-        <p class="section-sub">타일 시공에서 끝내지 않습니다. 도면 검토부터 선발주 치수 안내, 후속 공정까지 함께 확인합니다.</p>
-      </div>
-      <div class="pillars">
-        <div class="pillar">
-          <div class="pillar-code">도면 검토, 기구 치수</div>
-          <h3 class="pillar-title">도면 기준 시공, 기구 선발주 치수 안내</h3>
-          <p class="pillar-text">줄눈 라인과 수전, 배관 타공 위치를 시공 전에 확인합니다. 마감 두께를 미리 계산해 슬라이드장·하부장 등 기성품 허용 치수를 먼저 안내합니다. 선발주와 공정 단축에 직결됩니다.</p>
-        </div>
-        <div class="pillar">
-          <div class="pillar-code">졸리컷, 조적 마감</div>
-          <h3 class="pillar-title">졸리컷과 조적 일체 마감</h3>
-          <p class="pillar-text">졸리컷, 조적 파티션, 매립 니치까지 돌출 없는 정밀 면치기와 에폭시·레진 충진으로 깔끔한 마감선을 유지합니다.</p>
-        </div>
-        <div class="pillar">
-          <div class="pillar-code">일정 조율, 현장 소통</div>
-          <h3 class="pillar-title">일정 조율과 현장 소통</h3>
-          <p class="pillar-text">설비, 방수, 도기 등 전후 공정을 고려해 일정을 조율합니다. 현장 변수가 생기면 즉시 공유해 다음 공정이 밀리지 않게 관리합니다.</p>
-        </div>
-      </div>
-    </div>
-  </section>
-
-  <!-- 02. Portfolio Archive -->
-  <section class="section" id="portfolio">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-num">시공 사례</span>
-        <h2 class="section-title">실제 시공 사례</h2>
-        <p class="section-sub">사진을 누르면 크게 보고, 한 번 더 누르면 마감 디테일까지 확대됩니다.</p>
+  <section class="band band-white" id="portfolio">
+    <div class="wrap">
+      <div class="band-head reveal">
+        <span class="band-num">시공 사례</span>
+        <h2 class="band-title">실제 시공 사례</h2>
+        <p class="band-sub">사진을 누르면 크게 보고, 한 번 더 누르면 마감 디테일까지 확대됩니다.</p>
       </div>
 
-      <div class="filter-row">
+      <div class="filter-bar">
         <button class="filter-btn active" data-filter="all">전체 보기</button>
         <button class="filter-btn" data-filter="bath">완성 욕실</button>
         <button class="filter-btn" data-filter="detail">조적, 졸리컷</button>
       </div>
 
-      <div class="gallery-grid" id="galleryGrid">
-        <article class="work-card" data-cat="bath" data-img="img/work_hotel_bath.jpg" data-title="모던 호텔형 욕실, 톤온톤 포세린" data-meta="대형 포세린 벽·바닥 메지 라인 일치">
-          <div class="work-thumb">
-            <img src="img/work_hotel_bath.jpg" alt="모던 호텔형 욕실 포세린 마감" />
+      <div class="editorial-grid">
+        <article class="work-card span-2 reveal" data-cat="bath" data-img="img/work_hotel_bath.jpg" data-title="톤온톤 대형 포세린 욕실" data-meta="차분한 톤온톤 포세린으로 호텔 욕실처럼 정돈된 무드">
+          <div class="work-frame">
+            <img src="img/work_hotel_bath.jpg" alt="톤온톤 대형 포세린 욕실 마감" />
           </div>
-          <div class="work-body">
-            <h3 class="work-title">모던 호텔형 욕실</h3>
-            <p class="work-meta">톤온톤 대형 포세린, 벽·바닥 메지 라인 맞춤</p>
-          </div>
+          <h3 class="work-title">톤온톤 대형 포세린 욕실</h3>
+          <p class="work-desc">차분한 톤온톤 포세린으로 호텔 욕실처럼 정돈된 무드</p>
         </article>
 
-        <article class="work-card" data-cat="bath" data-img="img/work_pattern_bath.jpg" data-title="기하학 패턴 포인트 월, 파우더 욕실" data-meta="포인트 패턴 월, 대형 포세린 바닥, 상판 세면대">
-          <div class="work-thumb">
-            <img src="img/work_pattern_bath.jpg" alt="기하학 패턴 포인트 타일 욕실" />
+        <article class="work-card reveal" data-cat="bath" data-img="img/work_pattern_bath.jpg" data-title="포인트 패턴 월 · 젠다이" data-meta="기하학 패턴을 정면에 중심 잡고 젠다이로 시선을 모은 욕실">
+          <div class="work-frame">
+            <img src="img/work_pattern_bath.jpg" alt="포인트 패턴 월과 젠다이 욕실" />
           </div>
-          <div class="work-body">
-            <h3 class="work-title">기하학 패턴 포인트 월</h3>
-            <p class="work-meta">패턴 대칭 정렬, 젠다이 상판 마감</p>
-          </div>
+          <h3 class="work-title">포인트 패턴 월 · 젠다이</h3>
+          <p class="work-desc">기하학 패턴을 정면에 중심 잡고 젠다이로 시선을 모은 욕실</p>
         </article>
 
-        <article class="work-card" data-cat="detail" data-img="img/work_tub_jolly.jpg" data-title="테라조 포세린, 코너 졸리컷" data-meta="몰딩 없는 코너 면치기, 가로세로 줄눈선 일치">
-          <div class="work-thumb">
-            <img src="img/work_tub_jolly.jpg" alt="테라조 포세린 코너 졸리컷 디테일" />
+        <article class="work-card reveal" data-cat="detail" data-img="img/work_tub_jolly.jpg" data-title="테라조 포세린 코너 졸리컷" data-meta="몰딩 없이 모서리가 얇게 떨어져 꺾이는 벽면이 한 덩어리처럼 보이는 마감">
+          <div class="work-frame">
+            <img src="img/work_tub_jolly.jpg" alt="테라조 포세린 코너 졸리컷 마감" />
           </div>
-          <div class="work-body">
-            <h3 class="work-title">테라조 포세린, 코너 졸리컷</h3>
-            <p class="work-meta">코너 비드 없는 정밀 면치기 마감</p>
-          </div>
+          <h3 class="work-title">테라조 포세린 코너 졸리컷</h3>
+          <p class="work-desc">몰딩 없이 모서리가 얇게 떨어져 꺾이는 벽면이 한 덩어리처럼 보이는 마감</p>
         </article>
 
-        <article class="work-card" data-cat="detail" data-img="img/work_bench_shower.jpg" data-title="샤워부스 조적 벤치, 매립 니치" data-meta="조적 벤치, 매립 선반, 사각 유가 배수 구배">
-          <div class="work-thumb">
-            <img src="img/work_bench_shower.jpg" alt="샤워부스 조적 벤치와 매립 니치" />
+        <article class="work-card span-2 reveal" data-cat="detail" data-img="img/work_stripe_partition.jpg" data-title="조적 하프 파티션 · 트렌치 유가" data-meta="스트라이프 결이 조적 파티션까지 이어지고 트렌치 유가로 군더더기 없이 정리된 샤워부스">
+          <div class="work-frame">
+            <img src="img/work_stripe_partition.jpg" alt="조적 하프 파티션과 트렌치 유가 시공" />
           </div>
-          <div class="work-body">
-            <h3 class="work-title">조적 벤치, 매립 니치</h3>
-            <p class="work-meta">수전과 선반 간섭 없는 맞춤 시공</p>
-          </div>
+          <h3 class="work-title">조적 하프 파티션 · 트렌치 유가</h3>
+          <p class="work-desc">스트라이프 결이 조적 파티션까지 이어지고 트렌치 유가로 군더더기 없이 정리된 샤워부스</p>
         </article>
 
-        <article class="work-card" data-cat="detail" data-img="img/work_stripe_partition.jpg" data-title="스트라이프 패턴 조적 파티션, 트렌치 유가" data-meta="연속 패턴 졸리컷, 트렌치 배수구 라인 정렬">
-          <div class="work-thumb">
-            <img src="img/work_stripe_partition.jpg" alt="스트라이프 패턴 타일 조적 파티션" />
+        <article class="work-card reveal" data-cat="detail" data-img="img/work_bench_shower.jpg" data-title="조적 벤치 · 타일 선반" data-meta="조적 벤치와 타일 선반을 함께 구성해 별도 악세서리 없이도 정돈된 샤워 공간">
+          <div class="work-frame">
+            <img src="img/work_bench_shower.jpg" alt="샤워부스 조적 벤치와 타일 선반" />
           </div>
-          <div class="work-body">
-            <h3 class="work-title">스트라이프 패턴, 트렌치 유가</h3>
-            <p class="work-meta">파티션 세 면의 패턴 결을 이어 붙이는 정밀 컷팅</p>
-          </div>
+          <h3 class="work-title">조적 벤치 · 타일 선반</h3>
+          <p class="work-desc">조적 벤치와 타일 선반을 함께 구성해 별도 악세서리 없이도 정돈된 샤워 공간</p>
         </article>
 
-        <article class="work-card" data-cat="detail" data-img="img/work_niche_detail.jpg" data-title="석재 질감 포세린, 매립 선반" data-meta="원판 결 유지, 1mm 수준 메지 라인 일치">
-          <div class="work-thumb">
-            <img src="img/work_niche_detail.jpg" alt="석재 질감 포세린 매립 선반 디테일" />
+        <article class="work-card reveal" data-cat="detail" data-img="img/work_niche_detail.jpg" data-title="2단 타일 선반 디테일" data-meta="석재 질감의 결을 살려 선반 공간까지 벽면과 하나처럼 녹아드는 타일 선반">
+          <div class="work-frame">
+            <img src="img/work_niche_detail.jpg" alt="2단 석재 포세린 타일 선반 디테일" />
           </div>
-          <div class="work-body">
-            <h3 class="work-title">석재 포세린, 매립 선반</h3>
-            <p class="work-meta">줄눈 오차 없이 이어지는 내부 박스 마감</p>
-          </div>
+          <h3 class="work-title">2단 타일 선반 디테일</h3>
+          <p class="work-desc">석재 질감의 결을 살려 선반 공간까지 벽면과 하나처럼 녹아드는 타일 선반</p>
         </article>
       </div>
     </div>
   </section>
 
-  <!-- 03. Before & After Slider -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-num">시공 전후</span>
-        <h2 class="section-title">거친 기초면에서 완성된 마감까지</h2>
-        <p class="section-sub">좌우로 밀어 기초면과 마감면을 비교해 보세요.</p>
+  <section class="band">
+    <div class="wrap">
+      <div class="band-head reveal">
+        <span class="band-num">시공 기준</span>
+        <h2 class="band-title">빈틈없는 사전 확인과 정밀 마감</h2>
+        <p class="band-sub">타일 시공에서 끝내지 않습니다. 도면 검토부터 선발주 치수 안내, 후속 공정까지 함께 확인합니다.</p>
       </div>
 
-      <div class="compare-wrap">
+      <div class="criteria-list">
+        <div class="criteria-row reveal">
+          <div>
+            <div class="criteria-code">도면 검토, 기구 치수</div>
+            <div class="criteria-name">도면 기준 시공, 기구 선발주 치수 안내</div>
+          </div>
+          <p class="criteria-body">줄눈 라인과 수전, 배관 타공 위치를 시공 전에 확인합니다. 마감 두께를 미리 계산해 슬라이드장·하부장 등 기성품 허용 치수를 먼저 안내합니다. 선발주와 공정 단축에 직결됩니다.</p>
+        </div>
+        <div class="criteria-row reveal">
+          <div>
+            <div class="criteria-code">졸리컷, 조적 마감</div>
+            <div class="criteria-name">졸리컷과 조적 일체 마감</div>
+          </div>
+          <p class="criteria-body">졸리컷, 조적 파티션, 매립 니치까지 돌출 없는 정밀 면치기와 에폭시·레진 충진으로 깔끔한 마감선을 유지합니다.</p>
+        </div>
+        <div class="criteria-row reveal">
+          <div>
+            <div class="criteria-code">일정 조율, 현장 소통</div>
+            <div class="criteria-name">일정 조율과 현장 소통</div>
+          </div>
+          <p class="criteria-body">설비, 방수, 도기 등 전후 공정을 고려해 일정을 조율합니다. 현장 변수가 생기면 즉시 공유해 다음 공정이 밀리지 않게 관리합니다.</p>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band band-white">
+    <div class="wrap">
+      <div class="band-head reveal">
+        <span class="band-num">시공 전후</span>
+        <h2 class="band-title">거친 기초면에서 완성된 마감까지</h2>
+        <p class="band-sub">좌우로 밀어 기초면과 마감면을 비교해 보세요.</p>
+      </div>
+
+      <div class="reveal">
         <div class="compare-box" id="compareBox">
           <img src="img/space_before.jpg" alt="시공 전 기초 현장" />
-          <div class="compare-after-clip" id="compareAfter">
+          <div class="compare-after" id="compareAfter">
             <img src="img/space_detail.jpg" alt="대형 포세린 시공 후" />
           </div>
-          <div class="compare-divider" id="compareDivider"></div>
-          <div class="compare-handle" id="compareHandle">↔</div>
-          <span class="compare-label left">시공 전</span>
-          <span class="compare-label right">시공 후</span>
+          <div class="compare-line" id="compareDivider"></div>
+          <div class="compare-knob" id="compareHandle">↔</div>
+          <span class="compare-tag left">시공 전</span>
+          <span class="compare-tag right">시공 후</span>
         </div>
-        <input class="compare-range" id="compareRange" type="range" min="5" max="95" value="50" aria-label="시공 전후 비교 슬라이더" />
+        <input class="compare-slider" id="compareRange" type="range" min="5" max="95" value="50" aria-label="시공 전후 비교 슬라이더" />
       </div>
     </div>
   </section>
 
-  <!-- 04. Spec & Partnership -->
-  <section class="section">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-num">시공 안내</span>
-        <h2 class="section-title">시공 범위와 업체 협업 기준</h2>
+  <section class="band">
+    <div class="wrap">
+      <div class="band-head reveal">
+        <span class="band-num">시공 안내</span>
+        <h2 class="band-title">시공 범위와 업체 협업 기준</h2>
       </div>
-      <div class="spec-table">
+
+      <div class="spec-table reveal">
         <div class="spec-row">
           <div class="spec-key">시공 경력</div>
           <div class="spec-val">16년 경력, 수입·대형 포세린 전문 시공팀</div>
@@ -1139,110 +907,103 @@
     </div>
   </section>
 
-  <!-- 05. Inquiry Builder -->
-  <!-- Simulator & Calculator Banner -->
-  <section class="section">
-    <div class="container">
-      <div style="display:grid; grid-template-columns:repeat(auto-fit, minmax(280px, 1fr)); gap:14px;">
-        <div style="background:var(--surface); border:1px solid var(--accent); border-radius:8px; padding:22px 20px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; box-shadow:0 4px 16px rgba(24,22,19,0.05);">
+  <section class="band band-white">
+    <div class="wrap">
+      <div class="tools-grid">
+        <div class="tool-card reveal" style="border-color:var(--accent);">
           <div>
-            <h3 style="margin:0 0 6px; font-size:1.15rem; font-weight:700; color:var(--text);">타일, 메지 조합 시뮬레이터</h3>
-            <p style="margin:0; font-size:0.85rem; color:var(--text-muted); line-height:1.55;">인기 타일 33종, 아덱스 FG4, 마페이 메지 색상, 1.0~5.0mm 줄눈 간격을 화면에서 직접 조정합니다.</p>
+            <h3 class="tool-name">타일, 메지 조합 시뮬레이터</h3>
+            <p class="tool-copy">인기 타일 33종, 아덱스 FG4, 마페이 메지 색상, 1.0~5.0mm 줄눈 간격을 화면에서 직접 조정합니다.</p>
           </div>
-          <a class="btn-accent" href="https://tilemate.co.kr/match/" style="min-height:44px; padding:0 18px; align-self:flex-start; gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="8" height="8" rx="1"/><rect x="13" y="3" width="8" height="8" rx="1"/><rect x="3" y="13" width="8" height="8" rx="1"/><rect x="13" y="13" width="8" height="8" rx="1"/></svg>시뮬레이터 열기</a>
+          <a class="btn btn-accent" style="align-self:flex-start;" href="https://tilemate.co.kr/match/">시뮬레이터 열기</a>
         </div>
-        <div style="background:var(--surface); border:1px solid var(--line-strong); border-radius:8px; padding:22px 20px; display:flex; flex-direction:column; justify-content:space-between; gap:14px; box-shadow:0 4px 16px rgba(24,22,19,0.05);">
+
+        <div class="tool-card reveal">
           <div>
-            <h3 style="margin:0 0 6px; font-size:1.15rem; font-weight:700; color:var(--text);">타일 물량, 부자재 계산기</h3>
-            <p style="margin:0; font-size:0.85rem; color:var(--text-muted); line-height:1.55;">평수나 헤베만 입력하면 필요 박스 수, 벽 에폭시 본드, 바닥 압착과 레미탈, 메지와 평탄클립까지 공법 기준으로 산출합니다.</p>
+            <h3 class="tool-name">타일 물량, 부자재 계산기</h3>
+            <p class="tool-copy">평수나 헤베만 입력하면 필요 박스 수, 벽 에폭시 본드, 바닥 압착과 레미탈, 메지와 평탄클립까지 공법 기준으로 산출합니다.</p>
           </div>
-          <a class="btn-ghost" href="https://tilemate.co.kr/calc/" style="min-height:44px; padding:0 18px; align-self:flex-start; border-color:var(--accent); color:var(--text); gap:8px;"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>물량 계산기 열기</a>
+          <a class="btn btn-ghost" style="align-self:flex-start; border-color:var(--accent);" href="https://tilemate.co.kr/calc/">물량 계산기 열기</a>
         </div>
       </div>
     </div>
   </section>
 
-  <section class="section" id="inquiry" style="border-bottom:none;">
-    <div class="container">
-      <div class="section-head">
-        <span class="section-num">문의</span>
-        <h2 class="section-title">업체 협업, 현장 견적 문의</h2>
-        <p class="section-sub">현장 조건을 선택하면 카톡이나 문자에 바로 붙여넣을 문의 문구가 생성됩니다.</p>
+  <section class="band" id="inquiry" style="border-bottom:none;">
+    <div class="wrap">
+      <div class="band-head reveal">
+        <span class="band-num">문의</span>
+        <h2 class="band-title">업체 협업, 현장 견적 문의</h2>
+        <p class="band-sub">현장 조건을 선택하면 카톡이나 문자에 바로 붙여넣을 문의 문구가 생성됩니다.</p>
       </div>
 
-      <div style="background:rgba(194,158,108,0.08); border:1px solid rgba(194,158,108,0.32); border-radius:4px; padding:14px 16px; margin-bottom:18px; display:flex; flex-direction:column; gap:4px;">
+      <div class="inquiry-notice reveal">
         <div style="font-size:0.86rem; font-weight:600; color:var(--accent);">수도권·지방 출장 가능, 단건과 전속 협업 모두 진행합니다.</div>
-        <div style="font-size:0.82rem; color:var(--text-muted); line-height:1.5;">도면이나 현장 사진, 희망 투입 시기만 보내주시면 공정에 맞춰 일정과 견적을 보내드립니다.</div>
-        <p class="inquiry-soft-note" style="margin:8px 0 0; padding-top:10px; border-top:1px dashed rgba(194,158,108,0.35); font-size:0.84rem; color:var(--text); line-height:1.6;">도면이나 일정이 정해지지 않아도 됩니다. 현장 사진 몇 장만 카톡으로 보내주시면 시공 가능 여부부터 먼저 검토합니다.</p>
+        <div style="font-size:0.82rem; color:var(--ink-soft); line-height:1.5;">도면이나 현장 사진, 희망 투입 시기만 보내주시면 공정에 맞춰 일정과 견적을 보내드립니다.</div>
+        <p style="margin:8px 0 0; padding-top:10px; border-top:1px dashed rgba(194,158,108,0.35); font-size:0.84rem; color:var(--ink); line-height:1.6;">도면이나 일정이 정해지지 않아도 됩니다. 현장 사진 몇 장만 카톡으로 보내주시면 시공 가능 여부부터 먼저 검토합니다.</p>
       </div>
 
-      <div class="inquiry-box">
-        <p class="chip-group-label">1. 문의 유형</p>
+      <div class="inquiry-box reveal">
+        <p class="chip-label">1. 문의 유형</p>
         <div class="chips" data-group="type">
           <button class="chip selected" data-val="인테리어 업체 협업(전속/건별)">인테리어 업체 협업</button>
           <button class="chip" data-val="단일 현장 시공 견적">단일 현장 견적</button>
         </div>
 
-        <p class="chip-group-label">2. 현장 공간</p>
+        <p class="chip-label">2. 현장 공간</p>
         <div class="chips" data-group="space">
           <button class="chip selected" data-val="주거 공간(욕실, 거실 등)">주거 공간</button>
           <button class="chip" data-val="상업 공간(매장, 오피스 등)">상업 공간</button>
           <button class="chip" data-val="신축 현장">신축 현장</button>
         </div>
 
-        <p class="chip-group-label">3. 희망 시기</p>
+        <p class="chip-label">3. 희망 시기</p>
         <div class="chips" data-group="timing">
           <button class="chip selected" data-val="이번 달 내 투입">이번 달 내</button>
           <button class="chip" data-val="다음 달 예정">다음 달 예정</button>
           <button class="chip" data-val="일정 협의 필요">일정 협의</button>
         </div>
 
-        <div class="inquiry-preview" id="inquiryPreview" style="user-select:text; -webkit-user-select:text;"></div>
-        <p style="font-size:0.78rem; color:var(--text-muted); margin:-10px 0 16px;">위 문구는 길게 눌러 복사합니다. 아래 버튼으로 바로 연결됩니다.</p>
+        <div class="inquiry-draft" id="inquiryPreview"></div>
+        <p style="font-size:0.78rem; color:var(--ink-soft); margin:0;">위 문구는 길게 눌러 복사합니다. 아래 버튼으로 바로 연결됩니다.</p>
 
-        <div class="inquiry-actions" style="grid-template-columns: 1fr 1fr;">
-          <a class="btn-accent" href="https://open.kakao.com/o/sz0rdg2i" style="min-height:46px;">카카오톡 오픈채팅 연결</a>
-          <a class="btn-ghost" href="tel:01026137989" style="min-height:46px;">전화 연결 (010-2613-7989)</a>
+        <div class="inquiry-btns">
+          <a class="btn btn-accent" href="https://open.kakao.com/o/sz0rdg2i">카카오톡 오픈채팅 연결</a>
+          <a class="btn btn-ghost" href="tel:01026137989">전화 연결 (010-2613-7989)</a>
         </div>
         <div style="margin-top:14px; text-align:center;">
-          <a href="https://www.instagram.com/tilemate_/" style="font-size:0.84rem; color:var(--text-muted); text-decoration:underline;">인스타그램 @tilemate_ 더 보기</a>
+          <a href="https://www.instagram.com/tilemate_/" style="font-size:0.84rem; color:var(--ink-soft); text-decoration:underline;">인스타그램 @tilemate_ 더 보기</a>
         </div>
       </div>
     </div>
   </section>
 
-  <!-- Fixed Bottom Bar -->
-  <div class="bottom-bar">
-    <div class="bottom-bar-inner">
-      <a class="btn-ghost" href="tel:01026137989" style="min-height:44px;">전화 문의</a>
-      <a class="btn-accent" href="https://open.kakao.com/o/sz0rdg2i" style="min-height:44px;">카톡으로 견적, 협업 문의</a>
+  <div class="bottom-dock">
+    <div class="bottom-dock-inner">
+      <a class="btn btn-ghost btn-sm" style="min-height:44px;" href="tel:01026137989">전화 문의</a>
+      <a class="btn btn-accent btn-sm" style="min-height:44px;" href="https://open.kakao.com/o/sz0rdg2i">카톡으로 견적, 협업 문의</a>
     </div>
   </div>
 
-  <!-- Lightbox Modal -->
   <div class="modal" id="lightboxModal" role="dialog" aria-modal="true">
-    <div class="modal-inner">
+    <div class="modal-box">
       <div class="modal-stage" id="modalStage">
         <img class="modal-img" id="modalImg" src="" alt="" />
       </div>
-      <div class="modal-foot">
+      <div class="modal-bar">
         <div>
           <div id="modalTitle" style="font-weight:600; font-size:0.96rem;"></div>
-          <div id="modalMeta" style="font-size:0.82rem; color:var(--text-muted); margin-top:2px;">사진을 누르면 2.2배 확대/축소됩니다</div>
+          <div id="modalMeta" style="font-size:0.82rem; color:var(--ink-soft); margin-top:2px;">사진을 누르면 2.2배 확대/축소됩니다</div>
         </div>
-        <div class="modal-actions">
-          <button class="btn-ghost" id="modalZoom" type="button">확대</button>
-          <button class="btn-ghost" id="modalClose" type="button">닫기</button>
+        <div style="display:flex; gap:8px;">
+          <button class="btn btn-ghost btn-sm" id="modalZoom" type="button">확대</button>
+          <button class="btn btn-ghost btn-sm" id="modalClose" type="button">닫기</button>
         </div>
       </div>
     </div>
   </div>
 
-  <!-- Toast -->
-  <div class="toast" id="toast">문의 문구를 복사했습니다.</div>
-
   <script>
-    // Portfolio Filter
     const filterBtns = document.querySelectorAll('.filter-btn');
     const cards = document.querySelectorAll('.work-card');
     filterBtns.forEach(btn => {
@@ -1251,16 +1012,13 @@
         btn.classList.add('active');
         const filter = btn.dataset.filter;
         cards.forEach(card => {
-          if (filter === 'all' || card.dataset.cat === filter) {
-            card.classList.remove('hidden');
-          } else {
-            card.classList.add('hidden');
-          }
+          const hide = filter !== 'all' && card.dataset.cat !== filter;
+          card.classList.toggle('hidden', hide);
+          if (!hide) card.classList.add('is-visible');
         });
       });
     });
 
-    // Lightbox with 2.2x Zoom & Pan
     const modal = document.getElementById('lightboxModal');
     const modalStage = document.getElementById('modalStage');
     const modalImg = document.getElementById('modalImg');
@@ -1268,7 +1026,6 @@
     const modalMeta = document.getElementById('modalMeta');
     const modalZoom = document.getElementById('modalZoom');
     const modalClose = document.getElementById('modalClose');
-    const heroMedia = document.querySelector('.hero-media');
 
     function setZoom(zoomed) {
       modalStage.classList.toggle('zoomed', zoomed);
@@ -1293,75 +1050,41 @@
       modal.classList.add('open');
     }
 
-    if (heroMedia) {
-      heroMedia.style.cursor = 'pointer';
-      heroMedia.addEventListener('click', () => {
-        openLightbox('img/hero_bath.jpg', '조적 파티션과 매립 수전을 마친 욕실', '600×600 포세린, 조적 파티션·매립 수전 타일 마감');
-      });
-    }
-
     cards.forEach(card => {
-      card.addEventListener('click', () => {
-        openLightbox(card.dataset.img, card.dataset.title, card.dataset.meta);
-      });
+      card.addEventListener('click', () => openLightbox(card.dataset.img, card.dataset.title, card.dataset.meta));
     });
+    modalStage.addEventListener('click', () => setZoom(!modalStage.classList.contains('zoomed')));
+    modalZoom.addEventListener('click', () => setZoom(!modalStage.classList.contains('zoomed')));
+    modalClose.addEventListener('click', () => { setZoom(false); modal.classList.remove('open'); });
+    modal.addEventListener('click', (e) => { if (e.target === modal) { setZoom(false); modal.classList.remove('open'); } });
 
-    modalStage.addEventListener('click', () => {
-      setZoom(!modalStage.classList.contains('zoomed'));
-    });
-    modalZoom.addEventListener('click', () => {
-      setZoom(!modalStage.classList.contains('zoomed'));
-    });
-    modalClose.addEventListener('click', () => {
-      setZoom(false);
-      modal.classList.remove('open');
-    });
-    modal.addEventListener('click', (e) => {
-      if (e.target === modal) {
-        setZoom(false);
-        modal.classList.remove('open');
-      }
-    });
-
-    // Before & After Slider
     const compareRange = document.getElementById('compareRange');
     const compareAfter = document.getElementById('compareAfter');
     const compareDivider = document.getElementById('compareDivider');
     const compareHandle = document.getElementById('compareHandle');
     const compareBox = document.getElementById('compareBox');
-
     function setCompare(pct) {
-      const clamped = Math.max(5, Math.min(95, pct));
-      compareAfter.style.clipPath = `inset(0 0 0 ${clamped}%)`;
-      compareDivider.style.left = `${clamped}%`;
-      compareHandle.style.left = `${clamped}%`;
-      compareRange.value = clamped;
+      const c = Math.max(5, Math.min(95, pct));
+      compareAfter.style.clipPath = `inset(0 0 0 ${c}%)`;
+      compareDivider.style.left = `${c}%`;
+      compareHandle.style.left = `${c}%`;
+      compareRange.value = c;
     }
-
     compareRange.addEventListener('input', (e) => setCompare(Number(e.target.value)));
-
     let dragging = false;
-    function moveFromClientX(clientX) {
-      const rect = compareBox.getBoundingClientRect();
-      const pct = ((clientX - rect.left) / rect.width) * 100;
-      setCompare(pct);
+    function moveX(x) {
+      const r = compareBox.getBoundingClientRect();
+      setCompare(((x - r.left) / r.width) * 100);
     }
-    compareBox.addEventListener('pointerdown', (e) => {
-      dragging = true;
-      moveFromClientX(e.clientX);
-    });
-    window.addEventListener('pointermove', (e) => {
-      if (dragging) moveFromClientX(e.clientX);
-    });
+    compareBox.addEventListener('pointerdown', (e) => { dragging = true; moveX(e.clientX); });
+    window.addEventListener('pointermove', (e) => { if (dragging) moveX(e.clientX); });
     window.addEventListener('pointerup', () => { dragging = false; });
 
-    // Inquiry Builder
     const state = {
       type: '인테리어 업체 협업(전속/건별)',
       space: '주거 공간(욕실, 거실 등)',
       timing: '이번 달 내 투입'
     };
-
     const previewEl = document.getElementById('inquiryPreview');
     function updatePreview() {
       previewEl.textContent =
@@ -1373,37 +1096,27 @@
     }
     updatePreview();
 
-    document.querySelectorAll('.chips').forEach(group => {
-      const key = group.dataset.group;
-      group.querySelectorAll('.chip').forEach(chip => {
-        chip.addEventListener('click', () => {
-          group.querySelectorAll('.chip').forEach(c => c.classList.remove('selected'));
-          chip.classList.add('selected');
-          state[key] = chip.dataset.val;
+    document.querySelectorAll('.chips').forEach(g => {
+      const k = g.dataset.group;
+      g.querySelectorAll('.chip').forEach(c => {
+        c.addEventListener('click', () => {
+          g.querySelectorAll('.chip').forEach(x => x.classList.remove('selected'));
+          c.classList.add('selected');
+          state[k] = c.dataset.val;
           updatePreview();
         });
       });
     });
 
-    const toast = document.getElementById('toast');
-    function showToast(msg) {
-      toast.textContent = msg;
-      toast.classList.add('show');
-      setTimeout(() => toast.classList.remove('show'), 2200);
-    }
-
-    // Architectural Scroll Reveal
     (function initReveal() {
-      const targets = document.querySelectorAll('.section-head, .pillar, .work-card, .compare-wrap, .spec-table, .inquiry-box');
-      if (!targets.length) return;
+      const els = document.querySelectorAll('.reveal');
       if (!('IntersectionObserver' in window)) {
-        targets.forEach(el => el.classList.add('is-visible'));
+        els.forEach(el => el.classList.add('is-visible'));
         return;
       }
-      targets.forEach((el, idx) => {
-        el.classList.add('reveal-item');
-        if (el.classList.contains('pillar') || el.classList.contains('work-card')) {
-          el.style.transitionDelay = ((idx % 3) * 100) + 'ms';
+      els.forEach((el, idx) => {
+        if (el.classList.contains('work-card')) {
+          el.style.transitionDelay = ((idx % 2) * 90) + 'ms';
         }
       });
       const io = new IntersectionObserver((entries) => {
@@ -1414,16 +1127,7 @@
           }
         });
       }, { threshold: 0.08, rootMargin: '0px 0px -24px 0px' });
-      targets.forEach(el => io.observe(el));
-
-      // Reveal newly shown cards when filter changes
-      filterBtns.forEach(btn => {
-        btn.addEventListener('click', () => {
-          cards.forEach(c => {
-            if (!c.classList.contains('hidden')) c.classList.add('is-visible');
-          });
-        });
-      });
+      els.forEach(el => io.observe(el));
     })();
   </script>
 </body>
