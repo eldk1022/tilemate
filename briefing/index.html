@@ -563,6 +563,33 @@
   .plan-sticky .iso-hint-txt { display: none; }
   .plan-sticky .iso-reset-btn { min-height: 28px; height: 28px; padding: 0 8px; font-size: 11px; border-radius: 7px; }
   .plan-sticky .iso-angle { font-size: 11px; color: #fbbf24; }
+  /* 도면 캔버스 바로 아래 1줄 슬림 구조 바: [욕실|주방|현관구조] + 구조 칩 + ↔ 좌우 반전 */
+  .plan-struct-bar {
+    display: flex; align-items: center; gap: 5px; min-width: 0; min-height: 34px;
+    padding: 0 2px 1px; margin-top: 1px;
+  }
+  .plan-struct-label { flex: 0 0 auto; font-size: 11.5px; font-weight: 800; color: var(--ink-muted); letter-spacing: -0.02em; white-space: nowrap; }
+  .plan-struct-chips {
+    flex: 1 1 auto; min-width: 0; display: flex; align-items: center; gap: 4px;
+    overflow-x: auto; overflow-y: hidden; scrollbar-width: none; -webkit-overflow-scrolling: touch; padding: 1px 0;
+  }
+  .plan-struct-chips::-webkit-scrollbar { display: none; }
+  .plan-struct-chip {
+    flex: 0 0 auto; height: 32px; min-height: 32px; padding: 0 8px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--surface-sub); color: var(--ink);
+    font-family: var(--font); font-size: 11.5px; font-weight: 700; white-space: nowrap; cursor: pointer; line-height: 1;
+  }
+  .plan-struct-chip.active { background: var(--accent-bg); border-color: var(--accent); color: #7c4713; font-weight: 800; }
+  .plan-struct-chip[hidden] { display: none; }
+  .plan-struct-mirror {
+    flex: 0 0 auto; height: 32px; min-height: 32px; padding: 0 8px; border-radius: 8px;
+    border: 1px solid var(--line); background: var(--surface); color: var(--ink);
+    font-family: var(--font); font-size: 11.5px; font-weight: 700; white-space: nowrap; cursor: pointer; line-height: 1;
+  }
+  .plan-struct-mirror.active { background: var(--accent-bg); border-color: var(--accent); color: #7c4713; font-weight: 800; }
+  .plan-struct-bar[data-space="kitchen"] .plan-struct-chip, .plan-struct-bar[data-space="entrance"] .plan-struct-chip { font-size: 11px; padding: 0 7px; }
+  .plan-struct-bar[data-space="entrance"] .plan-struct-chips { gap: 3px; }
+  .plan-struct-bar[data-space="entrance"] .plan-struct-chip { font-size: 10.5px; padding: 0 5px; letter-spacing: -0.02em; }
 
   /* ===== 슬라이더 스크롤 오조작 방지: 세로 스크롤 허용 + 손가락 여백 ===== */
   input[type="range"] { touch-action: pan-y; }
@@ -635,10 +662,26 @@
           <button type="button" class="iso-reset-btn" id="isoResetBtn" title="기본 각도로 보기">↺ 기본 각도</button>
         </div>
       </div>
+      <!-- 도면 캔버스 바로 아래 1줄 슬림 구조 바: 현재 공간의 평면 구조 + ↔ 좌우 반전 -->
+      <div class="plan-struct-bar" id="planStructBar" data-space="bath" role="group" aria-label="평면 구조">
+        <span class="plan-struct-label" id="planStructLabel">욕실구조</span>
+        <div class="plan-struct-chips" id="planStructChips">
+          <button type="button" class="plan-struct-chip active" data-psp="bath" data-psv="basic" aria-pressed="true">기본 샤워</button>
+          <button type="button" class="plan-struct-chip" data-psp="bath" data-psv="side_tub" aria-pressed="false">측면 욕조</button>
+          <button type="button" class="plan-struct-chip" data-psp="bath" data-psv="pillar" aria-pressed="false">기둥(PD)</button>
+          <button type="button" class="plan-struct-chip" data-psp="kitchen" data-psv="line" aria-pressed="false" hidden>일자형</button>
+          <button type="button" class="plan-struct-chip active" data-psp="kitchen" data-psv="L" aria-pressed="true" hidden>ㄱ자형</button>
+          <button type="button" class="plan-struct-chip" data-psp="kitchen" data-psv="U" aria-pressed="false" hidden>ㄷ자형</button>
+          <button type="button" class="plan-struct-chip active" data-psp="entrance" data-psv="corridor" aria-pressed="true" hidden>일자 복도</button>
+          <button type="button" class="plan-struct-chip" data-psp="entrance" data-psv="both_cab" aria-pressed="false" hidden>양쪽 신발장</button>
+          <button type="button" class="plan-struct-chip" data-psp="entrance" data-psv="L" aria-pressed="false" hidden>ㄱ자 꺾임</button>
+          <button type="button" class="plan-struct-chip" data-psp="entrance" data-psv="step" aria-pressed="false" hidden>단차·디딤석</button>
+        </div>
+        <button type="button" class="plan-struct-mirror" id="btnPlanStructMirror" aria-pressed="false" aria-label="욕실구조 좌우 반전">↔ 좌우</button>
+      </div>
     </section>
     </div>
 
-    <!-- 도면 아래 통합 컨트롤 영역(일반 스크롤·내부 max-height 없음): 공간 전환 + [오프셋][규격·치수][구조][메지라인] -->
     <!-- 도면 아래 통합 컨트롤 영역: 공간 전환 + [오프셋] | [타일·문] | [메지·유가] | [물량] 4탭 슬림 구조 -->
     <section class="stage-card ctrl-card" id="ctrlCard">
       <div class="ctrl-area" id="ctrlArea">
@@ -698,15 +741,16 @@
               <!-- 욕실: 구조 (평면 구조 3종 · 좌우 반전 · 기둥(PD) 돌출 깊이) -->
               <div class="inline-panel detail-panel" id="bathStructPanel" data-dp-panel="bstruct" style="display:none;">
                 <div class="inline-panel-title">구조</div>
-          <div class="sec-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="sec-title" style="display:none; justify-content:space-between; align-items:center;">
             <span>화장실 평면 구조 (3종)</span>
             <button type="button" class="mini-btn" id="btnMirror">↔ 좌·우 반전</button>
           </div>
-          <div class="seg-grid" id="roomTypeGroup" style="margin-bottom:10px; grid-template-columns: repeat(3, 1fr);">
+          <div class="seg-grid" id="roomTypeGroup" style="display:none; margin-bottom:10px; grid-template-columns: repeat(3, 1fr);">
             <button type="button" class="seg-btn active" data-rt="basic">기본 샤워</button>
             <button type="button" class="seg-btn" data-rt="side_tub">측면 욕조</button>
             <button type="button" class="seg-btn" data-rt="pillar">기둥(PD) 돌출</button>
           </div>
+          <div class="intf-note" id="bathStructBarHint" style="margin-bottom:6px;">평면 구조(기본 샤워 · 측면 욕조 · 기둥)와 ↔ 좌우 반전은 도면 바로 아래 <b>욕실구조</b> 바에서 바꿀 수 있어요. 기둥 상세 옵션은 여기서 조절합니다.</div>
           <div class="field-row" id="pillarDepthField" style="display:none; margin-top:8px; flex-direction:column; gap:8px;">
             <label class="intf-check bath-pillar-fit" for="bathPillarFitInput" style="margin:0;"><input type="checkbox" id="bathPillarFitInput" checked><span>샤워장 폭에 기둥 폭 맞춤</span></label>
             <div class="field"><label for="pillarWInput">기둥 가로 ↔ (mm)</label><input type="number" id="pillarWInput" value="750" min="100" max="2000" step="10"></div>
@@ -890,15 +934,16 @@
               <!-- 주방: 벽 · 높이 (구조 3종 · 좌우 반전 · 치수 · 하부장/미드웨이 높이 · 전체 벽 높이) -->
               <div class="inline-panel detail-panel" id="kitchenWallPanel" data-dp-panel="kwall" style="display:none;">
                 <div class="inline-panel-title">주방 벽 · 높이</div>
-          <div class="sec-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="sec-title" style="display:none; justify-content:space-between; align-items:center;">
             <span>주방 구조 (핵심 3종)</span>
             <button type="button" class="mini-btn" id="btnKMirror">⇄ 좌우 반전</button>
           </div>
-          <div class="seg-grid" id="kLayoutGroup" style="grid-template-columns: repeat(3, 1fr); margin-bottom:10px;">
+          <div class="seg-grid" id="kLayoutGroup" style="display:none; grid-template-columns: repeat(3, 1fr); margin-bottom:10px;">
             <button type="button" class="seg-btn" data-kl="line">일자형</button>
             <button type="button" class="seg-btn active" data-kl="L">ㄱ자형</button>
             <button type="button" class="seg-btn" data-kl="U">ㄷ자형</button>
           </div>
+          <div class="intf-note" id="kitchenStructBarHint" style="margin-bottom:6px;">주방 구조(일자형 · ㄱ자형 · ㄷ자형)와 ↔ 좌우 반전은 도면 바로 아래 <b>주방구조</b> 바에서 바꿀 수 있어요.</div>
                 <div class="sec-title">주방 치수 (mm)</div>
           <div class="row-2">
             <div class="field"><label for="kWidthInput">정면 주방 가로 ↔ (mm)</label><input type="number" id="kWidthInput" value="3000" min="1200" max="6000" step="100"></div>
@@ -908,8 +953,8 @@
             <div class="field" style="grid-column: 1 / -1;"><label for="kSideLenInput">ㄱ자 꺾임 측면 길이 ↗ (mm)</label><input type="number" id="kSideLenInput" value="1800" min="300" max="5000" step="50"></div>
           </div>
           <div class="row-2" id="kULenField" style="margin-top:6px; display:none;">
-            <div class="field"><label for="kLeftLenInput">왼쪽 벽 길이 ↗ (mm)</label><input type="number" id="kLeftLenInput" value="1800" min="300" max="5000" step="50"></div>
-            <div class="field"><label for="kRightLenInput">오른쪽 벽 길이 ↗ (mm)</label><input type="number" id="kRightLenInput" value="1800" min="300" max="5000" step="50"></div>
+            <div class="field" id="kLeftLenField"><label for="kLeftLenInput">왼쪽 벽 길이 ↗ (mm)</label><input type="number" id="kLeftLenInput" value="1800" min="300" max="5000" step="50"></div>
+            <div class="field" id="kRightLenField"><label for="kRightLenInput">오른쪽 벽 길이 ↗ (mm)</label><input type="number" id="kRightLenInput" value="1800" min="300" max="5000" step="50"></div>
           </div>
             <div class="field" id="kBotGapField">
               <label for="kBotGapInput">하부장 높이 ↕ (하부 띄움, mm)</label>
@@ -979,7 +1024,7 @@
           </div>
           <div class="intf-sub" id="kWingNote" style="margin-top:4px;">옆벽 미드웨이 타일면이 입구 쪽 끝까지 이어지고, 끝단 날개벽 폭 구간이 바닥~천장 전체 높이로 확장됩니다.</div>
           <div class="field" id="kWingWField" style="display:none; margin-top:6px;">
-            <label for="kWingWInput">날개벽 폭 ↔ (mm) · 전체 높이(바닥~천장)</label>
+            <label for="kWingWInput" id="kWingWLabel">날개벽 폭 ↔ (mm) · 전체 높이(바닥~천장)</label>
             <div class="kitchen-inline-row">
               <input type="number" id="kWingWInput" value="200" min="100" max="3000" step="50">
               <button type="button" class="mini-btn kwing-quick" data-kww="150">150</button>
@@ -988,6 +1033,25 @@
               <button type="button" class="mini-btn kwing-quick" data-kww="650">650</button>
             </div>
             <div class="intf-note">날개벽 폭 구간은 옆벽 미드웨이 타일면과 한 덩어리로 이어지며, 그 구간만 바닥부터 천장까지 전체 높이로 시공합니다.</div>
+          </div>
+          <div class="field" id="kWingBothFields" style="display:none; margin-top:6px;">
+            <label for="kWingLeftWInput">좌측 날개벽 폭 ↔ (mm)</label>
+            <div class="kitchen-inline-row">
+              <input type="number" id="kWingLeftWInput" value="200" min="100" max="3000" step="50">
+              <button type="button" class="mini-btn kwing-side-quick" data-kws="left" data-kww="150">150</button>
+              <button type="button" class="mini-btn kwing-side-quick" data-kws="left" data-kww="200">200</button>
+              <button type="button" class="mini-btn kwing-side-quick" data-kws="left" data-kww="300">300</button>
+              <button type="button" class="mini-btn kwing-side-quick" data-kws="left" data-kww="650">650</button>
+            </div>
+            <label for="kWingRightWInput" style="margin-top:4px;">우측 날개벽 폭 ↔ (mm)</label>
+            <div class="kitchen-inline-row">
+              <input type="number" id="kWingRightWInput" value="200" min="100" max="3000" step="50">
+              <button type="button" class="mini-btn kwing-side-quick" data-kws="right" data-kww="150">150</button>
+              <button type="button" class="mini-btn kwing-side-quick" data-kws="right" data-kww="200">200</button>
+              <button type="button" class="mini-btn kwing-side-quick" data-kws="right" data-kww="300">300</button>
+              <button type="button" class="mini-btn kwing-side-quick" data-kws="right" data-kww="650">650</button>
+            </div>
+            <div class="intf-note">양쪽 선택 시 좌측·우측 날개벽 폭을 각각 따로 조절합니다. 그 구간만 옆벽 미드웨이 타일면과 한 덩어리로 이어져 바닥부터 천장까지 전체 높이로 시공합니다.</div>
           </div>
           </div>
               </div>
@@ -1028,6 +1092,14 @@
             <button type="button" class="seg-btn" data-ppl="left">왼쪽 벽</button>
             <button type="button" class="seg-btn" data-ppl="right">오른쪽 벽</button>
           </div>
+          <div class="field" id="kPillarTileField" style="margin-top:6px;">
+            <label>기둥 타일 시공</label>
+            <div class="align-row-2" id="kPillarTileGroup" role="group" aria-label="기둥 타일 시공 여부">
+              <button type="button" class="seg-btn active" data-kpt="off" aria-pressed="true">타일 안 붙임 (제외)</button>
+              <button type="button" class="seg-btn" data-kpt="on" aria-pressed="false">기둥도 타일 시공</button>
+            </div>
+            <div class="intf-note" id="kPillarTileNote">기둥 타일 안 붙임이면 기둥 면적을 물량에서 제외합니다. 「기둥도 타일 시공」을 고르면 기둥 앞면·옆면에 타일 색과 메지선이 그려지고 물량(면적·실배치)에도 포함됩니다.</div>
+          </div>
           <div class="field pillar-pos-field">
             <label for="pillarPosInlineInput">기둥 위치 ↔ (벽 시작 0mm 기준, mm)</label>
             <div class="kitchen-inline-row">
@@ -1063,16 +1135,17 @@
               <!-- 현관: 벽 · 구조 (현관 4종 · 좌우 반전 · 가로/깊이 · 띄움/걸레받이/디딤석) -->
               <div class="inline-panel detail-panel" id="entranceStructPanel" data-dp-panel="estruct" style="display:none;">
                 <div class="inline-panel-title">현관 벽 · 구조</div>
-          <div class="sec-title" style="display:flex; justify-content:space-between; align-items:center;">
+          <div class="sec-title" style="display:none; justify-content:space-between; align-items:center;">
             <span>현관 구조 (핵심 4종)</span>
             <button type="button" class="mini-btn" id="btnEMirror">⇄ 좌우 반전</button>
           </div>
-          <div class="seg-grid" id="eLayoutGroup" style="grid-template-columns: repeat(2, 1fr); margin-bottom:10px;">
+          <div class="seg-grid" id="eLayoutGroup" style="display:none; grid-template-columns: repeat(2, 1fr); margin-bottom:10px;">
             <button type="button" class="seg-btn active" data-el="corridor">일자 복도형</button>
             <button type="button" class="seg-btn" data-el="both_cab">양쪽 신발장 대면형</button>
             <button type="button" class="seg-btn" data-el="L">ㄱ자 꺾임형</button>
             <button type="button" class="seg-btn" data-el="step">단차·디딤석 분리형</button>
           </div>
+          <div class="intf-note" id="entranceStructBarHint" style="margin-bottom:6px;">현관 구조와 ↔ 좌우 반전은 도면 바로 아래 <b>현관구조</b> 바에서 바꿀 수 있어요.</div>
                 <div class="sec-title">현관 치수 (mm)</div>
           <div class="row-2">
             <div class="field"><label for="eWidthInput">현관 가로 폭 ↔ (mm)</label><input type="number" id="eWidthInput" value="1400" min="800" max="4000" step="50"></div>
@@ -1514,7 +1587,7 @@
     viewMode: 'persp', // 'persp' 1점 투시 | 'net' 전체 전개도(바닥+4면) | 'iso' 3D 입체뷰 (욕실 전용)
     offsetScope: 'front', // 미세 오프셋 바 대상: 'front' | 'left' | 'right' | 'both'(좌·우 동시)
     shareRole: 'team', // 공유 링크 보내는 주체: 'team' 시공팀→실장님 | 'director' 실장님→타일메이트
-    kitchen: { layout: 'L', width: 3000, depth: 1800, sideLen: 1800, leftLen: 1800, rightLen: 1800, height: 2300, midwayH: 600, botGap: 0, upperMode: 'midway', noneHeightMode: 'full', upperCab: true, windowOn: true, windowW: 900, windowH: 600, windowX: 0, align: 'center', mirror: false, tallSide: 'none', tallW: 900, wingSide: 'none', wingW: 200 },
+    kitchen: { layout: 'L', width: 3000, depth: 1800, sideLen: 1800, leftLen: 1800, rightLen: 1800, height: 2300, midwayH: 600, botGap: 0, upperMode: 'midway', noneHeightMode: 'full', upperCab: true, windowOn: true, windowW: 900, windowH: 600, windowX: 0, align: 'center', mirror: false, tallSide: 'none', tallW: 900, wingSide: 'none', wingW: 200, wingLeftW: 200, wingRightW: 200, pillarTile: false },
     entrance: { layout: 'corridor', width: 1400, depth: 1800, height: 2300, cabFloat: true, cabFloatH: 200, baseboardOn: true, baseboardH: 100, didimOn: true, didimW: 300, align: 'center', mirror: false },
     tileW: 600, tileH: 600,
     wallW: 2200, jendaiToCeil: 1200, wallH: 2300, leftDepth: 1500, rightDepth: 1500,
@@ -1641,6 +1714,20 @@
     k.tallW = kNum(k.tallW, 900, 100, 5000);
     k.tallSidePos = k.tallSidePos === 'outer' ? 'outer' : 'corner'; // 왼쪽·오른쪽 벽 키큰장: 코너 쪽(안쪽) | 입구 쪽(바깥쪽)
     k.wingW = kNum(k.wingW, 200, 100, 5000);
+    k.wingSide = (k.wingSide === 'left' || k.wingSide === 'right' || k.wingSide === 'both') ? k.wingSide : 'none';
+    // 양쪽 선택 시 좌·우 날개벽 폭을 따로 조절한다 ( wingLeftW/wingRightW 가 없으면 공통 wingW 를 따른다 )
+    // 호환: 바깥 코드·기존 상태가 공통 wingW 만 바꿀 경우, 아직 공통값을 따라가던 쪽(이전 wingW 와 같았던 쪽)도 함께 따라간다
+    const prevWingW = k._wingWPrev;
+    const nextWingW = kNum(k.wingW, 200, 100, 5000);
+    const wingSideMissing = function (v) { return v === undefined || v === null || v === ''; };
+    if (prevWingW !== undefined && nextWingW !== prevWingW) {
+      if (wingSideMissing(k.wingLeftW) || Number(k.wingLeftW) === prevWingW) k.wingLeftW = nextWingW;
+      if (wingSideMissing(k.wingRightW) || Number(k.wingRightW) === prevWingW) k.wingRightW = nextWingW;
+    }
+    k.wingW = nextWingW;
+    k.wingLeftW = kNum(wingSideMissing(k.wingLeftW) ? k.wingW : k.wingLeftW, k.wingW, 100, 5000);
+    k.wingRightW = kNum(wingSideMissing(k.wingRightW) ? k.wingW : k.wingRightW, k.wingW, 100, 5000);
+    k._wingWPrev = k.wingW;
     // noneHeightMode는 2버튼 모델로 흡수됨 — 컨펌 페이로드 호환용으로만 현재 모드에 맞춰 유지한다
     k.noneHeightMode = 'full';
     // 주방 기둥(PD) 돌출: 벽면 선택 + 위치(mm) + 가로·돌출 깊이
@@ -1648,6 +1735,8 @@
     k.pillarPos = kNum(k.pillarPos, 0, 0, 10000);
     k.pillarW = kNum(k.pillarW, 400, 100, 4000);
     k.pillarD = kNum(k.pillarD, 350, 50, 3000);
+    // 주방 기둥 타일 시공 여부: 기본(구 링크 포함)은 '타일 안 붙임(제외)' = false
+    k.pillarTile = (k.pillarTile === true || k.pillarTile === 1 || k.pillarTile === '1' || k.pillarTile === 'on' || k.pillarTile === 'true') ? true : false;
     return k;
   }
   function normalizeEntranceState(en) {
@@ -1662,16 +1751,32 @@
     normalizeKitchenState(k);
     const layout = k.layout;
     const sideLen = k.sideLen, leftLen = k.leftLen, rightLen = k.rightLen;
-    const roomD = layout === 'U' ? Math.max(leftLen, rightLen) : (layout === 'L' ? sideLen : Math.max(300, k.depth));
+    const leftWallOn = layout === 'U' || (layout === 'L' && !k.mirror);
+    const rightWallOn = layout === 'U' || (layout === 'L' && !!k.mirror);
+    const leftWallLen = layout === 'U' ? leftLen : ((layout === 'L' && !k.mirror) ? sideLen : 0);
+    const rightWallLen = layout === 'U' ? rightLen : ((layout === 'L' && !!k.mirror) ? sideLen : 0);
+    // 일자형·ㄱ자형 반대쪽처럼 모델에 없던 옆벽도 날개벽을 고르면 그쪽 길이(leftLen/rightLen)를 방 깊이에 포함한다
+    const wingLeftOn = (k.wingSide === 'left' || k.wingSide === 'both');
+    const wingRightOn = (k.wingSide === 'right' || k.wingSide === 'both');
+    const leftEffLen = leftWallOn ? leftWallLen : (wingLeftOn ? leftLen : 0);
+    const rightEffLen = rightWallOn ? rightWallLen : (wingRightOn ? rightLen : 0);
+    const roomD = layout === 'U' ? Math.max(leftLen, rightLen)
+      : (layout === 'L' ? Math.max(sideLen, leftEffLen, rightEffLen)
+        : Math.max(300, k.depth, leftEffLen, rightEffLen));
     return {
       layout: layout, width: kNum(k.width, 3000, 600, 10000), height: kNum(k.height, 2300, 500, 5000),
       sideLen: sideLen, leftLen: leftLen, rightLen: rightLen, roomD: roomD,
-      leftWallOn: layout === 'U' || (layout === 'L' && !k.mirror),
-      rightWallOn: layout === 'U' || (layout === 'L' && !!k.mirror),
-      leftWallLen: layout === 'U' ? leftLen : ((layout === 'L' && !k.mirror) ? sideLen : 0),
-      rightWallLen: layout === 'U' ? rightLen : ((layout === 'L' && !!k.mirror) ? sideLen : 0),
+      leftWallOn: leftWallOn, rightWallOn: rightWallOn, leftWallLen: leftWallLen, rightWallLen: rightWallLen,
+      leftEffLen: leftEffLen, rightEffLen: rightEffLen,
       mirror: !!k.mirror, align: k.align || 'center'
     };
+  }
+  // 옆벽 기준 길이(mm): 모델에 있는 옆벽은 그 벽 길이(ㄷ자 leftLen/rightLen, ㄱ자 꺾인 쪽 sideLen),
+  // 모델에 없던 옆벽(ㄱ자 반대쪽·일자형)은 leftLen/rightLen 을 그대로 쓴다
+  function getKitchenSideRefLen(k, dims, isRight) {
+    const wallLen = isRight ? dims.rightWallLen : dims.leftWallLen;
+    if (wallLen > 0) return wallLen;
+    return isRight ? dims.rightLen : dims.leftLen;
   }
   // 하부장(상판) 높이 — 기본 850mm, '하부장 높이(하부 띄움)' 입력값과 botGap(추가 띄움)은 height = 850 + botGap
   const KITCHEN_COUNTER_BASE_MM = 850;
@@ -1746,7 +1851,7 @@
     if (side === 'left-wall' || side === 'right-wall') {
       const isRight = side === 'right-wall';
       const wallLen = isRight ? dims.rightWallLen : dims.leftWallLen;
-      const refLen = wallLen > 0 ? wallLen : dims.roomD;
+      const refLen = wallLen > 0 ? wallLen : getKitchenSideRefLen(k, dims, isRight);
       const cut = Math.min(w, Math.max(100, refLen));
       // edge: 'corner' = 정면 벽과 만나는 코너(안쪽)부터, 'outer' = 입구 쪽(바깥쪽) 끝부터 tallW만큼
       return { side: side, kind: 'side', width: cut, isRight: isRight, wallLen: wallLen, edge: k.tallSidePos === 'outer' ? 'outer' : 'corner' };
@@ -1768,8 +1873,10 @@
   function getKitchenSideTiled(k, dimsArg, tallArg, isRight) {
     const dims = dimsArg || getKitchenDims(k);
     const tall = tallArg || getKitchenTallInfo(k, dims);
-    const wallOn = isRight ? dims.rightWallOn : dims.leftWallOn;
-    const wallLen = isRight ? dims.rightWallLen : dims.leftWallLen;
+    let wallOn = isRight ? dims.rightWallOn : dims.leftWallOn;
+    let wallLen = isRight ? dims.rightWallLen : dims.leftWallLen;
+    // 일자형·ㄱ자형 반대쪽처럼 모델에 없던 옆벽이라도 날개벽 타일 시공을 고른 옆벽은 leftLen/rightLen 기준으로 연다
+    if (!wallOn && kitchenWingRequested(k, isRight)) { wallOn = true; wallLen = Math.max(100, getKitchenSideRefLen(k, dims, isRight)); }
     if (!wallOn || wallLen <= 0) return { wallOn: false, wallLen: wallLen || 0, start: 0, end: 0, tiledLen: 0, tallLen: 0, tallStart: 0, tallEnd: 0, isRight: !!isRight };
     let tallLen = 0, tallStart = 0, tallEnd = 0, start = 0, end = wallLen;
     if (tall.kind === 'side' && tall.isRight === !!isRight) {
@@ -1790,41 +1897,42 @@
     if (tall && tall.edge === 'outer') return { t0: Math.max(0, refLen - cut), t1: refLen, cut: cut };
     return { t0: 0, t1: cut, cut: cut };
   }
-  // 날개벽: ㄱ자·ㄷ자에서 옆벽의 미드웨이(상부장~하부장 사이) 타일면이 입구 쪽 끝까지 이어지다가,
-  // 끝단 wingW 구간에서 바닥(0)~천장(height) 전체 높이로 확장되어 한 덩어리(ㅏ/ㅓ)로 연결되는 타일면.
-  //  - 일자형: 옆벽이 없어 날개벽 없음
-  //  - ㄱ자형: 꺾인 쪽 옆벽(기본 왼쪽 벽 / 좌우반전 시 오른쪽 벽)의 입구 쪽 끝
-  //  - ㄷ자형: 왼쪽·오른쪽 옆벽 입구 쪽 끝 선택 (wingSide: left | right | both)
+  // 날개벽: 옆벽의 미드웨이(상부장~하부장 사이) 타일면이 입구 쪽 끝까지 이어지다가,
+  // 끝단 날개벽 폭(wingW) 구간에서 바닥(0)~천장(height) 전체 높이로 확장되어 한 덩어리(ㅏ/ㅓ)로 연결되는 타일면.
+  //  - 어떤 주방 구조(일자형·ㄱ자형·ㄷ자형)에서도 옆벽을 자유롭게 고른다: wingSide: none | left | right | both
+  //  - ㄱ자형·일자형에서 모델에 없던 반대쪽 옆벽은 날개벽을 고른 경우에만 깊이(roomD) 기준 옆벽으로 연다(getKitchenSideTiled)
   //  각 side: endY = 옆벽 끝(입구 쪽), y0..y1 = 전체 높이로 확장되는 날개벽 구간(깊이 mm, 옆벽 평면 위), w = 그 구간 폭
+  function kitchenWingRequested(k, isRight) {
+    const ws = k && k.wingSide;
+    if (ws !== 'left' && ws !== 'right' && ws !== 'both') return false;
+    return isRight ? (ws === 'right' || ws === 'both') : (ws === 'left' || ws === 'both');
+  }
   function getKitchenWingInfo(k, dimsArg) {
     normalizeKitchenState(k);
     const dims = dimsArg || getKitchenDims(k);
     const layout = dims.layout;
     const out = { layout: layout, sides: [], w: 0, height: dims.height };
-    if (layout === 'line') return out;
     if ((k.wingSide || 'none') === 'none') return out;
     const wRaw = Math.max(0, Number(k.wingW) || 0);
     if (wRaw <= 0) return out;
     const w = Math.max(100, Math.min(dims.width, Math.round(wRaw)));
     out.w = w;
-    const pushSide = function (isRight, len) {
+    const pushSide = function (isRight, len, sideW) {
       if (len <= 0) return;
-      const ww = Math.min(w, len);
+      const sw = Math.max(100, Math.round(Number(sideW) || w));
+      const ww = Math.min(sw, len);
       out.sides.push({
         side: isRight ? 'right' : 'left', isRight: isRight,
         wallLen: len, endY: len, y0: len - ww, y1: len, w: ww,
         x0: isRight ? dims.width - ww : 0, x1: isRight ? dims.width : ww
       });
     };
-    if (layout === 'L') {
-      const isRight = !!dims.mirror;
-      pushSide(isRight, isRight ? dims.rightWallLen : dims.leftWallLen);
-    } else if (layout === 'U') {
-      const wantL = k.wingSide === 'left' || k.wingSide === 'both';
-      const wantR = k.wingSide === 'right' || k.wingSide === 'both';
-      if (wantL) pushSide(false, dims.leftWallLen);
-      if (wantR) pushSide(true, dims.rightWallLen);
-    }
+    const lenOf = function (isRight) {
+      return Math.max(100, getKitchenSideRefLen(k, dims, isRight));
+    };
+    if (kitchenWingRequested(k, false)) pushSide(false, lenOf(false), k.wingLeftW);
+    if (kitchenWingRequested(k, true)) pushSide(true, lenOf(true), k.wingRightW);
+    if (out.sides.length) out.w = Math.max.apply(null, out.sides.map(function (s) { return s.w; }));
     return out;
   }
   function getKitchenWingForSide(kwInfo, isRight) {
@@ -1890,7 +1998,7 @@
     const wall = (k.pillarWall === 'front' || k.pillarWall === 'left' || k.pillarWall === 'right') ? k.pillarWall : 'none';
     if (wall === 'none') return null;
     const roomD = dims.roomD;
-    const wallLen = wall === 'front' ? dims.width : (wall === 'left' ? (dims.leftWallLen > 0 ? dims.leftWallLen : roomD) : (dims.rightWallLen > 0 ? dims.rightWallLen : roomD));
+    const wallLen = wall === 'front' ? dims.width : getKitchenSideRefLen(k, dims, wall === 'right');
     const w = Math.max(50, Math.min(wallLen, Number(k.pillarW) || 400));
     const d = Math.max(30, Math.min(Math.min(dims.width, roomD), Number(k.pillarD) || 350));
     const maxPos = Math.max(0, wallLen - w);
@@ -1903,6 +2011,39 @@
   }
   function kitchenPillarWallLabel(wall) {
     return wall === 'front' ? '정면 벽' : (wall === 'left' ? '왼쪽 벽' : (wall === 'right' ? '오른쪽 벽' : '없음'));
+  }
+  // 주방 기둥(PD) 타일 시공 시 면적·그리기에 쓰이는 '노출 면' 목록.
+  // 벽·코너에 맞닿아 드러나지 않은 면은 제외한다.
+  //  kind 'y' = y=plane 평면(면 길이 from..to = x 구간), kind 'x' = x=plane 평면(면 길이 from..to = y 구간)
+  function getKitchenPillarExposedFaces(k, dimsArg, pRectArg) {
+    const dims = dimsArg || getKitchenDims(k);
+    const p = pRectArg || getKitchenPillarRect(k, dims);
+    if (!p) return [];
+    const roomD = dims.roomD;
+    const out = [];
+    if (p.y1 < roomD - 0.5) out.push({ kind: 'y', plane: p.y1, from: p.x0, to: p.x1, len: p.x1 - p.x0 });
+    if (p.y0 > 0.5) out.push({ kind: 'y', plane: p.y0, from: p.x0, to: p.x1, len: p.x1 - p.x0 });
+    if (p.x0 > 0.5) out.push({ kind: 'x', plane: p.x0, from: p.y0, to: p.y1, len: p.y1 - p.y0 });
+    if (p.x1 < dims.width - 0.5) out.push({ kind: 'x', plane: p.x1, from: p.y0, to: p.y1, len: p.y1 - p.y0 });
+    return out;
+  }
+  function getKitchenPillarTileLen(k, dimsArg, pRectArg) {
+    const dims = dimsArg || getKitchenDims(k);
+    return getKitchenPillarExposedFaces(k, dims, pRectArg).reduce(function (s, f) { return s + f.len; }, 0);
+  }
+  // 주방 옆벽 타일 메지선의 절대 y 위치(mm, 정면 벽 코너 0mm 기준) — 기둥 옆면 메지선을 옆벽 격자에 맞출 때 쓴다
+  function getKitchenSideTileAbsY(k, dimsArg, tallArg, isRight, tileW) {
+    const dims = dimsArg || getKitchenDims(k);
+    const tall = tallArg || getKitchenTallInfo(k, dims);
+    const side = getKitchenSideTiled(k, dims, tall, isRight);
+    const off = kitchenOffsetShift(isRight ? 'right' : 'left');
+    if (side.wallOn && side.tiledLen > 0) {
+      const sLines = shiftGroutLines(getPositions(side.tiledLen, tileW, k.align || 'center'), off, side.tiledLen, tileW, 1);
+      return sLines.map(function (l) { return side.start + l.pos * side.tiledLen; });
+    }
+    const refLen = Math.max(100, getKitchenSideRefLen(k, dims, isRight));
+    const pLines = shiftGroutLines(getPositions(refLen, tileW, k.align || 'center'), off, refLen, tileW, 1);
+    return pLines.map(function (l) { return l.pos * refLen; });
   }
   function getKitchenWallWidths(k) {
     normalizeKitchenState(k);
@@ -2473,14 +2614,16 @@
         kOpts.push(`키큰장·냉장고 제외 ${tall.side === 'left-wall' ? '왼쪽 벽' : '오른쪽 벽'} ${Math.round(tall.width)}mm(${tall.edge === 'outer' ? '입구 쪽(바깥쪽)' : '코너 쪽(안쪽)'} ${Math.round(trT.t0)}~${Math.round(trT.t1)}mm)`);
       } else kOpts.push('키큰장·냉장고 제외 없음');
       const pRectMsg = getKitchenPillarRect(k, dims);
-      if (pRectMsg) kOpts.push(`기둥(PD) 돌출 ${kitchenPillarWallLabel(pRectMsg.wall)} 위치 ${Math.round(pRectMsg.pos)}mm · 가로 ${Math.round(pRectMsg.w)}×돌출 ${Math.round(pRectMsg.d)}mm(앞면·측면 타일 감쌈)`);
+      if (pRectMsg) kOpts.push(`기둥(PD) 돌출 ${kitchenPillarWallLabel(pRectMsg.wall)} 위치 ${Math.round(pRectMsg.pos)}mm · 가로 ${Math.round(pRectMsg.w)}×돌출 ${Math.round(pRectMsg.d)}mm(${k.pillarTile ? '기둥도 타일 시공 · 앞면·옆면 감쌈' : '기둥 타일 안 붙임 · 물량 제외'})`);
       if (win) kOpts.push(`창문 ${Math.round(win.w)}×${Math.round(win.h)}mm(좌우 ${win.offset > 0 ? '+' : ''}${Math.round(win.offset)}mm · 하단 여유 ${Math.round(win.z0 - zones.botZ)}mm · 창문 면적 물량 제외)`);
       else kOpts.push('창문 없음');
       const kwSum = getKitchenWingInfo(k, dims);
       if (kwSum.sides.length > 0) {
-        kOpts.push(`날개벽 타일 ${kwSum.layout === 'L' ? 'ㄱ자 끝단' : 'ㄷ자 끝단'}(${kitchenWingSideLabel(kwSum)}) ${kwSum.w}mm 구간 전체높이 ${Math.round(dims.height)}mm(바닥~천장 · 옆벽 미드웨이 면과 한 덩어리)`);
+        const wingWSumTxt = kwSum.sides.map(function (sg) { return (sg.isRight ? '우측 ' : '좌측 ') + Math.round(sg.w) + 'mm'; }).join(' · ');
+        const wingKind = kwSum.layout === 'L' ? 'ㄱ자 옆벽' : kwSum.layout === 'U' ? 'ㄷ자 옆벽' : '일자형 옆벽';
+        kOpts.push(`날개벽 타일 ${wingKind}(${kitchenWingSideLabel(kwSum)}) ${wingWSumTxt} 구간 전체높이 ${Math.round(dims.height)}mm(바닥~천장 · 옆벽 미드웨이 면과 한 덩어리)`);
       } else {
-        kOpts.push(k.layout === 'line' ? '날개벽 없음(일자형)' : '날개벽 타일 없음');
+        kOpts.push('날개벽 타일 없음');
       }
       const offTxt = [];
       if (state.wallOffset.front) offTxt.push('정면 ' + fmtSigned(state.wallOffset.front));
@@ -2587,14 +2730,33 @@
     return { leftMm, rightMm };
   }
 
+  // 기둥(PD) 돌출형에서 젠다이가 기둥과 만나는 경계까지의 길이(mm).
+  // 기본(!mirror): 젠다이는 정면 벽 왼쪽(0mm)에서 시작 → 기둥 왼쪽 모서리 x0 에서 끝난다.
+  // 좌우반전(mirror): 젠다이는 정면 벽 오른쪽에서 시작 → 기둥 오른쪽 모서리 x1 까지가 젠다이 자리.
+  // 기둥이 없거나 다른 구조면 null.
+  function getBathJendaiPillarLimit() {
+    if (state.roomType !== 'pillar') return null;
+    const p = getBathPillarRect();
+    if (!p) return null;
+    const wallW = Math.max(100, Number(state.wallW) || p.wallW || 2200);
+    const lim = state.mirror ? (wallW - p.x1) : p.x0;
+    return Math.max(0, Math.min(wallW, Math.round(lim)));
+  }
   function getEffectiveJendaiW() {
-    if (state.jendaiMode === 'full') return state.wallW;
-    if (state.jendaiMode === 'toPart') {
-      if (state.partKind === 'none') return Math.round(state.wallW * 0.65);
-      const pt = Math.max(0, state.partThick || (state.partKind === 'masonry' ? 100 : 10));
-      return Math.max(300, state.wallW - state.showerW - pt);
-    }
-    return state.jendaiW;
+    let w;
+    if (state.jendaiMode === 'full') w = state.wallW;
+    else if (state.jendaiMode === 'toPart') {
+      if (state.partKind === 'none') w = Math.round(state.wallW * 0.65);
+      else {
+        const pt = Math.max(0, state.partThick || (state.partKind === 'masonry' ? 100 : 10));
+        w = Math.max(300, state.wallW - state.showerW - pt);
+      }
+    } else w = state.jendaiW;
+    // 기둥(PD) 돌출형: 젠다이가 기둥 안으로 파고들지 않도록 기둥과 만나는 경계에서 자른다.
+    // 샤워폭·기둥 가로·기둥 위치가 바뀌면 경계도 매번 다시 계산되므로 자동으로 따라온다 (좌우반전 포함).
+    const lim = getBathJendaiPillarLimit();
+    if (lim !== null) w = Math.min(w, lim);
+    return w;
   }
 
   // ===== 욕실 기둥(PD) 돌출 =====
@@ -2684,15 +2846,17 @@
       if (right.wallOn && right.tiledLen > 0) {
         parts.push({ label: (tall.kind === 'side' && tall.isRight) ? '오른쪽 벽(키큰장 제외)' : '오른쪽 벽', m2: Math.max(0, (right.tiledLen - rightWingOv) * hMm / 1000000 - plRightOv * hMm / 1000000) });
       }
-      if (pl) {
-        const plM2 = (pl.w + 2 * pl.d) * hMm / 1000000; // 앞면(가로) + 측면 2면(돌출 깊이) 타일 감쌈
-        if (plM2 > 0) parts.push({ label: '기둥(PD) 앞면·측면', m2: plM2 });
+      if (pl && k.pillarTile) {
+        // 기둥도 타일 시공: 노출 앞면 + 노출 옆면(벽·코너에 맞닿은 면 제외) × 시공 높이
+        const plM2 = getKitchenPillarTileLen(k, dims, pl) * hMm / 1000000;
+        if (plM2 > 0) parts.push({ label: '기둥(PD) 앞면·옆면', m2: plM2 });
       }
+      // 기둥 타일 안 붙임(기본)이면 기둥 면적은 물량에서 제외한다(기둥이 가리는 벽면은 위에서 이미 차감).
       kwInfo.sides.forEach(function (wg) {
         const wingLen = Math.max(0, wg.y1 - wg.y0);
         const wingM2 = wingLen * dims.height / 1000000;
         if (wingM2 > 0) {
-          const wingWhere = (kwInfo.layout === 'L' ? 'ㄱ자 끝단·' : 'ㄷ자 끝단·') + (wg.isRight ? '우측' : '좌측');
+          const wingWhere = (kwInfo.layout === 'L' ? 'ㄱ자 옆벽·' : kwInfo.layout === 'U' ? 'ㄷ자 옆벽·' : '일자형 옆벽·') + (wg.isRight ? '우측' : '좌측');
           parts.push({ label: `날개벽(${wingWhere}) ${Math.round(wingLen)}×전체높이 ${Math.round(dims.height)}`, m2: wingM2 });
         }
       });
@@ -2875,11 +3039,17 @@
     const tall = getKitchenTallInfo(k, dims), front = getKitchenFrontRange(k, dims, tall);
     const win = getKitchenWindowRect(k);
     const tileW = Math.max(50, state.tileW), tileH = Math.max(50, state.tileH);
+    if (!(zones.hMm > 0)) return 0;
     const rowN = Math.max(1, Math.ceil(zones.hMm / tileH - 1e-9));
+    const pl = getKitchenPillarRect(k, dims);
     const bCols = kitchenCutBoundariesMm(front.tiledW, tileW, k.align, kitchenOffsetShift('front'));
+    // 기둥이 가리는(기둥 뒤에 숨는) 정면 벽 타일 칸은 제외 — 면적 계산의 기둥 가림 차감과 같은 기준
+    const plFrontX0 = (pl && pl.wall === 'front') ? Math.max(front.x0, pl.x0) : 0;
+    const plFrontX1 = (pl && pl.wall === 'front') ? Math.min(front.x1, pl.x1) : 0;
     let frontCount = 0;
     for (let i = 0; i < bCols.length - 1; i++) {
       const cx = front.x0 + (bCols[i] + bCols[i + 1]) / 2;
+      if (plFrontX1 > plFrontX0 && cx >= plFrontX0 && cx <= plFrontX1) continue;
       for (let r = 0; r < rowN; r++) {
         const cz = zones.botZ + Math.min(zones.hMm - 0.5, (r + 0.5) * tileH);
         if (win && cx >= win.x0 && cx <= win.x1 && cz >= win.z0 && cz <= win.z1) continue;
@@ -2891,9 +3061,38 @@
       const side = getKitchenSideTiled(k, dims, tall, isR);
       if (!side.wallOn || side.tiledLen <= 0) return;
       const off = kitchenOffsetShift(isR ? 'right' : 'left');
-      const cols = layoutColsCount(side.tiledLen, tileW, k.align, '', null, off);
-      total += cols * rowN;
+      const plCovA = (pl && pl.wall === (isR ? 'right' : 'left')) ? Math.max(side.start, pl.y0) : 0;
+      const plCovB = (pl && pl.wall === (isR ? 'right' : 'left')) ? Math.min(side.end, pl.y1) : 0;
+      const sb = kitchenCutBoundariesMm(side.tiledLen, tileW, k.align, off);
+      for (let i = 0; i < sb.length - 1; i++) {
+        const cy = side.start + (sb[i] + sb[i + 1]) / 2;
+        if (plCovB > plCovA && cy >= plCovA && cy <= plCovB) continue;
+        total += rowN;
+      }
     });
+    if (pl && k.pillarTile) {
+      // 기둥도 타일 시공: 노출 앞면·옆면을 도면 메지 격자 기준으로 실제 칸수만큼 합산
+      const exposed = getKitchenPillarExposedFaces(k, dims, pl);
+      const xBounds = bCols.map(function (v) { return front.x0 + v; });
+      const sideBounds = function (isRight) {
+        const side = getKitchenSideTiled(k, dims, tall, isRight);
+        const off = kitchenOffsetShift(isRight ? 'right' : 'left');
+        if (side.wallOn && side.tiledLen > 0) return kitchenCutBoundariesMm(side.tiledLen, tileW, k.align, off).map(function (v) { return side.start + v; });
+        const refLen = Math.max(100, getKitchenSideRefLen(k, dims, isRight));
+        return kitchenCutBoundariesMm(refLen, tileW, k.align, off);
+      };
+      const yB = { l: sideBounds(false), r: sideBounds(true) };
+      const colInRange = function (bounds, a, b) {
+        let n = 1;
+        for (let i = 1; i < bounds.length - 1; i++) { if (bounds[i] > a + 0.5 && bounds[i] < b - 0.5) n += 1; }
+        return n;
+      };
+      exposed.forEach(function (f) {
+        const useRightGrid = (pl.wall === 'right') || (pl.wall === 'front' && f.kind === 'x' && f.plane > dims.width / 2);
+        const bounds = f.kind === 'y' ? xBounds : (useRightGrid ? yB.r : yB.l);
+        total += colInRange(bounds, f.from, f.to) * rowN;
+      });
+    }
     return total;
   }
   function computeLayoutSheetCount() {
@@ -3769,9 +3968,10 @@
       if (!side.wallOn) return;
       const wg = getKitchenWingForSide(kwInfo, isR);
       if ((!side.tiledLen || side.tiledLen <= 0) && !wg) return;
-      const bandFill = isW ? '#eef3f8' : '#454a53';
-      const wingFill = isW ? 'rgba(191,219,254,0.94)' : 'rgba(38,68,102,0.94)';
-      const wingStroke = isW ? '#0284c7' : '#38bdf8';
+      const bandFill = isW ? '#f1f5f9' : '#454a53';
+      // 날개벽·연결된 옆벽 미드웨이 면도 정면 타일면과 같은 흰색/기본 타일 색상으로 통일 (파란 덮임 제거)
+      const wingFill = bandFill;
+      const wingStroke = colE;
       const toPts = function (pts2) { return pts2.map(function (p) { return sidePt(isR, p.y, p.z); }); };
       const clipPoly = function (pts) {
         c.beginPath(); c.moveTo(pts[0].x, pts[0].y);
@@ -3850,7 +4050,7 @@
         // 날개벽 라벨: 옆벽 입구 쪽 끝(날개벽 구간) 안쪽과 방 안쪽 후보
         const wMid = sidePt(isR, (wg.y0 + wg.y1) / 2, dims.height * 0.62);
         const toward = isR ? -1 : 1;
-        placer.place(`날개벽 ${kwInfo.w} · 전체높이 ${Math.round(dims.height)}`, [
+        placer.place(`날개벽 ${wg.w} · 전체높이 ${Math.round(dims.height)}`, [
           { x: wMid.x + toward * 100, y: wMid.y }, { x: wMid.x + toward * 122, y: wMid.y - 22 },
           { x: wMid.x + toward * 100, y: wMid.y + 22 }, { x: wMid.x, y: wMid.y - 40 }, { x: wMid.x, y: wMid.y }
         ], 10.5, '#0284c7');
@@ -3968,6 +4168,49 @@
         }
       }
       c.restore();
+      // 기둥도 타일 시공: 시공 높이(미드웨이 / 하부장 위 전체) 구간에 정면·옆면 타일과 같은 색과 메지선을 덧그린다
+      if (k.pillarTile && zones.hMm > 0) {
+        const absXs = xLines.map(function (l) { return front.x0 + l.pos * front.tiledW; });
+        const absZs = zLines.map(function (l) { return zBot + l.pos * zones.hMm; });
+        const tileFaceFill = isW ? '#ffffff' : '#565c66';
+        const tileSideFill = isW ? '#f1f5f9' : '#4a4f58';
+        const clipPts = function (pts) {
+          c.beginPath(); c.moveTo(pts[0].x, pts[0].y);
+          for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
+          c.closePath(); c.clip();
+        };
+        if (sideX !== null) {
+          const sYs = getKitchenSideTileAbsY(k, dims, tall, sideX > dims.width / 2, tileW);
+          const sPts = [kP(sideX, pY0, zTop), kP(sideX, pY1, zTop), kP(sideX, pY1, zBot), kP(sideX, pY0, zBot)];
+          poly(sPts, tileSideFill, colE, 2.2);
+          c.save(); clipPts(sPts);
+          c.strokeStyle = colG; c.lineWidth = 1.5;
+          sYs.forEach(function (yy) {
+            if (yy <= pY0 + 0.5 || yy >= pY1 - 0.5) return;
+            const a = kP(sideX, yy, zTop), b = kP(sideX, yy, zBot);
+            c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+          });
+          absZs.forEach(function (zz) {
+            const a = kP(sideX, pY0, zz), b = kP(sideX, pY1, zz);
+            c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+          });
+          c.restore();
+        }
+        const fPts = [kP(pX0, pY1, zTop), kP(pX1, pY1, zTop), kP(pX1, pY1, zBot), kP(pX0, pY1, zBot)];
+        poly(fPts, tileFaceFill, colE, 2.2);
+        c.save(); clipPts(fPts);
+        c.strokeStyle = colG; c.lineWidth = 1.5;
+        absXs.forEach(function (xx) {
+          if (xx <= pX0 + 0.5 || xx >= pX1 - 0.5) return;
+          const a = kP(xx, pY1, zTop), b = kP(xx, pY1, zBot);
+          c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+        });
+        absZs.forEach(function (zz) {
+          const a = kP(pX0, pY1, zz), b = kP(pX1, pY1, zz);
+          c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+        });
+        c.restore();
+      }
       // 치수선: 카메라 쪽 면의 밑변(가로 또는 측면) + 옆면 밑변 — 폭(가로)·돌출 깊이를 mm 단위로 표기
       const faceB0 = kP(pX0, pY1, 0), faceB1 = kP(pX1, pY1, 0);
       drawDimLine(c, faceB0.x, faceB0.y + 14, faceB1.x, faceB1.y + 14, colCut, 1.4);
@@ -4000,7 +4243,7 @@
         placer.place(`기둥 ${pRect.wall === 'front' ? '돌출' : '가로'} ${Math.round(pRect.wall === 'front' ? pRect.d : pRect.w)}mm`, sideCands, 11, colCut);
       }
       const pMidPt = kP((pX0 + pX1) / 2, pY1, zones.botZ + zones.hMm * 0.5);
-      placer.place(`기둥(PD) ${Math.round(pRect.w)}×${Math.round(pRect.d)}`, [{ x: pMidPt.x, y: pMidPt.y }, { x: pMidPt.x, y: pMidPt.y - 18 }, { x: pMidPt.x, y: pMidPt.y + 18 }], 10.5, '#ea580c');
+      placer.place(`기둥(PD) ${Math.round(pRect.w)}×${Math.round(pRect.d)}${k.pillarTile ? ' · 타일' : ''}`, [{ x: pMidPt.x, y: pMidPt.y }, { x: pMidPt.x, y: pMidPt.y - 18 }, { x: pMidPt.x, y: pMidPt.y + 18 }], 10.5, '#ea580c');
     }
 
     // 시공 높이 기준 2종: 미드웨이(상부장 있음) | 하부장 위 전체(상부장 없음)
@@ -4049,16 +4292,24 @@
       placer.place(txt, [{ x: (xa + xb) / 2, y: topSegY - 14 }, { x: (xa + xb) / 2, y: topSegY + 14 }, { x: (xa + xb) / 2, y: topSegY - 28 }], 10.5, isEx ? '#ea580c' : colCut);
     }
 
-    // Side length dimensions
-    if (dims.leftWallOn || dims.layout === 'line') {
-      const len = dims.leftWallOn ? dims.leftWallLen : roomD;
+    // Side length dimensions (날개벽으로 연 옆벽은 leftLen/rightLen, 없으면 일자형은 깊이 표시)
+    const sideDimL = getKitchenSideTiled(k, dims, tall, false);
+    const sideDimR = getKitchenSideTiled(k, dims, tall, true);
+    if (sideDimL.wallOn) {
+      const len = sideDimL.wallLen;
       const a = sidePt(false, 0, 0), b = sidePt(false, len, 0);
       drawDimLine(c, a.x - 16, a.y + 12, b.x - 16, b.y + 12, colTotal, 1.4);
       const mx = (a.x + b.x) / 2 - 16, my = (a.y + b.y) / 2 + 12;
-      placer.place((dims.leftWallOn ? '좌 ' : '깊이 ') + Math.round(len), [{ x: mx - 26, y: my + 8 }, { x: mx - 12, y: my + 24 }, { x: mx + 22, y: my + 18 }, { x: fL - 100, y: my }], 11.5, colTotal);
+      placer.place('좌 ' + Math.round(len), [{ x: mx - 26, y: my + 8 }, { x: mx - 12, y: my + 24 }, { x: mx + 22, y: my + 18 }, { x: fL - 100, y: my }], 11.5, colTotal);
+    } else if (dims.layout === 'line') {
+      const len = roomD;
+      const a = sidePt(false, 0, 0), b = sidePt(false, len, 0);
+      drawDimLine(c, a.x - 16, a.y + 12, b.x - 16, b.y + 12, colTotal, 1.4);
+      const mx = (a.x + b.x) / 2 - 16, my = (a.y + b.y) / 2 + 12;
+      placer.place('깊이 ' + Math.round(len), [{ x: mx - 26, y: my + 8 }, { x: mx - 12, y: my + 24 }, { x: mx + 22, y: my + 18 }, { x: fL - 100, y: my }], 11.5, colTotal);
     }
-    if (dims.rightWallOn) {
-      const len = dims.rightWallLen;
+    if (sideDimR.wallOn) {
+      const len = sideDimR.wallLen;
       const a = sidePt(true, 0, 0), b = sidePt(true, len, 0);
       drawDimLine(c, a.x + 16, a.y + 12, b.x + 16, b.y + 12, colTotal, 1.4);
       const mx = (a.x + b.x) / 2 + 16, my = (a.y + b.y) / 2 + 12;
@@ -4633,7 +4884,8 @@
 
     // ---------- 뒷벽 (바닥 아래) — 문이 뒷벽에 있을 때만 출입문, 옆벽에 있으면 온전한 벽면 ----------
     panel(fx0, backY0, floorW, backH, colFill.back);
-    grid(fx0, backY0, floorW, backH, vLinesFront, hLinesFront, true);
+    // 세로 메지선은 바닥과 같은 좌우 좌표(x = l.pos × 벽폭) — 바닥 아래 모서리(backY0)에서 바닥 세로 메지선과 일직선으로 만난다
+    grid(fx0, backY0, floorW, backH, vLinesFront, hLinesFront, false);
     if (doorOnBack) {
       const span = getBackDoorSpan(wallW);
       const dxa = fx0 + (span.x0 / wallW) * floorW;
@@ -4645,9 +4897,9 @@
       });
     }
     drawTag(c, '뒷벽  ' + wallW + '×' + wallH, fx0 + 4, backY0 + 13, 'left', tagBg, tagFg, 11.5);
-    // 뒷벽은 정면 배치를 좌우 미러(모서리 메지가 이어지도록) — 잘림 치수 참고
-    drawPill(c, '좌끝 ' + cuts.rightMm, fx0 + 34, backY1 - 13, '', cuts.rightMm === state.tileW ? '#4ade80' : '#fbbf24', 11);
-    drawPill(c, '우끝 ' + cuts.leftMm, fx1 - 34, backY1 - 13, '', cuts.leftMm === state.tileW ? '#4ade80' : '#fbbf24', 11);
+    // 뒷벽 좌표는 바닥·정면과 같은 x 기준(좌우 미러 없음) — 모서리에서 바닥 세로 메지선과 이어지는 쪽이 좌끝
+    drawPill(c, '좌끝 ' + cuts.leftMm, fx0 + 34, backY1 - 13, '', cuts.leftMm === state.tileW ? '#4ade80' : '#fbbf24', 11);
+    drawPill(c, '우끝 ' + cuts.rightMm, fx1 - 34, backY1 - 13, '', cuts.rightMm === state.tileW ? '#4ade80' : '#fbbf24', 11);
 
     // ---------- 간섭 체크 (정면 벽 · 샤워 옆벽) ----------
     if (state.interference && state.interference.on) {
@@ -4724,7 +4976,7 @@
         '왼쪽  문 ' + leftSideCuts.leftMm + ' · 안 ' + leftSideCuts.rightMm,
         '오른쪽 안 ' + rightSideCuts.leftMm + ' · 문 ' + rightSideCuts.rightMm,
         '바닥  앞 ' + floorFrontCut + ' · 뒤 ' + floorBackCut,
-        '뒷벽  좌끝 ' + cuts.rightMm + ' · 우끝 ' + cuts.leftMm,
+        '뒷벽  좌끝 ' + cuts.leftMm + ' · 우끝 ' + cuts.rightMm,
         '',
         '정면  ' + wallAlignLabel('front', fCfg.hAlign) + ' · ' + (state.vAlign === 'top' ? '천장 출발' : state.vAlign === 'bottom' ? '바닥 출발' : '젠다이 기준'),
         '왼쪽  ' + wallAlignLabel('left', lCfg.hAlign),
@@ -4985,7 +5237,8 @@
     }
     if (showBack) {
       const lines = [];
-      vF.forEach(function (l) { const x = Wm - l.pos * Wm; lines.push([x, Dm, 0, x, Dm, Hm]); });
+      // 뒷벽 세로 메지선은 바닥 세로 메지선(vFl)과 같은 3D x 좌표 — 바닥-뒷벽 모서리(y=Dm)에서 정확히 이어진다
+      vF.forEach(function (l) { const x = l.pos * Wm; lines.push([x, Dm, 0, x, Dm, Hm]); });
       hF.forEach(function (l) { const z = Hm * (1 - l.pos); lines.push([0, Dm, z, Wm, Dm, z]); });
       const face = { fill: colTileBack, stroke: colEdge, lw: 2.4, lines: lines, lineW: 1.7 };
       if (doorOnBack) face.after = function () {
@@ -5491,12 +5744,38 @@
     const pRectPlan = getKitchenPillarRect(k, dims);
     if (pRectPlan) {
       const ppx0 = X(pRectPlan.x0), ppx1 = X(pRectPlan.x1), ppy0 = Y(pRectPlan.y0), ppy1 = Y(pRectPlan.y1);
+      const pTileOn = !!k.pillarTile && zones.hMm > 0;
       c.save();
-      c.fillStyle = isW ? 'rgba(100,116,139,0.62)' : 'rgba(148,163,184,0.50)';
+      c.fillStyle = pTileOn ? (isW ? '#f1f5f9' : '#464b54') : (isW ? 'rgba(100,116,139,0.62)' : 'rgba(148,163,184,0.50)');
       c.strokeStyle = colEdge; c.lineWidth = 2;
       c.fillRect(ppx0, ppy0, ppx1 - ppx0, ppy1 - ppy0); c.strokeRect(ppx0, ppy0, ppx1 - ppx0, ppy1 - ppy0);
       c.restore();
       const pWall = pRectPlan.wall;
+      if (pTileOn) {
+        // 기둥도 타일 시공: 기둥 영역을 타일 색으로 채우고, 앞면(x 격자)·옆면(y 격자) 메지선과 노출 면을 표시
+        const pAbsXs = xLines.map(function (l) { return front.x0 + l.pos * front.tiledW; });
+        const pGridRight = (pWall === 'right') || (pWall === 'front' && (pRectPlan.x0 + pRectPlan.x1) / 2 > kW / 2);
+        const pAbsYs = getKitchenSideTileAbsY(k, dims, tall, pGridRight, tileW);
+        c.save();
+        c.beginPath(); c.rect(ppx0, ppy0, ppx1 - ppx0, ppy1 - ppy0); c.clip();
+        c.strokeStyle = colGrout; c.lineWidth = 1.2; c.beginPath();
+        pAbsXs.forEach(function (xx) {
+          if (xx <= pRectPlan.x0 + 0.5 || xx >= pRectPlan.x1 - 0.5) return;
+          c.moveTo(X(xx), ppy0); c.lineTo(X(xx), ppy1);
+        });
+        pAbsYs.forEach(function (yy) {
+          if (yy <= pRectPlan.y0 + 0.5 || yy >= pRectPlan.y1 - 0.5) return;
+          c.moveTo(ppx0, Y(yy)); c.lineTo(ppx1, Y(yy));
+        });
+        c.stroke(); c.restore();
+        // 노출 앞면·옆면 강조
+        c.save(); c.strokeStyle = colTotal; c.lineWidth = 2.4; c.beginPath();
+        getKitchenPillarExposedFaces(k, dims, pRectPlan).forEach(function (f) {
+          if (f.kind === 'y') { c.moveTo(X(f.from), Y(f.plane)); c.lineTo(X(f.to), Y(f.plane)); }
+          else { c.moveTo(X(f.plane), Y(f.from)); c.lineTo(X(f.plane), Y(f.to)); }
+        });
+        c.stroke(); c.restore();
+      }
       if (pWall === 'front') {
         drawDimLine(c, ppx0, ppy1 + 12, ppx1, ppy1 + 12, colCut, 1.3);
         drawDimLine(c, ppx1 + 12, ppy0, ppx1 + 12, ppy1, colCut, 1.3);
@@ -5509,7 +5788,7 @@
         drawDimLine(c, vx, ppy0, vx, ppy1, colCut, 1.3);
         placer.place(`기둥 가로 ${Math.round(pRectPlan.w)}mm`, [{ x: pWall === 'left' ? vx + 44 : vx - 44, y: (ppy0 + ppy1) / 2 }, { x: pWall === 'left' ? vx + 58 : vx - 58, y: (ppy0 + ppy1) / 2 }, { x: (ppx0 + ppx1) / 2, y: (ppy0 + ppy1) / 2 - 18 }], 11, colCut);
       }
-      placer.place(`기둥(PD) ${Math.round(pRectPlan.w)}×${Math.round(pRectPlan.d)}`, [{ x: (ppx0 + ppx1) / 2, y: (ppy0 + ppy1) / 2 }, { x: (ppx0 + ppx1) / 2, y: (ppy0 + ppy1) / 2 - 18 }, { x: (ppx0 + ppx1) / 2, y: (ppy0 + ppy1) / 2 + 18 }], 10.5, '#ea580c');
+      placer.place(`기둥(PD) ${Math.round(pRectPlan.w)}×${Math.round(pRectPlan.d)}${pTileOn ? ' · 타일' : ''}`, [{ x: (ppx0 + ppx1) / 2, y: (ppy0 + ppy1) / 2 }, { x: (ppx0 + ppx1) / 2, y: (ppy0 + ppy1) / 2 - 18 }, { x: (ppx0 + ppx1) / 2, y: (ppy0 + ppy1) / 2 + 18 }], 10.5, '#ea580c');
     }
 
     // Side wall tile strips + wing markers
@@ -5539,8 +5818,8 @@
       const bx0 = wg.isRight ? px1 - bw : px0, bx1 = wg.isRight ? px1 : px0 + bw;
       const by0 = Y(Math.max(0, Math.min(kD, wg.y0))), by1 = Y(Math.max(0, Math.min(kD, wg.y1)));
       c.save();
-      c.fillStyle = isW ? 'rgba(2,132,199,0.30)' : 'rgba(56,189,248,0.34)';
-      c.strokeStyle = isW ? '#0284c7' : '#38bdf8'; c.lineWidth = 2.2;
+      c.fillStyle = isW ? '#f1f5f9' : '#464b54';
+      c.strokeStyle = colEdge; c.lineWidth = 1.8;
       c.fillRect(bx0, by0, bw, Math.max(4, by1 - by0));
       c.strokeRect(bx0, by0, bw, Math.max(4, by1 - by0));
       c.restore();
@@ -5601,7 +5880,7 @@
       const cy = Y((wg.y0 + wg.y1) / 2);
       const sgn = wg.isRight ? -1 : 1;
       const edgeX = wg.isRight ? px1 - 20 : px0 + 20;
-      placer.place(`날개벽 ${kwInfoPlan.w} · 전체높이 ${Math.round(dims.height)}`, [
+      placer.place(`날개벽 ${wg.w} · 전체높이 ${Math.round(dims.height)}`, [
         { x: edgeX + sgn * 90, y: cy - 16 }, { x: edgeX + sgn * 124, y: cy },
         { x: edgeX + sgn * 90, y: cy + 16 }, { x: edgeX + sgn * 64, y: cy - 30 }
       ], 10.5, '#0284c7');
@@ -5767,13 +6046,13 @@
         const yBandEnd = Math.min(side.end, wg.y0);
         zLines.forEach(function (l) { const z = zBot + l.pos * zones.hMm; lines.push([xs, side.start, z, xs, yBandEnd, z]); });
         getKitchenWingRowZs(zBot, zTop, kH, tileH, zLines).forEach(function (z) { lines.push([xs, wg.y0, z, xs, wg.y1, z]); });
-        addFace(tileFaces, outs[0].map(function (p) { return [xs, p.y, p.z]; }), { fill: isW ? '#bfdbfe' : '#2a4a6a', stroke: isW ? '#0284c7' : '#38bdf8', lw: 2.4, lines: lines, lineW: 1.35 });
+        addFace(tileFaces, outs[0].map(function (p) { return [xs, p.y, p.z]; }), { fill: colTile, stroke: colEdge, lw: 2.2, lines: lines, lineW: 1.35 });
       } else {
         if (side.tiledLen > 0 && zones.hMm > 0) {
           const lines = [];
           sLines.forEach(function (l) { const y = side.start + l.pos * side.tiledLen; lines.push([xs, y, zBot, xs, y, zTop]); });
           zLines.forEach(function (l) { const z = zBot + l.pos * zones.hMm; lines.push([xs, side.start, z, xs, side.end, z]); });
-          addFace(tileFaces, [[xs, side.start, zBot], [xs, side.end, zBot], [xs, side.end, zTop], [xs, side.start, zTop]], { fill: isW ? '#e8eef5' : '#454a53', stroke: colEdge, lw: 2, lines: lines, lineW: 1.4 });
+          addFace(tileFaces, [[xs, side.start, zBot], [xs, side.end, zBot], [xs, side.end, zTop], [xs, side.start, zTop]], { fill: colTile, stroke: colEdge, lw: 2, lines: lines, lineW: 1.4 });
         }
         if (wg) {
           // 띠와 떨어진 날개벽 구간 — 옆벽 평면 위 바닥~천장 전체 높이
@@ -5784,7 +6063,7 @@
             lines.push([xs, y, 0, xs, y, kH]);
           });
           getKitchenWingRowZs(zBot, zTop, kH, tileH, zLines).forEach(function (z) { lines.push([xs, wg.y0, z, xs, wg.y1, z]); });
-          addFace(tileFaces, [[xs, wg.y0, 0], [xs, wg.y1, 0], [xs, wg.y1, kH], [xs, wg.y0, kH]], { fill: isW ? '#bfdbfe' : '#2a4a6a', stroke: isW ? '#0284c7' : '#38bdf8', lw: 2.4, lines: lines, lineW: 1.3 });
+          addFace(tileFaces, [[xs, wg.y0, 0], [xs, wg.y1, 0], [xs, wg.y1, kH], [xs, wg.y0, kH]], { fill: colTile, stroke: colEdge, lw: 2.2, lines: lines, lineW: 1.3 });
         }
       }
     });
@@ -5812,16 +6091,47 @@
       }
     }
 
-    // 주방 기둥(PD) 돌출 — 3D 박스(바닥~천장, 타일 감쌈)
+    // 주방 기둥(PD) 돌출 — 3D 박스(바닥~천장). 기둥도 타일 시공이면 노출 앞면·옆면의 시공 높이 구간에 타일 색·메지선을 그린다
     const pRectIso = getKitchenPillarRect(k, dims);
     if (pRectIso) {
       const ppx0 = pRectIso.x0, ppx1 = pRectIso.x1, ppy0 = pRectIso.y0, ppy1 = pRectIso.y1;
       const pf = [];
       const fCol = isW ? '#e2e8f0' : '#515863', sCol = isW ? '#cbd5e1' : '#3f444d', tCol = isW ? '#eef2f7' : '#5a616c';
-      addFace(pf, [[ppx0, ppy0, 0], [ppx1, ppy0, 0], [ppx1, ppy0, kH], [ppx0, ppy0, kH]], { fill: fCol, stroke: colEdge, lw: 2 });
-      addFace(pf, [[ppx0, ppy1, 0], [ppx1, ppy1, 0], [ppx1, ppy1, kH], [ppx0, ppy1, kH]], { fill: fCol, stroke: colEdge, lw: 2 });
-      addFace(pf, [[ppx0, ppy0, 0], [ppx0, ppy1, 0], [ppx0, ppy1, kH], [ppx0, ppy0, kH]], { fill: sCol, stroke: colEdge, lw: 2 });
-      addFace(pf, [[ppx1, ppy0, 0], [ppx1, ppy1, 0], [ppx1, ppy1, kH], [ppx1, ppy0, kH]], { fill: sCol, stroke: colEdge, lw: 2 });
+      const isoPillarTile = !!k.pillarTile && zones.hMm > 0 && zTop > zBot + 0.5;
+      const exposedIso = isoPillarTile ? getKitchenPillarExposedFaces(k, dims, pRectIso) : [];
+      const isExposedFace = function (kind, plane) { return exposedIso.some(function (f) { return f.kind === kind && Math.abs(f.plane - plane) < 0.5; }); };
+      const absXsIso = xLines.map(function (l) { return front.x0 + l.pos * front.tiledW; });
+      const absZsIso = zLines.map(function (l) { return zBot + l.pos * zones.hMm; });
+      const yGridIsoL = isoPillarTile ? getKitchenSideTileAbsY(k, dims, tall, false, tileW) : [];
+      const yGridIsoR = isoPillarTile ? getKitchenSideTileAbsY(k, dims, tall, true, tileW) : [];
+      const addVertIso = function (kind, plane, a0, a1, baseCol) {
+        if (!(a1 > a0 + 0.5)) return;
+        const quad = function (za, zb) {
+          return kind === 'y' ? [[a0, plane, za], [a1, plane, za], [a1, plane, zb], [a0, plane, zb]]
+            : [[plane, a0, za], [plane, a1, za], [plane, a1, zb], [plane, a0, zb]];
+        };
+        if (!(isoPillarTile && isExposedFace(kind, plane))) {
+          addFace(pf, quad(0, kH), { fill: baseCol, stroke: colEdge, lw: 2 });
+          return;
+        }
+        if (zBot > 1) addFace(pf, quad(0, zBot), { fill: baseCol, stroke: colEdge, lw: 2 });
+        const gList = kind === 'y' ? absXsIso : ((plane > kW / 2) ? yGridIsoR : yGridIsoL);
+        const lines = [];
+        gList.forEach(function (g) {
+          if (g <= a0 + 0.5 || g >= a1 - 0.5) return;
+          if (kind === 'y') lines.push([g, plane, zBot, g, plane, zTop]); else lines.push([plane, g, zBot, plane, g, zTop]);
+        });
+        absZsIso.forEach(function (zz) {
+          if (zz <= zBot + 0.5 || zz >= zTop - 0.5) return;
+          if (kind === 'y') lines.push([a0, plane, zz, a1, plane, zz]); else lines.push([plane, a0, zz, plane, a1, zz]);
+        });
+        addFace(pf, quad(zBot, zTop), { fill: colTile, stroke: colEdge, lw: 2, lines: lines, lineW: 1.4 });
+        if (zTop < kH - 1) addFace(pf, quad(zTop, kH), { fill: baseCol, stroke: colEdge, lw: 2 });
+      };
+      addVertIso('y', ppy0, ppx0, ppx1, fCol);
+      addVertIso('y', ppy1, ppx0, ppx1, fCol);
+      addVertIso('x', ppx0, ppy0, ppy1, sCol);
+      addVertIso('x', ppx1, ppy0, ppy1, sCol);
       addFace(pf, [[ppx0, ppy0, kH], [ppx1, ppy0, kH], [ppx1, ppy1, kH], [ppx0, ppy1, kH]], { fill: tCol, stroke: colEdge, lw: 2 });
       paintLayer(pf);
     }
@@ -5861,16 +6171,18 @@
       const m = dim3([0, kD + 90, 0], [kW, kD + 90, 0], colTotal);
       if (m) placer.place(`정면 ${Math.round(kW)}`, dimCandidates(m.x, m.y, false), 12.5, colTotal);
     }
-    if (dims.leftWallOn) {
-      const m = dim3([-90, 0, 0], [-90, dims.leftWallLen, 0], colTotal);
-      if (m) placer.place(`좌 ${Math.round(dims.leftWallLen)}`, [{ x: m.x - 34, y: m.y }, { x: m.x, y: m.y - 18 }, { x: m.x - 28, y: m.y + 18 }, { x: m.x, y: m.y + 20 }], 12, colTotal);
+    const sideDimIsoL = getKitchenSideTiled(k, dims, tall, false);
+    const sideDimIsoR = getKitchenSideTiled(k, dims, tall, true);
+    if (sideDimIsoL.wallOn) {
+      const m = dim3([-90, 0, 0], [-90, sideDimIsoL.wallLen, 0], colTotal);
+      if (m) placer.place(`좌 ${Math.round(sideDimIsoL.wallLen)}`, [{ x: m.x - 34, y: m.y }, { x: m.x, y: m.y - 18 }, { x: m.x - 28, y: m.y + 18 }, { x: m.x, y: m.y + 20 }], 12, colTotal);
     } else if (dims.layout === 'line') {
       const m = dim3([-70, 0, 0], [-70, kD, 0], colTotal);
       if (m) placer.place(`깊이 ${Math.round(kD)}`, [{ x: m.x - 36, y: m.y }, { x: m.x, y: m.y - 18 }, { x: m.x, y: m.y + 18 }], 12, colTotal);
     }
-    if (dims.rightWallOn) {
-      const m = dim3([kW + 90, 0, 0], [kW + 90, dims.rightWallLen, 0], colTotal);
-      if (m) placer.place(`우 ${Math.round(dims.rightWallLen)}`, [{ x: m.x + 34, y: m.y }, { x: m.x, y: m.y - 18 }, { x: m.x + 28, y: m.y + 18 }, { x: m.x, y: m.y + 20 }], 12, colTotal);
+    if (sideDimIsoR.wallOn) {
+      const m = dim3([kW + 90, 0, 0], [kW + 90, sideDimIsoR.wallLen, 0], colTotal);
+      if (m) placer.place(`우 ${Math.round(sideDimIsoR.wallLen)}`, [{ x: m.x + 34, y: m.y }, { x: m.x, y: m.y - 18 }, { x: m.x + 28, y: m.y + 18 }, { x: m.x, y: m.y + 20 }], 12, colTotal);
     }
     {
       const m = dim3([kW + 80, -70, 0], [kW + 80, -70, kH], colTotal);
@@ -5888,7 +6200,7 @@
     }
     if (pRectIso) {
       const pCx = (pRectIso.x0 + pRectIso.x1) / 2, pCy = (pRectIso.y0 + pRectIso.y1) / 2;
-      isoSpot(`기둥(PD) ${Math.round(pRectIso.w)}×${Math.round(pRectIso.d)}`, [pCx, pCy, zBot + zones.hMm * 0.45], 10.5, '#ea580c', [[0, -18], [0, 18]]);
+      isoSpot(`기둥(PD) ${Math.round(pRectIso.w)}×${Math.round(pRectIso.d)}${k.pillarTile ? ' · 타일' : ''}`, [pCx, pCy, zBot + zones.hMm * 0.45], 10.5, '#ea580c', [[0, -18], [0, 18]]);
       let wSeg, dSeg;
       if (pRectIso.wall === 'front') { wSeg = [[pRectIso.x0, pRectIso.y1, 0], [pRectIso.x1, pRectIso.y1, 0]]; dSeg = [[pRectIso.x1, pRectIso.y0, 0], [pRectIso.x1, pRectIso.y1, 0]]; }
       else if (pRectIso.wall === 'left') { wSeg = [[pRectIso.x1, pRectIso.y0, 0], [pRectIso.x1, pRectIso.y1, 0]]; dSeg = [[pRectIso.x0, pRectIso.y1, 0], [pRectIso.x1, pRectIso.y1, 0]]; }
@@ -5942,7 +6254,7 @@
         const isR = wg.isRight;
         if (isR && !showRight) return; if (!isR && !showLeft) return;
         const xs = isR ? kW + 4 : -4;
-        isoSpot(`날개벽 ${kwInfoIso.w} · 전체높이 ${Math.round(kH)}`, [xs, (wg.y0 + wg.y1) / 2, kH * 0.6], 10.5, '#0284c7', [[isR ? -40 : 40, 0], [0, -18], [0, 18], [isR ? -70 : 70, 0]]);
+        isoSpot(`날개벽 ${wg.w} · 전체높이 ${Math.round(kH)}`, [xs, (wg.y0 + wg.y1) / 2, kH * 0.6], 10.5, '#0284c7', [[isR ? -40 : 40, 0], [0, -18], [0, 18], [isR ? -70 : 70, 0]]);
       });
     }
 
@@ -6819,9 +7131,13 @@
     }
 
     // Jendai 3D box (supports mirror!)
-    if (state.jendaiOn) {
-      const effJendaiW = getEffectiveJendaiW();
-      const rawEnd = Math.min(1, Math.max(0.15, effJendaiW / state.wallW));
+    const perspEffJendaiW = state.jendaiOn ? getEffectiveJendaiW() : 0;
+    if (state.jendaiOn && perspEffJendaiW > 0.5) {
+      const effJendaiW = perspEffJendaiW;
+      // 기둥(PD)에서 기둥 경계까지 잘린 젠다이는 최소 폭 보정(0.15) 때문에 기둥 안을 파고들면 안 된다
+      const effFrac = effJendaiW / state.wallW;
+      const floorFrac = (state.roomType === 'pillar') ? Math.min(0.15, effFrac) : 0.15;
+      const rawEnd = Math.min(1, Math.max(floorFrac, effFrac));
       const uS = state.mirror ? (1 - rawEnd) : 0;
       const uE = state.mirror ? 1 : rawEnd;
       const vTop = 1 - Math.min(0.75, Math.max(0.15, state.jendaiH / state.wallH));
@@ -6839,7 +7155,11 @@
       let fTR = { x: fBR.x, y: fBR.y - (bBR.y - bTR.y) * scaleFront };
 
       // Snap visually flush to partition outer face when "파티션까지" is active
-      if (state.jendaiMode === 'toPart' && state.partKind !== 'none') {
+      // (기둥(PD) 돌출형에서 기둥 경계가 파티션보다 앞이면 스냅이 기둥 안을 파고들므로 그때는 건너뛴다)
+      const perspPillarLim = getBathJendaiPillarLimit();
+      const perspSnapMm = state.mirror ? Math.min(state.wallW, state.showerW) : Math.max(0, state.wallW - state.showerW);
+      const perspCanSnap = perspPillarLim === null || perspSnapMm <= perspPillarLim + 0.5;
+      if (state.jendaiMode === 'toPart' && state.partKind !== 'none' && perspCanSnap) {
         const uP = mx(1 - Math.min(0.65, Math.max(0.15, state.showerW / state.wallW)));
         const ptMm = Math.max(0, state.partThick || (state.partKind === 'masonry' ? 100 : 10));
         const pThickPx = state.partKind === 'glass' ? 0 : Math.max(6, Math.min(48, Math.round(ptMm * 0.22)));
@@ -7784,6 +8104,42 @@
     syncGroutToolsUI();
     syncAutoSliders();
     syncConsultUI();
+    syncPlanStructBar();
+  }
+
+  // ===== 도면 캔버스 바로 아래 1줄 슬림 구조 바 (욕실구조 / 주방구조 / 현관구조 + ↔ 좌우 반전) =====
+  function syncPlanStructBar() {
+    const bar = document.getElementById('planStructBar');
+    if (!bar) return;
+    const sp = (state.spaceType === 'kitchen' || state.spaceType === 'entrance') ? state.spaceType : 'bath';
+    const labelEl = document.getElementById('planStructLabel');
+    const label = sp === 'kitchen' ? '주방구조' : sp === 'entrance' ? '현관구조' : '욕실구조';
+    if (labelEl) labelEl.textContent = label;
+    bar.dataset.space = sp;
+    let cur = state.roomType, mirror = !!state.mirror;
+    if (sp === 'kitchen') {
+      const k = normalizeKitchenState(state.kitchen);
+      cur = k.layout; mirror = !!k.mirror;
+    } else if (sp === 'entrance') {
+      const en = normalizeEntranceState(state.entrance);
+      cur = en.layout; mirror = !!en.mirror;
+    }
+    bar.querySelectorAll('.plan-struct-chip').forEach(function (b) {
+      const mine = b.dataset.psp === sp;
+      b.hidden = !mine;
+      const on = mine && b.dataset.psv === cur;
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const mBtn = document.getElementById('btnPlanStructMirror');
+    if (mBtn) {
+      mBtn.classList.toggle('active', mirror);
+      mBtn.setAttribute('aria-pressed', mirror ? 'true' : 'false');
+      mBtn.setAttribute('aria-label', label + ' 좌우 반전');
+    }
+    // 기존 [구조] 패널 안의 좌우 반전 버튼 표시도 함께 맞춘다
+    const bmBtn = document.getElementById('btnMirror');
+    if (bmBtn) { bmBtn.style.background = state.mirror ? 'var(--accent-bg)' : 'var(--surface)'; bmBtn.style.borderColor = state.mirror ? 'var(--accent)' : 'var(--line)'; }
   }
 
   // ===== 파생 UI 동기화 (자재 소요량 · 간섭 체크 · 쪽타일/잠금 도구) =====
@@ -8131,6 +8487,7 @@
         const on = (b.dataset.ppl || 'none') === kObj.pillarWall;
         b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
       });
+      syncKitchenPillarTileUI(kObj);
       setInputIfIdle('pillarWInlineInput', kObj.pillarW);
       syncPillarWInlineRange(kObj.pillarW);
       setInputIfIdle('pillarDInlineInput', kObj.pillarD);
@@ -8198,7 +8555,11 @@
       const wRng = document.getElementById('fixJendaiWRange');
       if (wRng) { wRng.min = '300'; wRng.max = String(wMax); setEl('fixJendaiWRange', state.jendaiW); }
       const wNote = document.getElementById('fixJendaiWNote');
-      if (wNote) wNote.textContent = `직접입력 폭 ${state.jendaiW}mm (정면 벽 가로 ${state.wallW}mm 기준)`;
+      if (wNote) {
+        const lim = getBathJendaiPillarLimit();
+        const clamped = lim !== null && state.jendaiW > lim;
+        wNote.textContent = `직접입력 폭 ${state.jendaiW}mm (정면 벽 가로 ${state.wallW}mm 기준)` + (clamped ? ` · 기둥(PD) 경계에 닿아 ${lim}mm까지만 적용` : '');
+      }
     }
     const splitField = document.getElementById('fixJendaiSplitField');
     if (splitField) splitField.style.display = isL ? 'flex' : 'none';
@@ -8672,15 +9033,19 @@
 
   document.getElementById('roomTypeGroup').addEventListener('click', (e) => {
     const btn = e.target.closest('.seg-btn'); if (!btn) return;
-    document.querySelectorAll('#roomTypeGroup .seg-btn').forEach(b => b.classList.remove('active'));
-    btn.classList.add('active');
-    const rt = btn.dataset.rt;
+    setBathRoomType(btn.dataset.rt);
+  });
+  // 욕실 평면 구조 적용 (도면 아래 슬림 구조 바 · [구조] 패널 공용)
+  function setBathRoomType(rt) {
+    if (rt !== 'basic' && rt !== 'side_tub' && rt !== 'pillar') return;
     state.roomType = rt;
-    document.getElementById('hBtnPart').textContent = rt === 'pillar'
+    document.querySelectorAll('#roomTypeGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.rt === rt));
+    const hBtnPart = document.getElementById('hBtnPart');
+    if (hBtnPart) hBtnPart.textContent = rt === 'pillar'
       ? '기둥(PD) 코너 기준 양쪽 온장 찢기'
       : '파티션·단낮춤 기준 양쪽 온장 찢기';
-    document.getElementById('pillarDepthField').style.display = rt === 'pillar' ? 'flex' : 'none';
-    document.getElementById('btnPillarDepthSplit').style.display = rt === 'pillar' ? 'block' : 'none';
+    const pdf = document.getElementById('pillarDepthField'); if (pdf) pdf.style.display = rt === 'pillar' ? 'flex' : 'none';
+    const pds = document.getElementById('btnPillarDepthSplit'); if (pds) pds.style.display = rt === 'pillar' ? 'block' : 'none';
     if (rt === 'side_tub') {
       state.tubKind = 'tile'; state.partKind = 'none'; state.partThick = 0;
     } else if (rt === 'pillar') {
@@ -8692,11 +9057,11 @@
     document.querySelectorAll('#tubGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.t === state.tubKind));
     document.querySelectorAll('#partGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.p === state.partKind));
     document.querySelectorAll('#partStyleGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.ps === state.partStyle));
-    document.getElementById('partThickInput').value = state.partThick;
+    const pti = document.getElementById('partThickInput'); if (pti) pti.value = state.partThick;
     syncBathPartVisibility();
     syncWallH();
     redraw();
-  });
+  }
 
   // 젠다이 폭·높이 입력은 [젠다이] 패널의 fixJendaiWInput / fixJendaiHInput 이 담당 (같은 state 로 연동)
 
@@ -9103,6 +9468,33 @@
     const btn = e.target.closest('.seg-btn'); if (!btn) return;
     state.spaceType = btn.dataset.sp; syncSpaceTypeUI();
   });
+  // 도면 바로 아래 슬림 구조 바: 구조 칩 + ↔ 좌우 반전
+  const planStructChipsEl = document.getElementById('planStructChips');
+  if (planStructChipsEl) planStructChipsEl.addEventListener('click', function (e) {
+    const btn = e.target && e.target.closest ? e.target.closest('.plan-struct-chip') : null;
+    if (!btn) return;
+    const sp = btn.dataset.psp;
+    if (sp === 'kitchen') { state.kitchen.layout = normalizeKitchenLayout(btn.dataset.psv); redraw(); }
+    else if (sp === 'entrance') { state.entrance.layout = normalizeEntranceLayout(btn.dataset.psv); redraw(); }
+    else {
+      // 욕실 기둥(PD) 선택 시에만 아래 컨트롤을 [오프셋] 탭 + [구조] 칩(기둥 상세 패널)으로 자동 전환
+      // (기본 샤워·측면 욕조는 기존처럼 도면·상태만 바뀌고 보고 있던 패널 유지)
+      if (btn.dataset.psv === 'pillar') {
+        setCtrlTab('offset');
+        state.offsetScope = 'bstruct';
+        setAutoFitMsg('');
+      }
+      setBathRoomType(btn.dataset.psv);
+    }
+  });
+  const btnPlanStructMirrorEl = document.getElementById('btnPlanStructMirror');
+  if (btnPlanStructMirrorEl) btnPlanStructMirrorEl.addEventListener('click', function () {
+    const sp = state.spaceType;
+    if (sp === 'kitchen') state.kitchen.mirror = !state.kitchen.mirror;
+    else if (sp === 'entrance') state.entrance.mirror = !state.entrance.mirror;
+    else state.mirror = !state.mirror;
+    redraw();
+  });
   document.getElementById('keAlignGroup').addEventListener('click', (e) => {
     const btn = e.target.closest('.seg-btn'); if (!btn) return;
     if (state.spaceType === 'kitchen') state.kitchen.align = btn.dataset.kea;
@@ -9226,8 +9618,18 @@
     if (depthField) depthField.style.display = k.layout === 'line' ? 'flex' : 'none';
     const sideField = document.getElementById('kSideLenField');
     if (sideField) sideField.style.display = k.layout === 'L' ? 'flex' : 'none';
+    // 좌·우 벽 길이 입력칸(leftLen/rightLen): ㄷ자형은 항상 둘 다,
+    // 일자형은 날개벽을 고른 쪽, ㄱ자형은 주방이 없는 반대쪽 날개벽을 켰을 때 그쪽을 함께 연다
+    const wLOn = (k.wingSide === 'left' || k.wingSide === 'both');
+    const wROn = (k.wingSide === 'right' || k.wingSide === 'both');
+    const showLeftLen = k.layout === 'U' || (k.layout === 'L' && !!k.mirror && wLOn) || (k.layout === 'line' && wLOn);
+    const showRightLen = k.layout === 'U' || (k.layout === 'L' && !k.mirror && wROn) || (k.layout === 'line' && wROn);
     const uField = document.getElementById('kULenField');
-    if (uField) uField.style.display = k.layout === 'U' ? 'flex' : 'none';
+    if (uField) uField.style.display = (showLeftLen || showRightLen) ? 'flex' : 'none';
+    const leftLenField = document.getElementById('kLeftLenField');
+    if (leftLenField) { leftLenField.style.display = showLeftLen ? '' : 'none'; leftLenField.style.gridColumn = (showLeftLen && showRightLen) ? '' : '1 / -1'; }
+    const rightLenField = document.getElementById('kRightLenField');
+    if (rightLenField) { rightLenField.style.display = showRightLen ? '' : 'none'; rightLenField.style.gridColumn = (showLeftLen && showRightLen) ? '' : '1 / -1'; }
     setInputIfIdle('kWidthInput', k.width);
     setInputIfIdle('kDepthInput', k.depth);
     setInputIfIdle('kSideLenInput', k.sideLen);
@@ -9292,30 +9694,37 @@
     if (pVal) pVal.textContent = pRect ? (pPos + 'mm / 최대 ' + pMax + 'mm') : '0mm';
     setInputIfIdle('kPillarWInput', k.pillarW);
     setInputIfIdle('kPillarDInput', k.pillarD);
-    // 날개벽: 일자형은 숨김, ㄱ자형은 꺾인 쪽 옆벽 끝단 하나(반대쪽·양쪽 비활성), ㄷ자형은 좌/우/양쪽 선택
+    // 기둥 타일 시공 여부 버튼 (타일 안 붙임 = 기본 / 기둥도 타일 시공)
+    syncKitchenPillarTileUI(k);
+    // 날개벽: 어떤 주방 구조(일자형·ㄱ자형·ㄷ자형)에서도 안 붙임 | 좌측 | 우측 | 양쪽 모두 자유롭게 선택·렌더링
     const wingSection = document.getElementById('kWingSection');
-    const wingAllowed = k.layout !== 'line';
-    if (wingSection) wingSection.style.display = wingAllowed ? 'block' : 'none';
-    const lSide = k.layout === 'L' ? (k.mirror ? 'right' : 'left') : null;
-    const wingRaw = k.wingSide || 'none';
-    const effWingSide = wingRaw === 'none' ? 'none' : (lSide || wingRaw);
+    if (wingSection) wingSection.style.display = 'block';
+    const wingRaw = (k.wingSide === 'left' || k.wingSide === 'right' || k.wingSide === 'both') ? k.wingSide : 'none';
+    const isWingBoth = wingRaw === 'both';
     document.querySelectorAll('#kWingGroup .seg-btn').forEach(function (b) {
-      const v = b.dataset.kwg;
-      let dis = false;
-      if (k.layout === 'L') dis = (v === 'both' || (v === 'left' && lSide !== 'left') || (v === 'right' && lSide !== 'right'));
-      b.disabled = dis;
-      const on = v === effWingSide;
+      b.disabled = false;
+      const on = b.dataset.kwg === wingRaw;
       b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
     });
+    const wingSideTxt = wingRaw === 'both' ? '좌측·우측' : (wingRaw === 'right' ? '우측' : (wingRaw === 'left' ? '좌측' : ''));
     const wingNote = document.getElementById('kWingNote');
-    if (wingNote) wingNote.textContent = k.layout === 'L'
-      ? `ㄱ자형: 옆벽(${k.mirror ? '오른쪽' : '왼쪽'} 벽) 미드웨이 타일면이 입구 쪽 끝까지 이어지고, 끝단 wingW 구간이 바닥~천장 전체 높이 ${Math.round(dims.height)}mm로 확장됩니다`
-      : `ㄷ자형: 선택한 옆벽(왼쪽·오른쪽) 미드웨이 타일면이 입구 쪽 끝까지 이어지고, 끝단 wingW 구간이 바닥~천장 전체 높이 ${Math.round(dims.height)}mm로 확장됩니다`;
+    if (wingNote) wingNote.textContent = wingRaw === 'none'
+      ? `옆벽 미드웨이 타일면이 입구 쪽 끝까지 이어지고, 고른 옆벽의 끝단 날개벽 폭 구간이 바닥~천장 전체 높이 ${Math.round(dims.height)}mm로 확장됩니다. 아래에서 붙일 옆벽(좌측·우측·양쪽)을 고르세요.`
+      : `${wingSideTxt} 옆벽 미드웨이 타일면이 입구 쪽 끝까지 이어지고, 끝단 날개벽 폭(${isWingBoth ? ('좌측 ' + Math.round(k.wingLeftW) + 'mm · 우측 ' + Math.round(k.wingRightW) + 'mm') : (Math.round(wingRaw === 'right' ? k.wingRightW : k.wingLeftW) + 'mm')}) 구간이 바닥~천장 전체 높이 ${Math.round(dims.height)}mm로 확장됩니다`;
     const wingField = document.getElementById('kWingWField');
-    if (wingField) wingField.style.display = (wingAllowed && effWingSide !== 'none') ? 'flex' : 'none';
-    setInputIfIdle('kWingWInput', k.wingW);
+    if (wingField) wingField.style.display = (wingRaw === 'left' || wingRaw === 'right') ? 'flex' : 'none';
+    const wingBothFields = document.getElementById('kWingBothFields');
+    if (wingBothFields) wingBothFields.style.display = isWingBoth ? 'flex' : 'none';
+    const wingSingleW = wingRaw === 'right' ? k.wingRightW : k.wingLeftW;
+    const wingWLabel = document.getElementById('kWingWLabel');
+    if (wingWLabel) wingWLabel.textContent = '날개벽 폭 ↔ (mm) · ' + (wingRaw === 'right' ? '우측' : '좌측') + ' · 전체 높이(바닥~천장)';
+    if (wingRaw === 'left' || wingRaw === 'right') setInputIfIdle('kWingWInput', wingSingleW);
+    if (isWingBoth) {
+      setInputIfIdle('kWingLeftWInput', k.wingLeftW);
+      setInputIfIdle('kWingRightWInput', k.wingRightW);
+    }
     document.querySelectorAll('.kwing-quick').forEach(function (b) {
-      b.classList.toggle('active', parseInt(b.dataset.kww, 10) === Math.round(Number(k.wingW) || 0));
+      b.classList.toggle('active', parseInt(b.dataset.kww, 10) === Math.round(Number(wingSingleW) || 0));
     });
   }
   document.getElementById('kTallGroup').addEventListener('click', function (e) {
@@ -9344,24 +9753,49 @@
   document.getElementById('kWingGroup').addEventListener('click', function (e) {
     const btn = e.target.closest('.seg-btn'); if (!btn || btn.disabled) return;
     const w = btn.dataset.kwg;
-    const kk = normalizeKitchenState(state.kitchen);
-    if (kk.layout === 'L') {
-      // ㄱ자형: 꺾인 쪽 옆벽 끝단 한 곳뿐 — 붙임이면 그 쪽으로 저장
-      state.kitchen.wingSide = (w === 'none') ? 'none' : (kk.mirror ? 'right' : 'left');
-    } else {
-      state.kitchen.wingSide = (w === 'left' || w === 'right' || w === 'both') ? w : 'none';
-    }
+    normalizeKitchenState(state.kitchen);
+    // 어떤 구조에서든 안 붙임 | 좌측 | 우측 | 양쪽을 그대로 저장한다 (wingLeftW/wingRightW 로 좌·우 폭 개별 조절)
+    state.kitchen.wingSide = (w === 'left' || w === 'right' || w === 'both') ? w : 'none';
     redraw();
   });
+  function setKitchenWingSideW(side, v) {
+    const n = Math.round(Number(v));
+    if (!isFinite(n) || n <= 0) return;
+    const w = Math.max(100, Math.min(3000, n));
+    const kk = normalizeKitchenState(state.kitchen);
+    if (side === 'right') kk.wingRightW = w; else kk.wingLeftW = w;
+    redraw();
+  }
   document.getElementById('kWingWInput').addEventListener('input', function (e) {
     const v = parseInt(e.target.value, 10);
-    if (!isNaN(v) && v > 0) { state.kitchen.wingW = Math.max(100, Math.min(3000, v)); redraw(); }
+    if (isNaN(v) || v <= 0) return;
+    const kk = normalizeKitchenState(state.kitchen);
+    const w = Math.max(100, Math.min(3000, v));
+    kk.wingW = w; // 공통 폭 호환 유지
+    kk._wingWPrev = w; // 한쪽 옆벽만 바꿀 때 반대쪽 폭까지 따라가지 않게
+    if (kk.wingSide === 'right') kk.wingRightW = w; else kk.wingLeftW = w;
+    redraw();
   });
   document.querySelectorAll('.kwing-quick').forEach(function (btn) {
     btn.addEventListener('click', function () {
-      state.kitchen.wingW = parseInt(btn.dataset.kww, 10) || 200;
-      const inp = document.getElementById('kWingWInput'); if (inp) inp.value = String(state.kitchen.wingW);
+      const v = parseInt(btn.dataset.kww, 10) || 200;
+      const kk = normalizeKitchenState(state.kitchen);
+      kk.wingW = v;
+      kk._wingWPrev = v;
+      if (kk.wingSide === 'right') kk.wingRightW = v; else kk.wingLeftW = v;
+      const inp = document.getElementById('kWingWInput'); if (inp) inp.value = String(v);
       redraw();
+    });
+  });
+  [['kWingLeftWInput', 'left'], ['kWingRightWInput', 'right']].forEach(function (pair) {
+    const inp = document.getElementById(pair[0]), side = pair[1];
+    if (inp) inp.addEventListener('input', function (e) { const v = parseInt(e.target.value, 10); if (!isNaN(v) && v > 0) setKitchenWingSideW(side, v); });
+  });
+  document.querySelectorAll('.kwing-side-quick').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const v = parseInt(btn.dataset.kww, 10) || 200;
+      const side = btn.dataset.kws === 'right' ? 'right' : 'left';
+      setKitchenWingSideW(side, v);
     });
   });
   document.getElementById('kWidthInput').addEventListener('input', (e) => { state.kitchen.width = parseInt(e.target.value,10)||3000; redraw(); });
@@ -9417,6 +9851,28 @@
   }
   // 주방 기둥 설정은 [기둥] 패널(pillarPanelWallGroup·pillar*Inline*) 하나로 통합 — 같은 state 로 연동
   // 주방 [기둥] 인라인 패널 — 2. 구조 탭과 같은 상태를 양방향 동기화
+  function syncKitchenPillarTileUI(kArg) {
+    const k = kArg || normalizeKitchenState(state.kitchen);
+    const on = !!k.pillarTile;
+    document.querySelectorAll('#kPillarTileGroup .seg-btn').forEach(function (b) {
+      const act = (b.dataset.kpt === 'on') === on;
+      b.classList.toggle('active', act); b.setAttribute('aria-pressed', act ? 'true' : 'false');
+    });
+    const note = document.getElementById('kPillarTileNote');
+    if (note) {
+      const pR = getKitchenPillarRect(k);
+      if (!pR) note.textContent = '기둥 벽면을 선택하면 이 설정이 적용됩니다. 「기둥도 타일 시공」은 기둥 앞면·옆면 메지선과 물량(면적·실배치)을 함께 계산합니다.';
+      else note.textContent = on
+        ? `기둥도 타일 시공: 기둥 ${Math.round(pR.w)}×${Math.round(pR.d)}mm 노출 앞면·옆면에 타일 색·메지선 표시 · 시공 높이 ${Math.round(getKitchenZones(k, state.tileH).hMm)}mm 기준으로 물량 포함`
+        : '타일 안 붙임(제외): 기둥 면적은 물량에서 빼고, 도면에는 기둥 자리만 표시합니다.';
+    }
+  }
+  const pillarTileGroupEl = document.getElementById('kPillarTileGroup');
+  if (pillarTileGroupEl) pillarTileGroupEl.addEventListener('click', function (e) {
+    const btn = e.target.closest('.seg-btn'); if (!btn) return;
+    state.kitchen.pillarTile = btn.dataset.kpt === 'on';
+    redraw();
+  });
   const pillarPanelWallGroup = document.getElementById('pillarPanelWallGroup');
   if (pillarPanelWallGroup) pillarPanelWallGroup.addEventListener('click', function (e) {
     const btn = e.target.closest('.seg-btn'); if (!btn) return;
@@ -10466,7 +10922,7 @@
     s.sn = getEffectiveSpecialNote(); // 기타 특이사항 + 협의 자동 특이사항
     s.wo = [state.wallOffset.front || 0, state.wallOffset.left || 0, state.wallOffset.right || 0];
     if (state.spaceType === 'kitchen') {
-      s.k = [k.layout, k.width, k.depth, k.height, k.midwayH, k.botGap, k.upperCab ? 1 : 0, k.windowOn ? 1 : 0, k.align, k.mirror ? 1 : 0, k.tallSide || 'none', Math.round(Number(k.tallW) || 900), k.wingSide || 'none', Math.round(Number(k.wingW) || 200), Math.round(k.sideLen), Math.round(k.leftLen), Math.round(k.rightLen), k.upperMode, Math.round(k.windowW), Math.round(k.windowH), Math.round(Number(k.windowX) || 0), k.tallSidePos === 'outer' ? 'outer' : 'corner', k.pillarWall || 'none', Math.round(Number(k.pillarPos) || 0), Math.round(Number(k.pillarW) || 400), Math.round(Number(k.pillarD) || 350), k.noneHeightMode === 'midway' ? 'midway' : 'full'];
+      s.k = [k.layout, k.width, k.depth, k.height, k.midwayH, k.botGap, k.upperCab ? 1 : 0, k.windowOn ? 1 : 0, k.align, k.mirror ? 1 : 0, k.tallSide || 'none', Math.round(Number(k.tallW) || 900), k.wingSide || 'none', Math.round(Number(k.wingW) || 200), Math.round(k.sideLen), Math.round(k.leftLen), Math.round(k.rightLen), k.upperMode, Math.round(k.windowW), Math.round(k.windowH), Math.round(Number(k.windowX) || 0), k.tallSidePos === 'outer' ? 'outer' : 'corner', k.pillarWall || 'none', Math.round(Number(k.pillarPos) || 0), Math.round(Number(k.pillarW) || 400), Math.round(Number(k.pillarD) || 350), k.noneHeightMode === 'midway' ? 'midway' : 'full', Math.round(k.wingLeftW), Math.round(k.wingRightW), k.pillarTile ? 1 : 0];
     } else if (state.spaceType === 'entrance') {
       s.e = [en.layout, en.width, en.depth, en.cabFloat ? 1 : 0, en.cabFloatH, en.baseboardOn ? 1 : 0, en.baseboardH, en.didimOn ? 1 : 0, en.didimW, en.align, en.mirror ? 1 : 0];
     } else {
@@ -10535,11 +10991,14 @@
       windowW: num(k[18], 900), windowH: num(k[19], 600), windowX: num(k[20], 0),
       align: k[8] || 'center', mirror: !!k[9], tallSide: normalizeKitchenTallSide(k[10]), tallW: num(k[11], 900),
       wingSide: (k[12] === 'left' || k[12] === 'right' || k[12] === 'both') ? k[12] : 'none', wingW: num(k[13], 200),
+      wingLeftW: (k[27] === undefined || k[27] === null || k[27] === '') ? undefined : num(k[27], num(k[13], 200)),
+      wingRightW: (k[28] === undefined || k[28] === null || k[28] === '') ? undefined : num(k[28], num(k[13], 200)),
       noneHeightMode: k[26] === 'midway' ? 'midway' : 'full',
       sideLen: num(k[14], kBaseDepth), leftLen: num(k[15], kBaseDepth), rightLen: num(k[16], kBaseDepth),
       tallSidePos: k[21] === 'outer' ? 'outer' : 'corner',
       pillarWall: (k[22] === 'front' || k[22] === 'left' || k[22] === 'right') ? k[22] : 'none',
-      pillarPos: num(k[23], 0), pillarW: num(k[24], 400), pillarD: num(k[25], 350)
+      pillarPos: num(k[23], 0), pillarW: num(k[24], 400), pillarD: num(k[25], 350),
+      pillarTile: k[29] === 1 || k[29] === '1' || k[29] === 'on' // 구 링크(k[29] 없음)는 기본값 '타일 안 붙임'
     });
     const eObj = normalizeEntranceState({ layout: normalizeEntranceLayout(e[0] || 'corridor'), width: num(e[1], 1400), depth: num(e[2], 1800), height: 2300, cabFloat: !!e[3], cabFloatH: num(e[4], 200), baseboardOn: !!e[5], baseboardH: num(e[6], 100), didimOn: !!e[7], didimW: num(e[8], 300), align: e[9] || 'center', mirror: !!e[10] });
     return {
@@ -11971,7 +12430,13 @@
       getKitchenWindowRect: getKitchenWindowRect,
       getKitchenCounterH: getKitchenCounterH,
       getKitchenPillarRect: getKitchenPillarRect,
+      getKitchenPillarExposedFaces: getKitchenPillarExposedFaces,
+      getKitchenPillarTileLen: getKitchenPillarTileLen,
+      getKitchenSideTileAbsY: getKitchenSideTileAbsY,
+      getKitchenSideRefLen: getKitchenSideRefLen,
       getBathPillarRect: getBathPillarRect,
+      getBathJendaiPillarLimit: getBathJendaiPillarLimit,
+      getEffectiveJendaiW: getEffectiveJendaiW,
       getBathFrontSplitMm: getBathFrontSplitMm,
       getKitchenSideTallRange: getKitchenSideTallRange,
       getJendaiTilePieces: getJendaiTilePieces,
