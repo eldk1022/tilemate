@@ -91,6 +91,8 @@
     padding: 14px; display: flex; flex-direction: column; gap: 14px; min-width: 0;
   }
   .sec-title { font-size: 13px; font-weight: 700; color: var(--ink-muted); margin: 0 0 6px 0; }
+  .sec-title.with-reset { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .grout-reset-btn { min-height: 32px; padding: 0 10px; font-size: 12px; white-space: nowrap; flex-shrink: 0; }
   .seg-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 6px; }
   .seg-btn {
     min-height: 42px; padding: 6px 8px; border-radius: 10px; border: 1px solid var(--line);
@@ -151,6 +153,12 @@
   .confirm-link-status.show { display: block; }
   .confirm-link-status.ok { color: #15803d; font-weight: 700; }
   .confirm-link-url { display: block; margin-top: 6px; padding: 8px 10px; border-radius: 8px; background: var(--surface-sub); border: 1px solid var(--line); font-size: 11.5px; font-family: ui-monospace, Menlo, Consolas, monospace; color: var(--ink); user-select: all; -webkit-user-select: all; word-break: break-all; }
+  /* 실장님 직접 입력용(?role=pm) 링크 만들기 — 사장님 화면 전용 (?role=pm 입구에서는 숨김) */
+  .pm-invite-block { border-top: 1px dashed var(--line); padding-top: 10px; display: flex; flex-direction: column; gap: 7px; }
+  .pm-invite-block[hidden] { display: none; }
+  .pm-invite-title { font-size: 12.5px; font-weight: 700; color: var(--ink); }
+  .pm-invite-guide { font-size: 12px; line-height: 1.5; color: var(--ink-muted); word-break: keep-all; }
+  .pm-invite-block .mini-btn { min-height: 46px; font-size: 13.5px; font-weight: 700; padding: 0 8px; }
 
   /* ===== 실장님·고객용 비대면 브리핑 & 컨펌 뷰 (화이트·네이비) ===== */
   body.cv-lock { overflow: hidden; }
@@ -969,7 +977,7 @@
             <button type="button" class="seg-btn" data-kwg="right">우측</button>
             <button type="button" class="seg-btn" data-kwg="both">양쪽</button>
           </div>
-          <div class="intf-sub" id="kWingNote" style="margin-top:4px;">ㄱ자형·ㄷ자형에서 꺾여 나온 옆벽이 끝나는 지점에 바닥~천장 전체 높이로 붙습니다.</div>
+          <div class="intf-sub" id="kWingNote" style="margin-top:4px;">옆벽 미드웨이 타일면이 입구 쪽 끝까지 이어지고, 끝단 날개벽 폭 구간이 바닥~천장 전체 높이로 확장됩니다.</div>
           <div class="field" id="kWingWField" style="display:none; margin-top:6px;">
             <label for="kWingWInput">날개벽 폭 ↔ (mm) · 전체 높이(바닥~천장)</label>
             <div class="kitchen-inline-row">
@@ -979,7 +987,7 @@
               <button type="button" class="mini-btn kwing-quick" data-kww="300">300</button>
               <button type="button" class="mini-btn kwing-quick" data-kww="650">650</button>
             </div>
-            <div class="intf-note">날개벽은 옆벽 끝단에 붙는 별도 벽면이라 미드웨이 노출면이 아니라 바닥부터 천장까지 전체 높이로 시공합니다.</div>
+            <div class="intf-note">날개벽 폭 구간은 옆벽 미드웨이 타일면과 한 덩어리로 이어지며, 그 구간만 바닥부터 천장까지 전체 높이로 시공합니다.</div>
           </div>
           </div>
               </div>
@@ -1113,7 +1121,10 @@
           </div>
             </div>
         <div id="keAlignBox" style="display:none;">
-          <div class="sec-title">메지라인 출발 기준</div>
+          <div class="sec-title with-reset">
+            <span>메지라인 출발 기준</span>
+            <button type="button" class="mini-btn grout-reset-btn" id="btnResetKeAlign" aria-label="메지라인 출발 기준을 기본값(중앙 대칭)으로 초기화">↺ 초기화</button>
+          </div>
           <div class="align-row" id="keAlignGroup">
             <button type="button" class="seg-btn active" data-kea="center">중앙 대칭(후드/문)</button>
             <button type="button" class="seg-btn" data-kea="left">좌측/안쪽 출발</button>
@@ -1133,7 +1144,10 @@
 
             <div id="bathGroutBox">
         <div>
-          <div class="sec-title">면별 메지라인 · 출발 타일 크기</div>
+          <div class="sec-title with-reset">
+            <span>면별 메지라인 · 출발 타일 크기</span>
+            <button type="button" class="mini-btn grout-reset-btn" id="btnResetGroutStart" aria-label="현재 선택한 벽의 출발 타일 크기·정렬을 기본값으로 초기화">↺ 초기화</button>
+          </div>
           <div class="align-row" id="wallTabGroup" style="margin-bottom:8px;">
             <button type="button" class="seg-btn active" data-wt="front">정면 벽</button>
             <button type="button" class="seg-btn" data-wt="left">왼쪽 벽</button>
@@ -1318,6 +1332,16 @@
           <button type="button" class="mini-btn" id="btnPreviewConfirm">👁 컨펌 화면 미리보기</button>
         </div>
         <div class="confirm-link-status" id="confirmLinkStatus"></div>
+        <div class="pm-invite-block" id="pmInviteBlock" hidden>
+          <div class="pm-invite-title">실장님 직접 입력용 링크 만들기</div>
+          <div class="field">
+            <label for="pmInviteToInput">업체명 (선택)</label>
+            <input type="text" id="pmInviteToInput" placeholder="예: 봄해디자인 (비워두면 공통 링크)" autocomplete="off" maxlength="30">
+          </div>
+          <button type="button" class="mini-btn" id="btnCopyPmInviteLink">📐 실장님 직접 입력용 링크 복사</button>
+          <div class="pm-invite-guide">실장님이 현장에서 직접 치수를 입력해 도면을 확인하고 타일메이트로 다시 보낼 수 있는 빈 도면 입구 링크를 만듭니다.</div>
+          <div class="confirm-link-status" id="pmInviteLinkStatus"></div>
+        </div>
       </div>
 
       <div class="save-area" id="saveArea">
@@ -1750,10 +1774,12 @@
     if (tall && tall.edge === 'outer') return { t0: Math.max(0, refLen - cut), t1: refLen, cut: cut };
     return { t0: 0, t1: cut, cut: cut };
   }
-  // 날개벽: ㄱ자·ㄷ자에서 꺾여 나온 옆벽이 '끝나는 지점'에 붙는 별도 벽면(바닥~천장 전체 높이).
+  // 날개벽: ㄱ자·ㄷ자에서 옆벽의 미드웨이(상부장~하부장 사이) 타일면이 입구 쪽 끝까지 이어지다가,
+  // 끝단 wingW 구간에서 바닥(0)~천장(height) 전체 높이로 확장되어 한 덩어리(ㅏ/ㅓ)로 연결되는 타일면.
   //  - 일자형: 옆벽이 없어 날개벽 없음
-  //  - ㄱ자형: 꺾인 쪽 옆벽(기본 왼쪽 벽 / 좌우반전 시 오른쪽 벽)이 끝나는 지점 한 곳
-  //  - ㄷ자형: 왼쪽·오른쪽 옆벽 끝단 선택 (wingSide: left | right | both)
+  //  - ㄱ자형: 꺾인 쪽 옆벽(기본 왼쪽 벽 / 좌우반전 시 오른쪽 벽)의 입구 쪽 끝
+  //  - ㄷ자형: 왼쪽·오른쪽 옆벽 입구 쪽 끝 선택 (wingSide: left | right | both)
+  //  각 side: endY = 옆벽 끝(입구 쪽), y0..y1 = 전체 높이로 확장되는 날개벽 구간(깊이 mm, 옆벽 평면 위), w = 그 구간 폭
   function getKitchenWingInfo(k, dimsArg) {
     normalizeKitchenState(k);
     const dims = dimsArg || getKitchenDims(k);
@@ -1765,18 +1791,77 @@
     if (wRaw <= 0) return out;
     const w = Math.max(100, Math.min(dims.width, Math.round(wRaw)));
     out.w = w;
+    const pushSide = function (isRight, len) {
+      if (len <= 0) return;
+      const ww = Math.min(w, len);
+      out.sides.push({
+        side: isRight ? 'right' : 'left', isRight: isRight,
+        wallLen: len, endY: len, y0: len - ww, y1: len, w: ww,
+        x0: isRight ? dims.width - ww : 0, x1: isRight ? dims.width : ww
+      });
+    };
     if (layout === 'L') {
       const isRight = !!dims.mirror;
-      const len = isRight ? dims.rightWallLen : dims.leftWallLen;
-      if (len <= 0) return out;
-      out.sides.push({ side: isRight ? 'right' : 'left', isRight: isRight, endY: len, x0: isRight ? dims.width - w : 0, x1: isRight ? dims.width : w });
+      pushSide(isRight, isRight ? dims.rightWallLen : dims.leftWallLen);
     } else if (layout === 'U') {
       const wantL = k.wingSide === 'left' || k.wingSide === 'both';
       const wantR = k.wingSide === 'right' || k.wingSide === 'both';
-      if (wantL && dims.leftWallLen > 0) out.sides.push({ side: 'left', isRight: false, endY: dims.leftWallLen, x0: 0, x1: w });
-      if (wantR && dims.rightWallLen > 0) out.sides.push({ side: 'right', isRight: true, endY: dims.rightWallLen, x0: dims.width - w, x1: dims.width });
+      if (wantL) pushSide(false, dims.leftWallLen);
+      if (wantR) pushSide(true, dims.rightWallLen);
     }
     return out;
+  }
+  function getKitchenWingForSide(kwInfo, isRight) {
+    if (!kwInfo || !kwInfo.sides) return null;
+    for (let i = 0; i < kwInfo.sides.length; i++) if (!!kwInfo.sides[i].isRight === !!isRight) return kwInfo.sides[i];
+    return null;
+  }
+  // 날개벽 구간이 옆벽 미드웨이 띠(side.start..side.end)와 맞닿아 한 덩어리(ㅏ/ㅓ)로 이어지는지
+  function isKitchenWingConnected(side, wg) {
+    if (!side || !wg || !(side.tiledLen > 0)) return false;
+    return (wg.y0 <= side.end + 0.5) && (wg.y1 >= side.start - 0.5);
+  }
+  // 옆벽 타일면(미드웨이 띠 side.start..side.end × zBot..zTop)과 날개벽(전체 높이 y0..y1 × 0..kH)을 합친 외곽선(y-z 좌표) 목록.
+  //  - 이어지면: 내부 경계선 없는 단일 다각형 1개 (ㅏ/ㅓ)
+  //  - 떨어져 있으면: 띠 사각형 + 날개벽 사각형 2개
+  function getKitchenSideWingOutlines(side, wg, zBot, zTop, kH) {
+    const bs = side ? side.start : 0, be = side ? side.end : 0;
+    const hasBand = side && side.tiledLen > 0 && be > bs;
+    const bandPts = [{ y: bs, z: zTop }, { y: be, z: zTop }, { y: be, z: zBot }, { y: bs, z: zBot }];
+    if (!wg) return hasBand ? [bandPts] : [];
+    const w0 = wg.y0, w1 = wg.y1;
+    const wingPts = [{ y: w0, z: kH }, { y: w1, z: kH }, { y: w1, z: 0 }, { y: w0, z: 0 }];
+    if (!hasBand || !isKitchenWingConnected(side, wg)) return (hasBand ? [bandPts] : []).concat([wingPts]);
+    if (w0 <= bs + 0.5 && be <= w1 + 0.5) return [wingPts]; // 띠가 날개벽 구간 안에 통째로 들어감
+    if (w0 <= bs + 0.5) {
+      // 날개벽이 코너 쪽에서 시작하고 띠가 그보다 입구 쪽까지 이어짐
+      return [[{ y: w0, z: kH }, { y: w1, z: kH }, { y: w1, z: zTop }, { y: be, z: zTop }, { y: be, z: zBot }, { y: w1, z: zBot }, { y: w1, z: 0 }, { y: w0, z: 0 }]];
+    }
+    if (be <= w1 + 0.5) {
+      // 기본형 ㅏ/ㅓ: 미드웨이 띠(bs..w0) + 입구 쪽 끝 날개벽(w0..w1) 전체 높이
+      return [[
+        { y: bs, z: zTop }, { y: w0, z: zTop }, { y: w0, z: kH }, { y: w1, z: kH },
+        { y: w1, z: 0 }, { y: w0, z: 0 }, { y: w0, z: zBot }, { y: bs, z: zBot }
+      ]];
+    }
+    // 띠가 날개벽 끝(w1)보다 더 입구 쪽까지 이어짐
+    return [[
+      { y: bs, z: zTop }, { y: w0, z: zTop }, { y: w0, z: kH }, { y: w1, z: kH }, { y: w1, z: zTop },
+      { y: be, z: zTop }, { y: be, z: zBot }, { y: w1, z: zBot }, { y: w1, z: 0 }, { y: w0, z: 0 },
+      { y: w0, z: zBot }, { y: bs, z: zBot }
+    ]];
+  }
+  // 날개벽(전체 높이) 구간의 가로 메지선 높이(mm) — 미드웨이 띠 줄눈과 같은 높이로 이어지고, 위(천장 쪽)·아래(바닥 쪽)로 타일 높이 간격으로 계속된다
+  function getKitchenWingRowZs(zBot, zTop, kH, tileH, zLines) {
+    const zs = [];
+    const th = Math.max(50, tileH);
+    (zLines || []).forEach(function (l) {
+      const z = zBot + l.pos * Math.max(0, zTop - zBot);
+      if (z > zBot + 0.5 && z < zTop - 0.5) zs.push(z);
+    });
+    for (let z = zBot - th; z > 1; z -= th) zs.push(z);
+    for (let z = zTop + th; z < kH - 1; z += th) zs.push(z);
+    return zs;
   }
   function kitchenWingSideLabel(info) {
     if (!info || !info.sides.length) return '';
@@ -2375,7 +2460,7 @@
       else kOpts.push('창문 없음');
       const kwSum = getKitchenWingInfo(k, dims);
       if (kwSum.sides.length > 0) {
-        kOpts.push(`날개벽 타일 ${kwSum.layout === 'L' ? 'ㄱ자 끝단' : 'ㄷ자 끝단'}(${kitchenWingSideLabel(kwSum)}) ${kwSum.w}mm × 전체높이 ${Math.round(dims.height)}mm(바닥~천장)`);
+        kOpts.push(`날개벽 타일 ${kwSum.layout === 'L' ? 'ㄱ자 끝단' : 'ㄷ자 끝단'}(${kitchenWingSideLabel(kwSum)}) ${kwSum.w}mm 구간 전체높이 ${Math.round(dims.height)}mm(바닥~천장 · 옆벽 미드웨이 면과 한 덩어리)`);
       } else {
         kOpts.push(k.layout === 'line' ? '날개벽 없음(일자형)' : '날개벽 타일 없음');
       }
@@ -2568,25 +2653,31 @@
       const right = getKitchenSideTiled(k, dims, tall, true);
       const plLeftOv = (pl && pl.wall === 'left') ? Math.max(0, Math.min(pl.y1, left.end) - Math.max(pl.y0, left.start)) : 0;
       const plRightOv = (pl && pl.wall === 'right') ? Math.max(0, Math.min(pl.y1, right.end) - Math.max(pl.y0, right.start)) : 0;
+      // 날개벽: 옆벽 미드웨이 타일면이 입구 쪽 끝까지 이어지고, 끝단 wingW 구간은 바닥~천장 전체 높이로 확장(한 덩어리 ㅏ/ㅓ)
+      //  → 옆벽 띠 면적 중 날개벽 구간(wingW × 미드웨이 높이)은 날개벽 면적(wingW × 전체 높이)에 포함되므로 띠에서 빼고 계산한다.
+      const kwInfo = getKitchenWingInfo(k, dims);
+      const leftWing = getKitchenWingForSide(kwInfo, false);
+      const rightWing = getKitchenWingForSide(kwInfo, true);
+      const leftWingOv = leftWing ? Math.max(0, Math.min(left.end, leftWing.y1) - Math.max(left.start, leftWing.y0)) : 0;
+      const rightWingOv = rightWing ? Math.max(0, Math.min(right.end, rightWing.y1) - Math.max(right.start, rightWing.y0)) : 0;
       if (left.wallOn && left.tiledLen > 0) {
-        parts.push({ label: (tall.kind === 'side' && !tall.isRight) ? '왼쪽 벽(키큰장 제외)' : '왼쪽 벽', m2: Math.max(0, left.tiledLen * hMm / 1000000 - plLeftOv * hMm / 1000000) });
+        parts.push({ label: (tall.kind === 'side' && !tall.isRight) ? '왼쪽 벽(키큰장 제외)' : '왼쪽 벽', m2: Math.max(0, (left.tiledLen - leftWingOv) * hMm / 1000000 - plLeftOv * hMm / 1000000) });
       }
       if (right.wallOn && right.tiledLen > 0) {
-        parts.push({ label: (tall.kind === 'side' && tall.isRight) ? '오른쪽 벽(키큰장 제외)' : '오른쪽 벽', m2: Math.max(0, right.tiledLen * hMm / 1000000 - plRightOv * hMm / 1000000) });
+        parts.push({ label: (tall.kind === 'side' && tall.isRight) ? '오른쪽 벽(키큰장 제외)' : '오른쪽 벽', m2: Math.max(0, (right.tiledLen - rightWingOv) * hMm / 1000000 - plRightOv * hMm / 1000000) });
       }
       if (pl) {
         const plM2 = (pl.w + 2 * pl.d) * hMm / 1000000; // 앞면(가로) + 측면 2면(돌출 깊이) 타일 감쌈
         if (plM2 > 0) parts.push({ label: '기둥(PD) 앞면·측면', m2: plM2 });
       }
-      // 날개벽: ㄱ자·ㄷ자 옆벽이 끝나는 지점에 바닥~천장 전체 높이(0~wallH)로 시공 → 날개벽 수 × wingW × wallH
-      const kwInfo = getKitchenWingInfo(k, dims);
-      if (kwInfo.sides.length > 0) {
-        const wingM2 = kwInfo.sides.length * kwInfo.w * dims.height / 1000000;
+      kwInfo.sides.forEach(function (wg) {
+        const wingLen = Math.max(0, wg.y1 - wg.y0);
+        const wingM2 = wingLen * dims.height / 1000000;
         if (wingM2 > 0) {
-          const wingWhere = (kwInfo.layout === 'L' ? 'ㄱ자 끝단·' : 'ㄷ자 끝단·') + kitchenWingSideLabel(kwInfo);
-          parts.push({ label: `날개벽(${wingWhere}) ${kwInfo.w}×${Math.round(dims.height)}`, m2: wingM2 });
+          const wingWhere = (kwInfo.layout === 'L' ? 'ㄱ자 끝단·' : 'ㄷ자 끝단·') + (wg.isRight ? '우측' : '좌측');
+          parts.push({ label: `날개벽(${wingWhere}) ${Math.round(wingLen)}×전체높이 ${Math.round(dims.height)}`, m2: wingM2 });
         }
-      }
+      });
     } else if (state.spaceType === 'entrance') {
       const en = state.entrance;
       parts.push({ label: '바닥', m2: en.width * en.depth / 1000000 });
@@ -3646,68 +3737,102 @@
       c.restore();
     }
 
-    // Side walls (L/U): each side has its own length and own small offset
+    // Side walls (L/U): 미드웨이 타일면 + 입구 쪽 끝 날개벽(전체 높이)이 한 덩어리(ㅏ/ㅓ)로 이어지는 타일면
+    //  each side has its own length and own small offset
+    const kwInfo = getKitchenWingInfo(k, dims);
     [false, true].forEach(function (isR) {
       const side = getKitchenSideTiled(k, dims, tall, isR);
-      if (!side.wallOn || side.tiledLen <= 0 || zones.hMm <= 0) return;
-      const pts = [sidePt(isR, side.start, zTop), sidePt(isR, side.end, zTop), sidePt(isR, side.end, zBot), sidePt(isR, side.start, zBot)];
-      poly(pts, isW ? '#eef3f8' : '#454a53', colE, 2);
-      c.save();
-      c.beginPath(); c.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
-      c.closePath(); c.clip();
-      c.strokeStyle = colG; c.lineWidth = 1.5;
-      const sLines = shiftGroutLines(getPositions(side.tiledLen, tileW, k.align || 'center'), kitchenOffsetShift(isR ? 'right' : 'left'), side.tiledLen, tileW, 1);
-      sLines.forEach(function (l) {
-        const ymm = side.start + l.pos * side.tiledLen;
-        const a = sidePt(isR, ymm, zBot), b = sidePt(isR, ymm, zTop);
-        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
-      });
-      zLines.forEach(function (l) {
-        const z = zBot + l.pos * zones.hMm;
-        const a = sidePt(isR, side.start, z), b = sidePt(isR, side.end, z);
-        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
-      });
-      c.restore();
+      if (!side.wallOn) return;
+      const wg = getKitchenWingForSide(kwInfo, isR);
+      if ((!side.tiledLen || side.tiledLen <= 0) && !wg) return;
+      const bandFill = isW ? '#eef3f8' : '#454a53';
+      const wingFill = isW ? 'rgba(191,219,254,0.94)' : 'rgba(38,68,102,0.94)';
+      const wingStroke = isW ? '#0284c7' : '#38bdf8';
+      const toPts = function (pts2) { return pts2.map(function (p) { return sidePt(isR, p.y, p.z); }); };
+      const clipPoly = function (pts) {
+        c.beginPath(); c.moveTo(pts[0].x, pts[0].y);
+        for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
+        c.closePath(); c.clip();
+      };
+      const sLines = (side.tiledLen > 0) ? shiftGroutLines(getPositions(side.tiledLen, tileW, k.align || 'center'), kitchenOffsetShift(isR ? 'right' : 'left'), side.tiledLen, tileW, 1) : [];
+      const conn = wg && isKitchenWingConnected(side, wg);
+      if (conn) {
+        // 한 덩어리 ㅏ/ㅓ: 미드웨이 띠 + 날개벽(바닥~천장) 단일 외곽선
+        const outs = getKitchenSideWingOutlines(side, wg, zBot, zTop, dims.height);
+        const pts = toPts(outs[0]);
+        poly(pts, wingFill, wingStroke, 2.4);
+        if (zones.hMm > 0) {
+          c.save(); clipPoly(pts);
+          c.strokeStyle = colG; c.lineWidth = 1.5;
+          // 세로 메지선: 옆벽 미드웨이 띠와 이어지는 타일 폭 — 날개벽 구간은 바닥~천장 전체, 띠 구간은 미드웨이 높이만
+          sLines.forEach(function (l) {
+            const ymm = side.start + l.pos * side.tiledLen;
+            const inWing = ymm >= wg.y0 + 0.5;
+            const a = sidePt(isR, ymm, inWing ? 0 : zBot), b2 = sidePt(isR, ymm, inWing ? dims.height : zTop);
+            c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b2.x, b2.y); c.stroke();
+          });
+          // 가로 메지선(띠): 미드웨이 줄
+          const yBandEnd = Math.min(side.end, wg.y0);
+          zLines.forEach(function (l) {
+            const z = zBot + l.pos * zones.hMm;
+            const a = sidePt(isR, side.start, z), b2 = sidePt(isR, yBandEnd, z);
+            c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b2.x, b2.y); c.stroke();
+          });
+          // 가로 메지선(날개벽): 띠 줄눈과 같은 높이로 이어서 위·아래 전체 높이까지
+          getKitchenWingRowZs(zBot, zTop, dims.height, tileH, zLines).forEach(function (z) {
+            const a = sidePt(isR, wg.y0, z), b2 = sidePt(isR, wg.y1, z);
+            c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b2.x, b2.y); c.stroke();
+          });
+          c.restore();
+        }
+      } else {
+        if (zones.hMm > 0 && side.tiledLen > 0) {
+          const pts = [sidePt(isR, side.start, zTop), sidePt(isR, side.end, zTop), sidePt(isR, side.end, zBot), sidePt(isR, side.start, zBot)];
+          poly(pts, bandFill, colE, 2);
+          c.save(); clipPoly(pts);
+          c.strokeStyle = colG; c.lineWidth = 1.5;
+          sLines.forEach(function (l) {
+            const ymm = side.start + l.pos * side.tiledLen;
+            const a = sidePt(isR, ymm, zBot), b = sidePt(isR, ymm, zTop);
+            c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+          });
+          zLines.forEach(function (l) {
+            const z = zBot + l.pos * zones.hMm;
+            const a = sidePt(isR, side.start, z), b = sidePt(isR, side.end, z);
+            c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b.x, b.y); c.stroke();
+          });
+          c.restore();
+        }
+        if (wg) {
+          // 띠와 떨어진 날개벽 구간 — 옆벽 평면 위 바닥~천장 전체 높이
+          const pts = [sidePt(isR, wg.y0, dims.height), sidePt(isR, wg.y1, dims.height), sidePt(isR, wg.y1, 0), sidePt(isR, wg.y0, 0)];
+          poly(pts, wingFill, wingStroke, 2.4);
+          c.save(); clipPoly(pts);
+          c.strokeStyle = colG; c.lineWidth = 1.4;
+          sLines.forEach(function (l) {
+            const ymm = side.start + l.pos * side.tiledLen;
+            if (ymm < wg.y0 + 0.5 || ymm > wg.y1 - 0.5) return;
+            const a = sidePt(isR, ymm, dims.height), b2 = sidePt(isR, ymm, 0);
+            c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b2.x, b2.y); c.stroke();
+          });
+          getKitchenWingRowZs(zBot, zTop, dims.height, tileH, zLines).forEach(function (z) {
+            const a = sidePt(isR, wg.y0, z), b2 = sidePt(isR, wg.y1, z);
+            c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b2.x, b2.y); c.stroke();
+          });
+          c.restore();
+        }
+      }
+      if (wg) {
+        // 날개벽 라벨: 옆벽 입구 쪽 끝(날개벽 구간) 안쪽과 방 안쪽 후보
+        const wMid = sidePt(isR, (wg.y0 + wg.y1) / 2, dims.height * 0.62);
+        const toward = isR ? -1 : 1;
+        placer.place(`날개벽 ${kwInfo.w} · 전체높이 ${Math.round(dims.height)}`, [
+          { x: wMid.x + toward * 100, y: wMid.y }, { x: wMid.x + toward * 122, y: wMid.y - 22 },
+          { x: wMid.x + toward * 100, y: wMid.y + 22 }, { x: wMid.x, y: wMid.y - 40 }, { x: wMid.x, y: wMid.y }
+        ], 10.5, '#0284c7');
+      }
     });
 
-    // 날개벽: ㄱ자·ㄷ자에서 꺾여 나온 옆벽이 끝나는 지점(endY)에 붙는 벽면 — 바닥(0)부터 천장(wallH)까지 전체 높이
-    function roomPt(xmm, ymm, zmm) {
-      const t = Math.max(0, Math.min(1, (Number(ymm) || 0) / roomD));
-      const xF = fL + (Math.max(0, Math.min(dims.width, xmm)) / dims.width) * (fR - fL);
-      const xO = oL + (Math.max(0, Math.min(dims.width, xmm)) / dims.width) * (oR - oL);
-      const zc = Math.max(0, Math.min(dims.height, zmm));
-      const yF = wallY(zc);
-      const yO = oB - (zc / dims.height) * (oB - oT);
-      return { x: xF + (xO - xF) * t, y: yF + (yO - yF) * t };
-    }
-    const kwInfo = getKitchenWingInfo(k, dims);
-    kwInfo.sides.forEach(function (wg) {
-      const wy = Math.max(0, Math.min(roomD, wg.endY));
-      const pts = [roomPt(wg.x0, wy, dims.height), roomPt(wg.x1, wy, dims.height), roomPt(wg.x1, wy, 0), roomPt(wg.x0, wy, 0)];
-      poly(pts, isW ? 'rgba(191,219,254,0.94)' : 'rgba(38,68,102,0.94)', isW ? '#0284c7' : '#38bdf8', 2.4);
-      // 타일 메지선 (세로: 타일 폭 / 가로: 타일 높이) — 바닥~천장 전체
-      c.save();
-      c.beginPath(); c.moveTo(pts[0].x, pts[0].y);
-      for (let i = 1; i < pts.length; i++) c.lineTo(pts[i].x, pts[i].y);
-      c.closePath(); c.clip();
-      c.strokeStyle = colG; c.lineWidth = 1.4;
-      for (let xx = wg.x0 + tileW; xx < wg.x1 - 1; xx += tileW) {
-        const a = roomPt(xx, wy, dims.height), b2 = roomPt(xx, wy, 0);
-        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b2.x, b2.y); c.stroke();
-      }
-      for (let zz = tileH; zz < dims.height - 1; zz += tileH) {
-        const a = roomPt(wg.x0, wy, zz), b2 = roomPt(wg.x1, wy, zz);
-        c.beginPath(); c.moveTo(a.x, a.y); c.lineTo(b2.x, b2.y); c.stroke();
-      }
-      c.restore();
-      const wMid = roomPt((wg.x0 + wg.x1) / 2, wy, dims.height * 0.62);
-      const wSide = wg.isRight ? 1 : -1;
-      placer.place(`날개벽 ${kwInfo.w} · 전체높이 ${Math.round(dims.height)}`, [
-        { x: wMid.x + wSide * 100, y: wMid.y }, { x: wMid.x + wSide * 122, y: wMid.y - 22 },
-        { x: wMid.x + wSide * 100, y: wMid.y + 22 }, { x: wMid.x, y: wMid.y - 40 }, { x: wMid.x, y: wMid.y }
-      ], 10.5, '#0284c7');
-    });
 
     // Tall cabinet / fridge dotted reserved zone
     if (tall.kind === 'front') {
@@ -5382,18 +5507,18 @@
         c.stroke(); c.restore();
       }
     });
-    // 날개벽(평면): ㄱ자·ㄷ자 옆벽이 끝나는 지점(endY)에서 안쪽으로 꺾여 나오는 벽면 — 바닥~천장 전체 높이
+    // 날개벽(평면): 옆벽 미드웨이 타일 스트립이 입구 쪽 끝까지 이어지고, 끝단 wingW 구간은 바닥~천장 전체 높이로 확장
+    //  → 방 안쪽으로 따로 튀어나오는 사각형이 아니라, 같은 옆벽 스트립 위에 이어서 표시한다.
     const kwInfoPlan = getKitchenWingInfo(k, dims);
-    const wingW = kwInfoPlan.w;
     kwInfoPlan.sides.forEach(function (wg) {
-      const yEnd = Math.max(0, Math.min(kD, wg.endY));
-      const th = Math.min(yEnd, 90);
-      const bx0 = X(wg.x0), bx1 = X(wg.x1), by0 = Y(yEnd - th), by1 = Y(yEnd);
+      const bw = 15;
+      const bx0 = wg.isRight ? px1 - bw : px0, bx1 = wg.isRight ? px1 : px0 + bw;
+      const by0 = Y(Math.max(0, Math.min(kD, wg.y0))), by1 = Y(Math.max(0, Math.min(kD, wg.y1)));
       c.save();
       c.fillStyle = isW ? 'rgba(2,132,199,0.30)' : 'rgba(56,189,248,0.34)';
       c.strokeStyle = isW ? '#0284c7' : '#38bdf8'; c.lineWidth = 2.2;
-      c.fillRect(bx0, by0, Math.max(4, bx1 - bx0), Math.max(4, by1 - by0));
-      c.strokeRect(bx0, by0, Math.max(4, bx1 - bx0), Math.max(4, by1 - by0));
+      c.fillRect(bx0, by0, bw, Math.max(4, by1 - by0));
+      c.strokeRect(bx0, by0, bw, Math.max(4, by1 - by0));
       c.restore();
     });
 
@@ -5449,13 +5574,12 @@
       placer.place((isR ? '오른쪽 벽 ' : '왼쪽 벽 ') + Math.round(side.wallLen), [{ x: isR ? px1 - 94 : px0 + 94, y: yMid }, { x: isR ? px1 - 94 : px0 + 94, y: yMid - 22 }, { x: isR ? px1 - 94 : px0 + 94, y: yMid + 22 }], 10.5, '#334155');
     });
     kwInfoPlan.sides.forEach(function (wg) {
-      const yEnd = Math.max(0, Math.min(kD, wg.endY));
-      const th = Math.min(yEnd, 90);
-      const cx = (X(wg.x0) + X(wg.x1)) / 2, cy = Y(yEnd - th / 2);
+      const cy = Y((wg.y0 + wg.y1) / 2);
       const sgn = wg.isRight ? -1 : 1;
+      const edgeX = wg.isRight ? px1 - 20 : px0 + 20;
       placer.place(`날개벽 ${kwInfoPlan.w} · 전체높이 ${Math.round(dims.height)}`, [
-        { x: cx + sgn * 60, y: cy - 24 }, { x: cx + sgn * 60, y: cy - 44 },
-        { x: cx + sgn * 90, y: cy }, { x: cx, y: cy - 30 }, { x: cx, y: cy }
+        { x: edgeX + sgn * 90, y: cy - 16 }, { x: edgeX + sgn * 124, y: cy },
+        { x: edgeX + sgn * 90, y: cy + 16 }, { x: edgeX + sgn * 64, y: cy - 30 }
       ], 10.5, '#0284c7');
     });
 
@@ -5596,32 +5720,50 @@
       zLines.forEach(function (l) { const z = zBot + l.pos * zones.hMm; lines.push([front.x0, -1, z, front.x1, -1, z]); });
       addFace(tileFaces, [[front.x0, -1, zBot], [front.x1, -1, zBot], [front.x1, -1, zTop], [front.x0, -1, zTop]], { fill: colTile, stroke: colEdge, lw: 2, lines: lines, lineW: 1.5 });
     }
+    // 옆벽 타일면 + 날개벽(입구 쪽 끝 wingW 구간 전체 높이) — 이어지면 한 덩어리(ㅏ/ㅓ) 단일 면으로
+    const kwInfoIso = getKitchenWingInfo(k, dims);
     [false, true].forEach(function (isR) {
       if (isR && !showRight) return; if (!isR && !showLeft) return;
       const side = getKitchenSideTiled(k, dims, tall, isR);
-      if (!side.wallOn || side.tiledLen <= 0 || zones.hMm <= 0) return;
+      if (!side.wallOn) return;
+      const wg = getKitchenWingForSide(kwInfoIso, isR);
+      if ((!side.tiledLen || side.tiledLen <= 0) && !wg) return;
       const xs = isR ? kW + 1 : -1;
-      const lines = [];
-      const sLines = shiftGroutLines(getPositions(side.tiledLen, tileW, k.align || 'center'), kitchenOffsetShift(isR ? 'right' : 'left'), side.tiledLen, tileW, 1);
-      sLines.forEach(function (l) { const y = side.start + l.pos * side.tiledLen; lines.push([xs, y, zBot, xs, y, zTop]); });
-      zLines.forEach(function (l) { const z = zBot + l.pos * zones.hMm; lines.push([xs, side.start, z, xs, side.end, z]); });
-      addFace(tileFaces, [[xs, side.start, zBot], [xs, side.end, zBot], [xs, side.end, zTop], [xs, side.start, zTop]], { fill: isW ? '#e8eef5' : '#454a53', stroke: colEdge, lw: 2, lines: lines, lineW: 1.4 });
+      const sLines = (side.tiledLen > 0) ? shiftGroutLines(getPositions(side.tiledLen, tileW, k.align || 'center'), kitchenOffsetShift(isR ? 'right' : 'left'), side.tiledLen, tileW, 1) : [];
+      const conn = wg && isKitchenWingConnected(side, wg);
+      if (conn) {
+        const outs = getKitchenSideWingOutlines(side, wg, zBot, zTop, kH);
+        const lines = [];
+        sLines.forEach(function (l) {
+          const y = side.start + l.pos * side.tiledLen;
+          const inWing = y >= wg.y0 + 0.5;
+          lines.push([xs, y, inWing ? 0 : zBot, xs, y, inWing ? kH : zTop]);
+        });
+        const yBandEnd = Math.min(side.end, wg.y0);
+        zLines.forEach(function (l) { const z = zBot + l.pos * zones.hMm; lines.push([xs, side.start, z, xs, yBandEnd, z]); });
+        getKitchenWingRowZs(zBot, zTop, kH, tileH, zLines).forEach(function (z) { lines.push([xs, wg.y0, z, xs, wg.y1, z]); });
+        addFace(tileFaces, outs[0].map(function (p) { return [xs, p.y, p.z]; }), { fill: isW ? '#bfdbfe' : '#2a4a6a', stroke: isW ? '#0284c7' : '#38bdf8', lw: 2.4, lines: lines, lineW: 1.35 });
+      } else {
+        if (side.tiledLen > 0 && zones.hMm > 0) {
+          const lines = [];
+          sLines.forEach(function (l) { const y = side.start + l.pos * side.tiledLen; lines.push([xs, y, zBot, xs, y, zTop]); });
+          zLines.forEach(function (l) { const z = zBot + l.pos * zones.hMm; lines.push([xs, side.start, z, xs, side.end, z]); });
+          addFace(tileFaces, [[xs, side.start, zBot], [xs, side.end, zBot], [xs, side.end, zTop], [xs, side.start, zTop]], { fill: isW ? '#e8eef5' : '#454a53', stroke: colEdge, lw: 2, lines: lines, lineW: 1.4 });
+        }
+        if (wg) {
+          // 띠와 떨어진 날개벽 구간 — 옆벽 평면 위 바닥~천장 전체 높이
+          const lines = [];
+          sLines.forEach(function (l) {
+            const y = side.start + l.pos * side.tiledLen;
+            if (y < wg.y0 + 0.5 || y > wg.y1 - 0.5) return;
+            lines.push([xs, y, 0, xs, y, kH]);
+          });
+          getKitchenWingRowZs(zBot, zTop, kH, tileH, zLines).forEach(function (z) { lines.push([xs, wg.y0, z, xs, wg.y1, z]); });
+          addFace(tileFaces, [[xs, wg.y0, 0], [xs, wg.y1, 0], [xs, wg.y1, kH], [xs, wg.y0, kH]], { fill: isW ? '#bfdbfe' : '#2a4a6a', stroke: isW ? '#0284c7' : '#38bdf8', lw: 2.4, lines: lines, lineW: 1.3 });
+        }
+      }
     });
     paintLayer(tileFaces);
-
-    // 날개벽(3D): ㄱ자·ㄷ자 옆벽이 끝나는 지점(endY)에 붙는 벽면 — 바닥(0)~천장(kH) 전체 높이
-    const kwInfoIso = getKitchenWingInfo(k, dims);
-    const wingW = kwInfoIso.w;
-    const wingFaces = [];
-    kwInfoIso.sides.forEach(function (wg) {
-      const wy = Math.max(0, Math.min(kD, wg.endY));
-      if (cam.y <= wy + 1) return; // 벽면이 바깥(+y)을 보므로 카메라가 안쪽에 있을 때만
-      const lines = [];
-      for (let xx = wg.x0 + tileW; xx < wg.x1 - 1; xx += tileW) lines.push([xx, wy, 0, xx, wy, kH]);
-      for (let zz = tileH; zz < kH - 1; zz += tileH) lines.push([wg.x0, wy, zz, wg.x1, wy, zz]);
-      addFace(wingFaces, [[wg.x0, wy, 0], [wg.x1, wy, 0], [wg.x1, wy, kH], [wg.x0, wy, kH]], { fill: isW ? '#bfdbfe' : '#2a4a6a', stroke: isW ? '#0284c7' : '#38bdf8', lw: 2.4, lines: lines, lineW: 1.3 });
-    });
-    if (wingFaces.length) paintLayer(wingFaces);
 
     // Window opening
     if (showFront && win) {
@@ -5772,9 +5914,10 @@
     }
     if (kwInfoIso.sides.length) {
       kwInfoIso.sides.forEach(function (wg) {
-        const wy = Math.max(0, Math.min(kD, wg.endY));
-        if (cam.y <= wy + 1) return;
-        isoSpot(`날개벽 ${kwInfoIso.w} · 전체높이 ${Math.round(kH)}`, [(wg.x0 + wg.x1) / 2, wy, kH * 0.6], 10.5, '#0284c7', [[wg.isRight ? -34 : 34, 0], [0, -18], [0, 18], [wg.isRight ? 44 : -44, 0]]);
+        const isR = wg.isRight;
+        if (isR && !showRight) return; if (!isR && !showLeft) return;
+        const xs = isR ? kW + 4 : -4;
+        isoSpot(`날개벽 ${kwInfoIso.w} · 전체높이 ${Math.round(kH)}`, [xs, (wg.y0 + wg.y1) / 2, kH * 0.6], 10.5, '#0284c7', [[isR ? -40 : 40, 0], [0, -18], [0, 18], [isR ? -70 : 70, 0]]);
       });
     }
 
@@ -8549,6 +8692,58 @@
   document.getElementById('showerWInput').addEventListener('input', (e) => { state.showerW = parseInt(e.target.value, 10) || 750; redraw(); });
   document.getElementById('partDepthInput').addEventListener('input', (e) => { state.partDepth = parseInt(e.target.value, 10) || 600; redraw(); });
   document.getElementById('partThickInput').addEventListener('input', (e) => { const v = parseInt(e.target.value, 10); state.partThick = isNaN(v) ? 0 : v; redraw(); });
+  // ===== 면별 메지라인 · 출발 타일 크기 '↺ 초기화' =====
+  function isBathGroutStartAtDefault() {
+    const w = state.activeWallTab;
+    const d = SPACE_DEFAULTS.bath;
+    const cfg = state.wallAlign[w] || {};
+    const dCfg = (d.wallAlign && d.wallAlign[w]) || { hAlign: 'right', startTileMm: '' };
+    return cfg.hAlign === dCfg.hAlign
+      && String(cfg.startTileMm == null ? '' : cfg.startTileMm).trim() === String(dCfg.startTileMm || '')
+      && state.vAlign === d.vAlign
+      && String(state.startVTileMm == null ? '' : state.startVTileMm).trim() === String(d.startVTileMm || '')
+      && !!state.matchFloor === !!d.matchFloor;
+  }
+  function syncGroutStartResetUI() {
+    const b = document.getElementById('btnResetGroutStart');
+    if (b) b.disabled = !!state.wallLock[state.activeWallTab] || isBathGroutStartAtDefault();
+    const k = document.getElementById('btnResetKeAlign');
+    if (k) {
+      const sp = state.spaceType;
+      const curA = sp === 'kitchen' ? state.kitchen.align : state.entrance.align;
+      const defA = sp === 'kitchen' ? SPACE_DEFAULTS.kitchen.align : SPACE_DEFAULTS.entrance.align;
+      k.disabled = sp === 'bath' || curA === defA;
+    }
+  }
+  function resetBathGroutStart() {
+    const w = state.activeWallTab;
+    if (state.wallLock[w]) return;
+    const d = SPACE_DEFAULTS.bath;
+    const dCfg = (d.wallAlign && d.wallAlign[w]) || { hAlign: 'right', startTileMm: '' };
+    state.wallAlign[w] = { hAlign: dCfg.hAlign, startTileMm: dCfg.startTileMm || '' };
+    state.wallOffset[w] = 0;
+    state.vAlign = d.vAlign;
+    state.startVTileMm = d.startVTileMm || '';
+    state.matchFloor = !!d.matchFloor;
+    document.querySelectorAll('#vAlignGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.v === state.vAlign));
+    document.querySelectorAll('#matchGroup .seg-btn').forEach(b => b.classList.toggle('active', (b.dataset.m === '1') === !!state.matchFloor));
+    const vInp = document.getElementById('startVTileInput');
+    if (vInp) vInp.value = state.startVTileMm;
+    syncWallTabUI();
+    setAutoFitMsg('');
+    redraw();
+    syncGroutStartResetUI();
+  }
+  function resetKeAlign() {
+    if (state.spaceType === 'bath') return;
+    const defA = SPACE_DEFAULTS[state.spaceType] ? SPACE_DEFAULTS[state.spaceType].align : 'center';
+    if (state.spaceType === 'kitchen') state.kitchen.align = defA;
+    else if (state.spaceType === 'entrance') state.entrance.align = defA;
+    const curA = state.spaceType === 'kitchen' ? state.kitchen.align : state.entrance.align;
+    document.querySelectorAll('#keAlignGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.kea === curA));
+    redraw();
+    syncGroutStartResetUI();
+  }
   function syncWallTabUI() {
     const t = state.activeWallTab;
     const cfg = state.wallAlign[t];
@@ -8565,6 +8760,7 @@
       const el = document.getElementById(id);
       if (el) el.disabled = locked;
     });
+    syncGroutStartResetUI();
   }
 
   function selectActiveWallTab(wall) {
@@ -8644,6 +8840,7 @@
     state.wallAlign[w].startTileMm = e.target.value;
     state.wallOffset[w] = 0;
     redraw();
+    syncGroutStartResetUI();
   });
 
   document.getElementById('hBtnPart').addEventListener('click', () => {
@@ -8665,15 +8862,20 @@
     const btn = e.target.closest('.seg-btn'); if (!btn) return;
     document.querySelectorAll('#vAlignGroup .seg-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active'); state.vAlign = btn.dataset.v; redraw();
+    syncGroutStartResetUI();
   });
   document.getElementById('startVTileInput').addEventListener('input', (e) => {
     state.startVTileMm = e.target.value; redraw();
+    syncGroutStartResetUI();
   });
   document.getElementById('matchGroup').addEventListener('click', (e) => {
     const btn = e.target.closest('.seg-btn'); if (!btn) return;
     document.querySelectorAll('#matchGroup .seg-btn').forEach(b => b.classList.remove('active'));
     btn.classList.add('active'); state.matchFloor = btn.dataset.m === '1'; redraw();
+    syncGroutStartResetUI();
   });
+  document.getElementById('btnResetGroutStart').addEventListener('click', resetBathGroutStart);
+  document.getElementById('btnResetKeAlign').addEventListener('click', resetKeAlign);
 
   // ===== 자재 소요량 · 간섭 체크 · 쪽타일/잠금 도구 이벤트 =====
   document.getElementById('matWasteGroup').addEventListener('click', (e) => {
@@ -8856,6 +9058,7 @@
     if (finishPane && finishTab) finishPane.setAttribute('aria-label', finishTab.textContent);
     const curA = sp === 'kitchen' ? state.kitchen.align : state.entrance.align;
     document.querySelectorAll('#keAlignGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.kea === curA));
+    syncGroutStartResetUI();
     const qt = document.getElementById('quickTags');
     if (qt) {
       qt.innerHTML = (SPACE_TAGS[sp] || SPACE_TAGS.bath).map((t, i) => `<button type="button" class="tag-btn${i<2?' active':''}" data-tag="${t}">${t}</button>`).join('');
@@ -8881,6 +9084,7 @@
     else if (state.spaceType === 'entrance') state.entrance.align = btn.dataset.kea;
     document.querySelectorAll('#keAlignGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.kea === btn.dataset.kea));
     redraw();
+    syncGroutStartResetUI();
   });
 
   // Kitchen controls
@@ -9080,8 +9284,8 @@
     });
     const wingNote = document.getElementById('kWingNote');
     if (wingNote) wingNote.textContent = k.layout === 'L'
-      ? `ㄱ자형: 꺾여 나온 옆벽(${k.mirror ? '오른쪽' : '왼쪽'} 벽)이 끝나는 끝단에 붙습니다 · 바닥~천장 전체 높이 ${Math.round(dims.height)}mm`
-      : `ㄷ자형: 선택한 옆벽(왼쪽·오른쪽)이 끝나는 끝단에 붙습니다 · 바닥~천장 전체 높이 ${Math.round(dims.height)}mm`;
+      ? `ㄱ자형: 옆벽(${k.mirror ? '오른쪽' : '왼쪽'} 벽) 미드웨이 타일면이 입구 쪽 끝까지 이어지고, 끝단 wingW 구간이 바닥~천장 전체 높이 ${Math.round(dims.height)}mm로 확장됩니다`
+      : `ㄷ자형: 선택한 옆벽(왼쪽·오른쪽) 미드웨이 타일면이 입구 쪽 끝까지 이어지고, 끝단 wingW 구간이 바닥~천장 전체 높이 ${Math.round(dims.height)}mm로 확장됩니다`;
     const wingField = document.getElementById('kWingWField');
     if (wingField) wingField.style.display = (wingAllowed && effWingSide !== 'none') ? 'flex' : 'none';
     setInputIfIdle('kWingWInput', k.wingW);
@@ -9692,7 +9896,7 @@
       if (win) opts.push(`창문 ${Math.round(win.w)}×${Math.round(win.h)}mm(좌우 ${win.offset > 0 ? '+' : ''}${Math.round(win.offset)}mm · 창문 면적 제외)`);
       else opts.push('창문 없음');
       const kw = getKitchenWingInfo(k, dims);
-      if (kw.sides.length > 0) opts.push(`날개벽 ${kitchenWingSideLabel(kw)} ${kw.w}mm × 전체높이 ${Math.round(dims.height)}mm`);
+      if (kw.sides.length > 0) opts.push(`날개벽 ${kitchenWingSideLabel(kw)} ${kw.w}mm 구간 전체높이 ${Math.round(dims.height)}mm(옆벽 미드웨이 면과 한 덩어리)`);
       else opts.push('날개벽 없음');
       return [
         `타일 ${state.tileW}×${state.tileH}mm · ${kl}${k.mirror ? '(좌우반전)' : ''} · ${dimTxt} · 전체높이 ${dims.height}mm`,
@@ -10396,6 +10600,8 @@
     } catch (err) { clearTimeout(timer); finish(longUrl, 'fail'); }
   }
   let confirmLinkCopySeq = 0;
+  let pmInviteLinkCopySeq = 0;
+  let pmEntryFromUrl = false; // ?role=pm 으로 들어온 실장님 화면이면 '실장님 직접 입력용 링크 만들기' 영역을 숨긴다
   function renderConfirmLinkStatus(box, o) {
     if (!box) return;
     box.classList.add('show');
@@ -11237,6 +11443,7 @@
       if (toParam) ownerMeta.to = toParam.slice(0, 30);
       if (roleParam === 'pm') {
         state.shareRole = 'director';
+        pmEntryFromUrl = true;
         return true;
       }
     } catch (err) { /* noop */ }
@@ -11250,6 +11457,9 @@
     if (!siteEl || !spaceEl || !contactEl) return;
     siteEl.value = ownerMeta.siteName;
     spaceEl.value = ownerMeta.spaceName;
+    // 실장님 직접 입력용 링크 만들기는 사장님 화면 전용: ?role=pm 입구에서는 숨김
+    const pmBlockEl = document.getElementById('pmInviteBlock');
+    if (pmBlockEl) pmBlockEl.hidden = pmEntryFromUrl;
     syncShareRoleUI();
     siteEl.addEventListener('input', function () { ownerMeta.siteName = siteEl.value.trim(); });
     spaceEl.addEventListener('input', function () {
@@ -11318,6 +11528,45 @@
     });
     document.getElementById('btnPreviewConfirm').addEventListener('click', function () {
       openConfirmView(packConfirmPayload(), true);
+    });
+    const pmCopyBtn = document.getElementById('btnCopyPmInviteLink');
+    if (pmCopyBtn) pmCopyBtn.addEventListener('click', function () {
+      const toEl = document.getElementById('pmInviteToInput');
+      const to = toEl ? toEl.value.trim() : '';
+      const longUrl = CONFIRM_BASE_URL + '?role=pm' + (to ? '&to=' + encodeURIComponent(to) : '');
+      const box = document.getElementById('pmInviteLinkStatus');
+      const seq = ++pmInviteLinkCopySeq;
+      const toNote = to ? (' (' + to + ' 전용)') : '';
+      // 1) 제스처 안에서 먼저 긴 링크를 복사해 둔다 (단축이 늦거나 실패해도 복사는 보장)
+      const okLong = copyTextToClipboard(longUrl);
+      renderConfirmLinkStatus(box, {
+        ok: !!okLong, url: longUrl,
+        msg: okLong ? '⏳ 짧은 링크로 바꾸는 중… (실장님 직접 입력용 링크 준비됨)' : '⏳ 짧은 링크로 바꾸는 중… 아래 링크를 길게 눌러 복사해 주세요.'
+      });
+      // 2) is.gd 자동 단축 (최대 3초) → 성공하면 짧은 링크로 다시 복사, 실패·타임아웃·앱 차단이면 긴 링크 유지 + 폴백 안내
+      shortenConfirmUrl(longUrl, function (shortUrl, via) {
+        if (seq !== pmInviteLinkCopySeq) return;
+        if (via === 'is.gd') {
+          const okShort = copyTextToClipboard(shortUrl);
+          if (okShort) {
+            renderConfirmLinkStatus(box, {
+              ok: true, url: shortUrl,
+              msg: '✅ 짧은 링크로 복사됐어요. 실장님께 보내면 빈 도면 입력 화면이 바로 열립니다.' + toNote
+            });
+          } else {
+            renderConfirmLinkStatus(box, {
+              ok: false, url: shortUrl,
+              msg: '짧은 링크로 바꿨지만 클립보드 복사가 막혔어요. 아래 짧은 링크를 길게 눌러 복사해 주세요.'
+            });
+          }
+        } else {
+          const why = via === 'timeout' ? '3초 안에 응답이 없어' : '단축 서비스에 연결되지 않아';
+          renderConfirmLinkStatus(box, {
+            ok: !!okLong, url: longUrl,
+            msg: (okLong ? '✅ 링크가 복사됐어요.' : '아래 링크를 길게 눌러 전체 선택한 뒤 복사해 주세요.') + ' (' + why + ' 짧은 링크 대신 긴 링크로 복사)' + toNote
+          });
+        }
+      });
     });
   }
 
@@ -11635,6 +11884,15 @@
       syncSpaceTypeUI: syncSpaceTypeUI,
       syncWallTabUI: syncWallTabUI,
       syncAllUI: function () { redraw(); syncWallTabUI(); },
+      // 주방 날개벽(옆벽 미드웨이 면과 한 덩어리 ㅏ/ㅓ) 형상 검증용
+      getKitchenDims: getKitchenDims,
+      getKitchenZones: getKitchenZones,
+      getKitchenSideTiled: getKitchenSideTiled,
+      getKitchenWingInfo: getKitchenWingInfo,
+      getKitchenWingForSide: getKitchenWingForSide,
+      isKitchenWingConnected: isKitchenWingConnected,
+      getKitchenSideWingOutlines: getKitchenSideWingOutlines,
+      getKitchenWingRowZs: getKitchenWingRowZs,
       packConfirmPayload: packConfirmPayload,
       unpackConfirmState: unpackConfirmState,
       syncShareRoleUI: syncShareRoleUI,
