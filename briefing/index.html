@@ -925,7 +925,7 @@
             <button type="button" class="seg-btn active" data-ku="midway">미드웨이</button>
             <button type="button" class="seg-btn" data-ku="counterFull">하부장 위 전체</button>
           </div>
-          <div class="intf-sub" id="kUpperModeNote" style="margin-top:4px;">상부장 있음 · 하부장 위부터 미드웨이 높이만큼 · 상부장 뒤까지 타일 물림</div>
+          <div class="intf-sub" id="kUpperModeNote" style="margin-top:4px;">상부장 있음 · 하부장 위부터 미드웨이 끝선까지 · 미드웨이 높이에 맞춰 잘라 마감</div>
           <div class="field" id="kMidwayStructField" style="margin-top:6px;">
             <label for="kMidwayStructInput">미드웨이 높이 ↕ (mm)</label>
             <div class="kitchen-inline-row">
@@ -935,7 +935,7 @@
               <button type="button" class="mini-btn kmidway-quick" data-kmh="650">650</button>
               <button type="button" class="mini-btn kmidway-quick" data-kmh="700">700</button>
             </div>
-            <div class="intf-note">하부장 위(850mm + 하부 띄움)부터 이 높이만큼 시공합니다. 타일 온장 단수로 상부장 뒤까지 물려 마감합니다.</div>
+            <div class="intf-note" id="kUpperMidwayNote">하부장 위(850mm + 하부 띄움)부터 미드웨이 끝선(850mm + 이 높이)까지 시공합니다. 타일은 미드웨이 높이에 맞춰 잘라 마감합니다.</div>
           </div>
           <div class="row-2" style="margin-top:6px;">
             <div class="field"><label for="kHeightInput">전체 벽 높이 ↕ (mm)</label><input type="number" id="kHeightInput" value="2300" min="1800" max="3000" step="50"></div>
@@ -1689,11 +1689,12 @@
     const counterH = KITCHEN_COUNTER_BASE_MM + gap; // 하부장 높이(하부 띄움) = 상판 선 높이 = 타일 시작 높이
     let botZ, workH, rows, topZ;
     if (mode === 'midway') {
-      // 미드웨이(상부장 있음): 하부장 위(counterH)부터 미드웨이 높이만큼 — 타일 온장 단수로 상부장 뒤까지 물림
+      // 미드웨이(상부장 있음): 하부장 위(counterH)부터 미드웨이 끝선(850 + midwayH)까지 — 타일은 이 높이에 맞춰 잘라 마감
+      // (온장 단수로 늘리지 않는다: 600×600 타일 + 미드웨이 650mm → 1단 600 + 상단 50 잘림)
       botZ = Math.min(H, counterH);
-      workH = Math.max(100, (Number(k.midwayH) || 600) - gap);
+      topZ = Math.min(H, KITCHEN_COUNTER_BASE_MM + (Number(k.midwayH) || 600));
+      workH = Math.max(0, topZ - botZ);
       rows = Math.max(1, Math.ceil(workH / tileH));
-      topZ = Math.min(H, botZ + rows * tileH);
     } else {
       // 하부장 위 전체(상부장 없음): 하부장 위(counterH)부터 천장(H)까지 전체
       botZ = Math.min(H, counterH);
@@ -1702,6 +1703,21 @@
       topZ = H;
     }
     return { botZ: botZ, topZ: topZ, hMm: Math.max(0, topZ - botZ), workH: workH, rows: rows, actualTileH: rows * tileH, upperMode: mode, noneHeightMode: k.noneHeightMode, counterH: counterH };
+  }
+  // 주방 타일 구간 문구용: 온장 단수와 상단 잘림 치수 — 미드웨이 높이에 맞춰 잘라 마감하는 경우 상단 잘림을 안내한다
+  function getKitchenTileRowInfo(zones, tileHArg) {
+    const th = Math.max(50, Number(tileHArg) || state.tileH || 600);
+    const h = Math.max(0, Number(zones && zones.hMm) || 0);
+    const full = Math.floor((h + 1e-6) / th);
+    const cutRaw = h - full * th;
+    const cut = cutRaw > 0.5 ? Math.round(cutRaw) : 0;
+    return { full: full, cut: cut, rows: Math.max(1, full + (cut > 0 ? 1 : 0)), tileH: th };
+  }
+  function kitchenTileRowLabel(zones, tileHArg) {
+    if (!(Number(zones && zones.hMm) > 0)) return '';
+    const r = getKitchenTileRowInfo(zones, tileHArg);
+    if (r.cut > 0) return r.full > 0 ? `${r.tileH}mm 타일 ${r.full}단 + 상단 ${r.cut}mm 잘림` : `${r.tileH}mm 타일 ${r.cut}mm 잘림`;
+    return `${r.tileH}mm 타일 × ${Math.max(1, r.full)}단`;
   }
   function getKitchenWindowRect(k) {
     normalizeKitchenState(k);
@@ -2437,11 +2453,13 @@
       const kl = kitchenLayoutLabel(k.layout);
       const ka = { center: '후드/중앙 기준 대칭', left: '좌측 온장 출발', right: '우측 온장 출발' }[k.align] || '중앙 대칭';
       const dimTxt = dims.layout === 'U' ? `${dims.width}×좌${dims.leftLen}/우${dims.rightLen}mm` : (dims.layout === 'L' ? `${dims.width}×측면${dims.sideLen}mm` : `${dims.width}×${dims.roomD}mm`);
-      const over = zones.actualTileH - zones.workH;
       let upperTxt, tileCalc;
       if (k.upperMode === 'midway') {
-        upperTxt = `미드웨이 ${k.midwayH}mm(상부장 있음 · 상부장 뒤까지 타일 물림)`;
-        tileCalc = `하부장 높이 ${zones.counterH}mm(하부 띄움 ${k.botGap || 0}mm) · ${state.tileH}mm 타일 ${zones.rows}단(${over > 0 ? `상부장 뒤 +${Math.round(over)}mm 물림` : '상부장 밑 딱맞춤'})`;
+        const mh = Math.round(Number(k.midwayH) || 600);
+        const midTop = Math.round(Math.min(dims.height, KITCHEN_COUNTER_BASE_MM + mh));
+        const rowInfo = getKitchenTileRowInfo(zones, state.tileH);
+        upperTxt = `미드웨이 ${mh}mm(상부장 있음 · 하부장 위 ~ 미드웨이 끝선 ${midTop}mm)`;
+        tileCalc = `하부장 높이 ${zones.counterH}mm(하부 띄움 ${k.botGap || 0}mm) · ${kitchenTileRowLabel(zones, state.tileH)}(${rowInfo.cut > 0 ? '미드웨이 높이에 맞춰 잘라 마감' : '미드웨이 끝선 딱맞춤'})${rowInfo.cut > 0 ? ` · 시공높이 ${Math.round(zones.hMm)}mm` : ''}`;
       } else {
         upperTxt = `하부장 위 전체(상부장 없음 · 하부장 위~천장 ${k.height}mm)`;
         tileCalc = `하부장 높이 ${zones.counterH}mm(하부 띄움 ${k.botGap || 0}mm) · ${state.tileH}mm 타일 ${zones.rows}단(시공높이 ${zones.hMm}mm)`;
@@ -3678,7 +3696,11 @@
     const title = `1점 투시 · 주방 ${kitchenLayoutLabel(k.layout)}${k.mirror ? ' 좌우반전' : ''} · 타일 ${tileW}×${tileH}`;
     placer.reserve(title, W / 2, 24, 13.5);
 
-    const fL = 230, fR = 850, fT = 150, fB = 590;
+    // 정면 벽 영역은 가로·세로 같은 배율(타일 1:1 정사각형)로 최대 620×440 박스 안에 맞춘다
+    const maxW = 620, maxH = 440, cx = 540, cy = 370;
+    const scale = Math.min(maxW / Math.max(100, dims.width), maxH / Math.max(100, dims.height));
+    const fw = dims.width * scale, fh = dims.height * scale;
+    const fL = cx - fw / 2, fR = cx + fw / 2, fT = cy - fh / 2, fB = cy + fh / 2;
     const oL = 40, oR = 1040, oT = 58, oB = 740;
     const roomD = Math.max(200, dims.roomD);
 
@@ -3714,7 +3736,9 @@
     const txF1 = fL + (front.x1 / dims.width) * (fR - fL);
 
     const xLines = shiftGroutLines(getPositions(front.tiledW, tileW, k.align || 'center'), kitchenOffsetShift('front'), front.tiledW, tileW, 1);
-    const zLines = shiftGroutLines(getPositions(Math.max(1, zones.hMm), tileH, 'bottom'), kitchenVerticalShift(), Math.max(1, zones.hMm), tileH, 1);
+    // 주방 가로 줄눈은 하부장 위(바닥 쪽)에서 온장으로 출발 — pos를 바닥 기준(z = zBot + pos×hMm)으로 쓰므로 getPositions에는 'top'을 넘긴다
+    // (미드웨이 650 + 600 타일 → 1단 600 + 상단 50 잘림)
+    const zLines = shiftGroutLines(getPositions(Math.max(1, zones.hMm), tileH, 'top'), kitchenVerticalShift(), Math.max(1, zones.hMm), tileH, 1);
 
     // Front wall tile surface (excluding tall zone / window is cut visually by window overlay)
     if (zones.hMm > 0) {
@@ -4046,7 +4070,7 @@
 
     // Tile row info near the tile zone
     if (zones.hMm > 0) {
-      const rowTxt = (zones.actualTileH - zones.hMm > 1) ? `${tileH}mm 타일 · 시공높이 ${Math.round(zones.hMm)}` : `${tileH}mm × ${zones.rows}단`;
+      const rowTxt = (k.upperMode === 'midway') ? kitchenTileRowLabel(zones, tileH) : ((zones.actualTileH - zones.hMm > 1) ? `${tileH}mm 타일 · 시공높이 ${Math.round(zones.hMm)}` : `${tileH}mm × ${zones.rows}단`);
       placer.place(rowTxt, [{ x: fR - 76, y: (yTop + yBot) / 2 }, { x: fR - 76, y: (yTop + yBot) / 2 + 18 }, { x: fR - 120, y: yTop - 14 }, { x: fR - 120, y: yBot + 14 }], 11, '#15803d');
     }
 
@@ -5700,7 +5724,8 @@
 
     const zBot = zones.botZ, zTop = zones.topZ;
     const xLines = shiftGroutLines(getPositions(front.tiledW, tileW, k.align || 'center'), kitchenOffsetShift('front'), front.tiledW, tileW, 1);
-    const zLines = shiftGroutLines(getPositions(Math.max(1, zones.hMm), tileH, 'bottom'), kitchenVerticalShift(), Math.max(1, zones.hMm), tileH, 1);
+    // 주방 가로 줄눈은 하부장 위(바닥 쪽)에서 온장으로 출발 — pos를 바닥 기준(z = zBot + pos×hMm)으로 쓰므로 getPositions에는 'top'을 넘긴다
+    const zLines = shiftGroutLines(getPositions(Math.max(1, zones.hMm), tileH, 'top'), kitchenVerticalShift(), Math.max(1, zones.hMm), tileH, 1);
     const yFloor = shiftGroutLines(getPositions(kD, tileH, 'top'), kitchenVerticalShift(), kD, tileH, -1);
 
     // Floor tile surface
@@ -5910,7 +5935,7 @@
       isoSpot(`바닥 ${Math.round(kW)}×${Math.round(kD)}`, [kW * 0.5, kD * 0.58, 2], 11, '#334155', [[0, -18], [0, 18]]);
     }
     if (zones.hMm > 0) {
-      isoSpot((zones.actualTileH - zones.hMm > 1) ? `${tileH}mm 타일 · 시공높이 ${Math.round(zones.hMm)}` : `${tileH}mm × ${zones.rows}단`, [front.x0 + front.tiledW * 0.75, -4, zBot + zones.hMm * 0.5], 10.5, '#15803d', [[0, -18], [0, 18], [-40, 0]]);
+      isoSpot((k.upperMode === 'midway') ? kitchenTileRowLabel(zones, tileH) : ((zones.actualTileH - zones.hMm > 1) ? `${tileH}mm 타일 · 시공높이 ${Math.round(zones.hMm)}` : `${tileH}mm × ${zones.rows}단`), [front.x0 + front.tiledW * 0.75, -4, zBot + zones.hMm * 0.5], 10.5, '#15803d', [[0, -18], [0, 18], [-40, 0]]);
     }
     if (kwInfoIso.sides.length) {
       kwInfoIso.sides.forEach(function (wg) {
@@ -9018,7 +9043,7 @@
   }
   const SPACE_TAGS = {
     bath: ['오른쪽 벽 온장 출발', '젠다이 위 온장 시작', '바닥·옆벽 메지 맞춤', '젠다이 높이 1100mm', '코너 졸리컷'],
-    kitchen: ['후드 중앙 대칭', '상판 위 온장 출발', '상부장 뒤 물림 마감', '창틀 마구리 졸리컷', '측면 풀벽 마감'],
+    kitchen: ['후드 중앙 대칭', '상판 위 온장 출발', '미드웨이 높이에 맞춰 잘라 마감', '창틀 마구리 졸리컷', '측면 풀벽 마감'],
     entrance: ['현관문 기준 온장', '디딤석 앞 온장 출발', '디딤석 메지 맞춤', '걸레받이 타일 마감', '신발장 띄움 안쪽 시공']
   };
   function syncSpaceTypeUI() {
@@ -9185,7 +9210,7 @@
     });
     const upperNote = document.getElementById('kUpperModeNote');
     if (upperNote) upperNote.textContent = k.upperMode === 'midway'
-      ? `상부장 있음 · 하부장 위(${getKitchenCounterH(k)}mm)부터 미드웨이 ${Math.round(Number(k.midwayH) || 600)}mm · 상부장 뒤까지 타일 물림`
+      ? `상부장 있음 · 하부장 위(${getKitchenCounterH(k)}mm)부터 미드웨이 끝선(${KITCHEN_COUNTER_BASE_MM + Math.round(Number(k.midwayH) || 600)}mm)까지 · 미드웨이 높이에 맞춰 잘라 마감`
       : `상부장 없음 · 하부장 위(${getKitchenCounterH(k)}mm)부터 천장까지 전체 시공`;
     const midwayField = document.getElementById('kMidwayField');
     if (midwayField) midwayField.style.display = k.upperMode === 'midway' ? 'flex' : 'none';
@@ -9885,7 +9910,7 @@
       const kl = kitchenLayoutLabel(k.layout);
       const dimTxt = dims.layout === 'U' ? `${dims.width}×좌${dims.leftLen}/우${dims.rightLen}mm` : (dims.layout === 'L' ? `${dims.width}×측면${dims.sideLen}mm` : `${dims.width}×${dims.roomD}mm`);
       const upperTxt = k.upperMode === 'midway'
-        ? `상부장 있음 · 미드웨이 ${k.midwayH}mm(상부장 뒤까지 물림)`
+        ? `상부장 있음 · 미드웨이 ${k.midwayH}mm(미드웨이 높이에 맞춰 잘라 마감)`
         : '상부장 없음 · 하부장 위~천장 전체';
       const opts = [];
       if (tall.kind === 'front') opts.push(`키큰장·냉장고 제외 ${tall.side === 'front-left' ? '정면 좌' : '정면 우'} ${Math.round(tall.width)}mm(시공폭 ${Math.round(front.tiledW)}mm)`);
@@ -9901,7 +9926,7 @@
       return [
         `타일 ${state.tileW}×${state.tileH}mm · ${kl}${k.mirror ? '(좌우반전)' : ''} · ${dimTxt} · 전체높이 ${dims.height}mm`,
         offTxt + lockTxt,
-        `구조 ${upperTxt} · 하부장 높이 ${zones.counterH}mm(하부 띄움 ${k.botGap || 0}mm) · ${state.tileH}mm 타일 ${zones.rows}단`,
+        `구조 ${upperTxt} · 하부장 높이 ${zones.counterH}mm(하부 띄움 ${k.botGap || 0}mm) · ${k.upperMode === 'midway' ? kitchenTileRowLabel(zones, state.tileH) : `${state.tileH}mm 타일 ${zones.rows}단`}`,
         '옵션 ' + opts.join(' · '),
         `메지 ${({ center: '후드/중앙 대칭', left: '좌측 온장 출발', right: '우측 온장 출발' }[k.align] || '중앙 대칭')} · 최소 쪽타일 ${state.minCutMm}mm`
       ];
@@ -11887,6 +11912,8 @@
       // 주방 날개벽(옆벽 미드웨이 면과 한 덩어리 ㅏ/ㅓ) 형상 검증용
       getKitchenDims: getKitchenDims,
       getKitchenZones: getKitchenZones,
+      getKitchenTileRowInfo: getKitchenTileRowInfo,
+      kitchenTileRowLabel: kitchenTileRowLabel,
       getKitchenSideTiled: getKitchenSideTiled,
       getKitchenWingInfo: getKitchenWingInfo,
       getKitchenWingForSide: getKitchenWingForSide,
