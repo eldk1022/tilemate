@@ -139,6 +139,11 @@
   .role-btn small { font-size: 10.5px; font-weight: 600; opacity: 0.8; }
   .role-btn.active { background: var(--surface); color: var(--ink); box-shadow: 0 1px 4px rgba(0,0,0,0.08); }
   .role-btn[data-role="director"].active { background: var(--accent-bg); color: #7c4713; box-shadow: 0 1px 4px rgba(0,0,0,0.06); }
+  /* ?to=업체명 전용 표시 배지 */
+  .to-strip { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border-radius: 11px; background: var(--accent-bg); border: 1px solid var(--accent); color: #7c4713; font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; text-align: center; }
+  .to-strip[hidden] { display: none; }
+  .to-share-note { align-self: flex-start; display: inline-flex; align-items: center; min-height: 28px; padding: 3px 11px; border-radius: 99px; background: var(--accent-bg); border: 1px solid var(--accent); color: #7c4713; font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; }
+  .to-share-note[hidden] { display: none; }
   .confirm-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .confirm-btn-row .mini-btn { min-height: 46px; font-size: 13.5px; padding: 0 8px; }
   .cv-link-btn { font-weight: 700; }
@@ -155,9 +160,15 @@
     font-family: var(--font);
   }
   #confirmView.open { display: flex; }
-  .cv-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; padding: calc(8px + env(safe-area-inset-top)) 14px 8px; background: #ffffff; border-bottom: 1px solid #d5deea; position: sticky; top: 0; z-index: 40; }
+  .cv-topbar { display: flex; align-items: center; justify-content: space-between; gap: 8px; min-height: 52px; flex-shrink: 0; padding: calc(8px + env(safe-area-inset-top)) 14px 8px; background: #ffffff; border-bottom: 1px solid #d5deea; position: sticky; top: 0; z-index: 40; }
   .cv-brand { font-size: 15px; font-weight: 800; color: #0f2744; letter-spacing: -0.02em; }
   .cv-brand small { font-size: 11.5px; font-weight: 600; color: #64748b; margin-left: 6px; letter-spacing: 0; }
+  .cv-brand-wrap { display: flex; align-items: center; gap: 8px; min-width: 0; }
+  .cv-to-badge { display: inline-flex; align-items: center; min-height: 32px; padding: 0 12px; border-radius: 99px; background: #ffffff; border: 1px solid #b9cde8; color: #0f2744; font-size: 13px; font-weight: 800; white-space: nowrap; }
+  .cv-to-badge[hidden] { display: none; }
+  .cv-restrict { font-size: 11.5px; font-weight: 700; letter-spacing: 0.04em; color: #64748b; flex-shrink: 0; }
+  .cv-restrict-top { text-align: center; padding: 6px 14px; background: #e8eef6; border-bottom: 1px solid #d5deea; }
+  .cv-restrict-foot { text-align: center; padding: 10px 14px 4px; }
   .cv-back-btn { min-height: 44px; padding: 0 12px; border-radius: 10px; border: 1px solid #cbd5e1; background: #ffffff; color: #0f2744; font-size: 13px; font-weight: 700; cursor: pointer; flex-shrink: 0; }
   .cv-banner { background: linear-gradient(140deg, #0c2138 0%, #163b63 70%, #1d4e82 100%); color: #ffffff; padding: 18px 16px 16px; display: flex; flex-direction: column; gap: 9px; }
   .cv-banner-site { font-size: 20px; font-weight: 800; letter-spacing: -0.02em; line-height: 1.3; word-break: keep-all; }
@@ -568,6 +579,7 @@
     <button type="button" class="upload-btn" id="btnPickPhoto">📷 현장 사진 올리기</button>
     <input type="file" id="fileInput" accept="image/*" hidden>
   </header>
+  <div class="to-strip" id="toBadge" hidden></div>
 
   <div class="main-grid">
     <div class="plan-col" id="planCol">
@@ -1282,6 +1294,7 @@
 
       <div class="confirm-block" id="ownerConfirmBlock">
         <div class="sec-title">공유·컨펌 링크</div>
+        <div class="to-share-note" id="toShareNote" hidden></div>
         <div class="role-switch" id="shareRoleSwitch" role="group" aria-label="공유 링크 보내는 주체">
           <button type="button" class="role-btn active" data-role="team" aria-pressed="true"><span>시공팀 → 실장님</span><small>컨펌 요청</small></button>
           <button type="button" class="role-btn" data-role="director" aria-pressed="false"><span>실장님 → 타일메이트</span><small>도면 전달·문의</small></button>
@@ -1332,13 +1345,17 @@
 <!-- 실장님·고객용 비대면 브리핑 & 컨펌 뷰 (URL ?c=... 로 열리거나 미리보기 버튼으로 전환) -->
 <div id="confirmView" aria-label="실장님 컨펌 뷰">
   <div class="cv-topbar">
-    <div class="cv-brand">TILEMATE 타일브리핑<small id="cvBrandSub">실장님·고객 확인용</small></div>
+    <div class="cv-brand-wrap">
+      <div class="cv-brand">TILEMATE 타일브리핑<small id="cvBrandSub">실장님·고객 확인용</small></div>
+    </div>
     <button type="button" class="cv-back-btn" id="btnBackOwner" style="display:none;">← 팀장 모드로 돌아가기</button>
   </div>
+  <div class="cv-restrict cv-restrict-top" id="cvRestrictTop">TILEMATE 시공 전용 · 외부 공유 금지</div>
 
   <div class="cv-banner">
     <div class="cv-banner-site" id="cvSite">현장명</div>
     <div class="cv-banner-row">
+      <span class="cv-to-badge" id="cvToBadge" hidden></span>
       <span class="cv-space-chip" id="cvSpace">공간명</span>
       <a class="cv-tel" id="cvTel" href="tel:01026137989">📞 시공팀 010-2613-7989</a>
       <a class="cv-tel" id="cvTelDirector" href="tel:01026137989" style="display:none;"></a>
@@ -1437,6 +1454,7 @@
       <a id="cvResultDownload" class="cv-dl-btn" download="tilemate-confirm.png">확정 이미지 저장 · 공유 (카톡 전송용)</a>
       <div class="cv-result-note">카톡 방에 이 이미지를 바로 올리면 <b>확정 일시 · 현장명 · 선택 도면 · 코멘트 · 치수 요약</b>이 한 장에 남습니다. 자동 저장이 안 뜨면 위 이미지를 길게 눌러 저장하거나 위 버튼을 눌러 주세요.</div>
     </div>
+    <div class="cv-restrict cv-restrict-foot" id="cvRestrictFoot">TILEMATE 시공 전용 · 외부 공유 금지</div>
   </div>
 
   <div class="cv-bottom-bar">
@@ -1523,7 +1541,7 @@
   // B안 화면에서 사장님이 보낸 A안(기준 0mm) 메지 라인을 옅은 점선으로 겹쳐 그릴 때만 true
   let confirmBaseOverlay = false;
   const SPACE_LABELS = { bath: '욕실', kitchen: '주방', entrance: '현관' };
-  const ownerMeta = { siteName: '', spaceName: '욕실', spaceNameTouched: false, contact: '010-2613-7989', directorContact: '' };
+  const ownerMeta = { siteName: '', spaceName: '욕실', spaceNameTouched: false, contact: '010-2613-7989', directorContact: '', to: '' };
 
   // 메지 라인 배열을 타일 한 장 주기로 재배치해 shiftMm 만큼 민 결과를 돌려준다.
   // dir: +1 = pos 값이 커지는 방향, -1 = 작아지는 방향
@@ -9591,6 +9609,10 @@
     octx.fillStyle = '#18181b'; octx.fillRect(0, fy, outW, footerH);
     octx.fillStyle = '#d4a373'; octx.font = '700 22px Pretendard, sans-serif';
     octx.fillText(`TILEMATE 타일 시공 브리핑  |  ${state.tileW}×${state.tileH}mm`, 32, fy + 42);
+    octx.textAlign = 'right';
+    octx.fillStyle = '#a1a1aa'; octx.font = '500 17px Pretendard, sans-serif';
+    octx.fillText('TILEMATE 시공 전용 · 외부 공유 금지', outW - 32, fy + 42);
+    octx.textAlign = 'left';
     let li = 0;
     if (footerLines > 0) {
       octx.font = '500 22px Pretendard, sans-serif';
@@ -9888,8 +9910,9 @@
       badge.classList.toggle('b', isB);
     }
     if (hint) {
+      const linkLabel = state.shareRole === 'director' ? '🔗 타일메이트 전달 링크' : '🔗 실장님 컨펌 링크';
       hint.textContent = hasB
-        ? 'A안 ↔ B안 탭을 눌러 각각 따로 수정하세요. 「⚖️ A·B안 비교 저장」과 「🔗 실장님 컨펌 링크」에 두 안이 함께 담깁니다.'
+        ? 'A안 ↔ B안 탭을 눌러 각각 따로 수정하세요. 「⚖️ A·B안 비교 저장」과 「' + linkLabel + '」에 두 안이 함께 담깁니다.'
         : '「+ B안 비교」를 누르면 지금 A안을 복사해 B안이 만들어지고, 두 안을 위아래로 비교한 한 장을 저장할 수 있어요.';
     }
   }
@@ -9990,6 +10013,9 @@
     octx.fillText('A안과 B안은 각각 따로 수정한 도면입니다. 달라진 항목은 주황색으로 표시됩니다.', pad, y + 30);
     octx.fillStyle = '#a9c3e0'; octx.font = '500 17px Pretendard, sans-serif';
     octx.fillText('TILEMATE 타일시공 · 타일브리핑도면', pad, y + 58);
+    octx.textAlign = 'right';
+    octx.fillText('TILEMATE 시공 전용 · 외부 공유 금지', outW - pad, y + 58);
+    octx.textAlign = 'left';
 
     return outCanvas;
   }
@@ -10251,6 +10277,7 @@
       role: role, // 'team' 시공팀→실장님 컨펌 요청 | 'director' 실장님→타일메이트 도면 전달·문의
       site: ownerMeta.siteName || '',
       space: ownerMeta.spaceName || SPACE_LABELS[state.spaceType] || '',
+      to: String(ownerMeta.to || '').trim(), // ?to=업체명 전용 (빈 문자열이면 미표시)
       tel: role === 'director' ? (ownerMeta.directorContact || '') : (ownerMeta.contact || ''),
       ownerTel: ownerMeta.contact || '',
       tags: state.selectedTags.slice(),
@@ -10505,6 +10532,12 @@
     const dual = !!(confirmData && confirmData.dual);
     const set = function (id, txt) { const el = cvEl(id); if (el) el.textContent = txt; };
     set('cvBrandSub', d ? '실장님 전달 도면 · 타일메이트 확인용' : '실장님·고객 확인용');
+    const toBadge = cvEl('cvToBadge');
+    if (toBadge) {
+      const toName = (confirmData && confirmData.to) || '';
+      toBadge.hidden = !toName;
+      toBadge.textContent = toName ? (toName + ' 전용 확인용') : '';
+    }
     set('cvPlanTabA', dual ? 'A안 · 기준안' : (d ? 'A안 · 실장님 전달안' : 'A안 · 시공팀 제안'));
     set('cvPlanTabB', dual ? 'B안 · 비교안' : (d ? 'B안 · 시공팀 조정안' : 'B안 · 수정 제안'));
     set('cvMemoTitle', d ? '실장님 전달 메모' : '시공팀장 전달 메모');
@@ -10683,8 +10716,9 @@
     const ownerTel = String(payload.ownerTel || '').trim() || '010-2613-7989';
     const tags = Array.isArray(payload.tags) ? payload.tags.slice() : [];
     const memo = String(payload.memo || '').trim();
+    const toName = String(payload.to || '').trim().slice(0, 30);
     confirmData = {
-      payload: payload, st: base, stB: altBase, dual: !!altBase, site: site, space: space, tel: tel, role: role, ownerTel: ownerTel,
+      payload: payload, st: base, stB: altBase, dual: !!altBase, site: site, space: space, tel: tel, role: role, ownerTel: ownerTel, to: toName,
       plan: 'A', view: 'persp', shift: { x: 0, y: 0 }, showA: true, comment: '', resultUrl: null
     };
     confirmFromPreview = !!fromPreview;
@@ -10998,6 +11032,10 @@
       ? ('TILEMATE 타일시공' + (info.ownerTel ? ' · 타일메이트 ' + info.ownerTel : '') + (info.tel ? ' · 실장님 ' + info.tel : ''))
       : ('TILEMATE 타일시공' + (info.tel ? ' · 시공팀 ' + info.tel : ''));
     octx.fillText(footerLine, pad, y + 58);
+    octx.textAlign = 'right';
+    octx.fillStyle = '#a9c3e0'; octx.font = '500 17px Pretendard, sans-serif';
+    octx.fillText('TILEMATE 시공 전용 · 외부 공유 금지', outW - pad, y + 58);
+    octx.textAlign = 'left';
 
     const compact = info.ts.replace(/[^0-9]/g, '');
     const fileName = 'tilemate-confirm-' + compact.slice(0, 8) + '-' + compact.slice(8) + '.png';
@@ -11166,6 +11204,43 @@
     if (bl) bl.textContent = d ? '🔗 타일메이트 전달 링크 복사' : '🔗 실장님 컨펌 링크 복사';
     const bp = document.getElementById('btnPreviewConfirm');
     if (bp) bp.textContent = d ? '👁 전달 화면 미리보기' : '👁 컨펌 화면 미리보기';
+    syncToBadgeUI();
+    syncPlanABUi(); // A·B안 안내 문구의 링크 버튼 이름도 주체에 맞춰 갱신
+  }
+
+  // ?to=업체명 전용 표시 (상단 배지 + 공유 영역 안내)
+  function syncToBadgeUI() {
+    const to = String(ownerMeta.to || '').trim();
+    const show = !!to;
+    const tb = document.getElementById('toBadge');
+    if (tb) { tb.hidden = !show; tb.textContent = show ? (to + ' 전용 · 타일메이트 전달용') : ''; }
+    const ts = document.getElementById('toShareNote');
+    if (ts) { ts.hidden = !show; ts.textContent = show ? (to + ' 전용 · 타일메이트 전달용') : ''; }
+  }
+
+  // URL ?role=pm → 실장님 → 타일메이트 전용 입구, ?to=업체명 → 그 업체 전용 표시 (컨펌 링크 ?c=·?d= 가 있으면 컨펌 뷰가 우선)
+  function applyShareRoleFromUrl() {
+    try {
+      const qs = String(location.search || '').replace(/^\?/, '');
+      if (!qs) return false;
+      let roleParam = '', toParam = '', hasConfirm = false;
+      qs.split('&').forEach(function (kv) {
+        if (!kv) return;
+        const eq = kv.indexOf('=');
+        const key = eq < 0 ? kv : kv.slice(0, eq);
+        const val = eq < 0 ? '' : decodeURIComponent(kv.slice(eq + 1).replace(/\+/g, ' '));
+        if (key === 'c' || key === 'd') { if (val) hasConfirm = true; }
+        else if (key === 'role') roleParam = val.trim().toLowerCase();
+        else if (key === 'to') toParam = val.trim();
+      });
+      if (hasConfirm) return false;
+      if (toParam) ownerMeta.to = toParam.slice(0, 30);
+      if (roleParam === 'pm') {
+        state.shareRole = 'director';
+        return true;
+      }
+    } catch (err) { /* noop */ }
+    return false;
   }
 
   function initOwnerConfirm() {
@@ -11276,6 +11351,7 @@
   }
 
   wireConfirmView();
+  applyShareRoleFromUrl();
   initOwnerConfirm();
   initConfirmFromUrl();
 
@@ -11562,6 +11638,7 @@
       packConfirmPayload: packConfirmPayload,
       unpackConfirmState: unpackConfirmState,
       syncShareRoleUI: syncShareRoleUI,
+      applyShareRoleFromUrl: applyShareRoleFromUrl,
       applyConfirmRoleUI: applyConfirmRoleUI,
       confirmPlanLabel: confirmPlanLabel,
       encodeConfirmPayload: encodeConfirmPayload,
