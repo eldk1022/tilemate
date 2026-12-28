@@ -359,7 +359,7 @@
   .detail-chip-bar[data-space="bath"] .detail-chip[data-dc="jendai"] { grid-column: span 2; }
   .detail-chip-bar[data-space="bath"] .detail-chip[data-dc="part"],
   .detail-chip-bar[data-space="bath"] .detail-chip[data-dc="toilet"] { grid-column: span 3; }
-  .detail-chip-bar[data-space="entrance"] { grid-template-columns: 1fr; }
+  .detail-chip-bar[data-space="entrance"] { grid-template-columns: repeat(3, minmax(0, 1fr)); }
   .detail-chip { min-height: 32px; height: 32px; padding: 0 5px; border-radius: 8px; border: 1px solid var(--line); background: var(--surface-sub); color: var(--ink); font-family: var(--font); font-size: 12px; font-weight: 700; cursor: pointer; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
   .detail-chip.active { background: var(--accent-bg); border-color: var(--accent); color: #7c4713; font-weight: 800; }
   .detail-panel-wrap { display: flex; flex-direction: column; gap: 6px; min-width: 0; }
@@ -745,7 +745,9 @@
               <button type="button" class="detail-chip" data-dc="ktall" data-dc-sp="kitchen" aria-pressed="false" style="display:none;">키큰장·날개벽</button>
               <button type="button" class="detail-chip" data-dc="window" data-dc-sp="kitchen" aria-pressed="false" style="display:none;">창문</button>
               <button type="button" class="detail-chip" data-dc="pillar" data-dc-sp="kitchen" aria-pressed="false" style="display:none;">기둥</button>
+              <button type="button" class="detail-chip" data-dc="egrout" data-dc-sp="entrance" aria-pressed="false" style="display:none;">메지라인</button>
               <button type="button" class="detail-chip" data-dc="estruct" data-dc-sp="entrance" aria-pressed="false" style="display:none;">벽·구조</button>
+              <button type="button" class="detail-chip" data-dc="ebase" data-dc-sp="entrance" aria-pressed="false" style="display:none;">걸레받이</button>
             </div>
 
             <div class="detail-panel-wrap" id="detailPanelWrap">
@@ -1151,7 +1153,10 @@
 
               <!-- 현관: 벽 · 구조 (현관 4종 · 좌우 반전 · 가로/깊이 · 띄움/걸레받이/디딤석) -->
               <div class="inline-panel detail-panel" id="entranceStructPanel" data-dp-panel="estruct" style="display:none;">
-                <div class="inline-panel-title">현관 벽 · 구조</div>
+                <div class="inline-panel-title" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <span>현관 벽 · 구조</span>
+                  <button type="button" class="mini-btn grout-reset-btn" id="btnEntranceResetAll" aria-label="현관 치수·구조·디딤석·현관문 돌출·중간 게이트·중문 보·신발장을 기본값으로 전체 초기화">↺ 전체 초기화</button>
+                </div>
           <div class="sec-title" style="display:none; justify-content:space-between; align-items:center;">
             <span>현관 구조 (핵심 4종)</span>
             <button type="button" class="mini-btn" id="btnEMirror">⇄ 좌우 반전</button>
@@ -1163,12 +1168,18 @@
             <button type="button" class="seg-btn" data-el="step">단차·디딤석 분리형</button>
           </div>
           <div class="intf-note" id="entranceStructBarHint" style="margin-bottom:6px;">현관 구조와 ↔ 좌우 반전은 도면 바로 아래 <b>현관구조</b> 바에서 바꿀 수 있어요.</div>
-                <div class="sec-title">현관 치수 (mm)</div>
+                <div class="sec-title with-reset">
+                  <span>현관 치수 (mm)</span>
+                  <button type="button" class="mini-btn grout-reset-btn" id="btnEntranceResetDims" aria-label="현관 가로·깊이 치수를 기본값(1400×1800mm)으로 초기화">↺ 초기화</button>
+                </div>
           <div class="row-2">
             <div class="field"><label for="eWidthInput">현관 가로 폭 ↔ (mm)</label><input type="number" id="eWidthInput" value="1400" min="800" max="4000" step="50"></div>
             <div class="field"><label for="eDepthInput">현관 깊이 ↗ (mm)</label><input type="number" id="eDepthInput" value="1800" min="900" max="4500" step="50"></div>
           </div>
-          <div class="sec-title">신발장 띄움 · 걸레받이 · 디딤석</div>
+          <div class="sec-title with-reset">
+            <span>신발장 띄움 · 걸레받이 · 디딤석</span>
+            <button type="button" class="mini-btn grout-reset-btn" id="btnEntranceResetFinish" aria-label="신발장 위치·하부 띄움·걸레받이·디딤석을 기본값으로 초기화">↺ 초기화</button>
+          </div>
           <div class="field">
             <label>신발장 위치</label>
             <div class="seg-grid" id="eShoeGroup" style="grid-template-columns: repeat(4, minmax(0, 1fr));" role="group" aria-label="신발장 위치">
@@ -1185,6 +1196,9 @@
           </div>
           <div class="field-row" id="eFloatHField" style="margin-top:6px;">
             <div class="field"><label for="eFloatHInput">하부 띄움 높이 ↕ (mm)</label><input type="number" id="eFloatHInput" value="200" min="100" max="400" step="20"></div>
+          </div>
+          <div class="field-row" id="eShoeDepthField" style="margin-top:6px;">
+            <div class="field"><label for="eShoeDepthInput">신발장 깊이 ↔ (mm)</label><input type="number" id="eShoeDepthInput" value="360" min="250" max="600" step="10"></div>
           </div>
           <div class="align-row-2" id="eBaseGroup" style="margin-top:8px;">
             <button type="button" class="seg-btn active" data-eb="1">걸레받이 있음</button>
@@ -1206,11 +1220,15 @@
           <div class="field-row" id="eStepHField" style="margin-top:6px;">
             <div class="field"><label for="eStepHInput">단차 높이 ↕ (mm · 밑바닥→디딤석)</label><input type="number" id="eStepHInput" value="80" min="30" max="150" step="10"></div>
           </div>
+          <div class="sec-title with-reset" style="margin-top:8px;">
+            <span>디딤석 좌·우 연장 (mm)</span>
+            <button type="button" class="mini-btn grout-reset-btn" id="btnEntranceResetDidimExt" aria-label="디딤석 좌·우 연장을 0mm로 초기화">↺ 초기화</button>
+          </div>
           <div class="field-row" id="eDidimExtLField" style="margin-top:6px;">
-            <div class="field"><label for="eDidimExtLInput">디딤석 좌측 연장/조정 ↔ (mm · −축소 ~ +밖 연장)</label><input type="number" id="eDidimExtLInput" value="0" min="-400" max="800" step="20"></div>
+            <div class="field"><label for="eDidimExtLInput">디딤석 좌측 연장/조정 ↔ (mm · −축소 ~ +밖 연장)</label><input type="number" id="eDidimExtLInput" value="0" min="-400" max="2000" step="20"></div>
           </div>
           <div class="field-row" id="eDidimExtRField" style="margin-top:6px;">
-            <div class="field"><label for="eDidimExtRInput">디딤석 우측 연장/조정 ↔ (mm · −축소 ~ +밖 연장)</label><input type="number" id="eDidimExtRInput" value="0" min="-400" max="800" step="20"></div>
+            <div class="field"><label for="eDidimExtRInput">디딤석 우측 연장/조정 ↔ (mm · −축소 ~ +밖 연장)</label><input type="number" id="eDidimExtRInput" value="0" min="-400" max="2000" step="20"></div>
           </div>
           <div class="field-row" id="eDidimEndField" style="margin-top:6px;">
             <div class="field"><label>디딤석(중문·거실 경계) 위치</label>
@@ -1221,8 +1239,23 @@
             </div>
           </div>
           <div class="intf-note" id="eStepNote">디딤석은 현관 밑바닥보다 단차 높이만큼 올라온 입체 단차(수직 턱 + 윗면)로 그립니다. 좌·우 연장은 +면 현관 밖으로 늘고 −면 안쪽으로 줄어듭니다(ㄱ자 꺾인 끝은 날개 폭 방향).</div>
+          <div class="field-row" id="eFloorThickField" style="margin-top:6px;">
+            <div class="field">
+              <label for="eFloorThickInput">거실 마루 두께 (mm · 디딤석·중문 경계 참고)</label>
+              <div class="kitchen-inline-row mincut-row">
+                <input type="number" id="eFloorThickInput" value="10" min="0" max="30" step="1">
+                <button type="button" class="mini-btn floorThick-quick" data-ft="8">8</button>
+                <button type="button" class="mini-btn floorThick-quick active" data-ft="10">10</button>
+                <button type="button" class="mini-btn floorThick-quick" data-ft="12">12</button>
+                <button type="button" class="mini-btn floorThick-quick" data-ft="15">15</button>
+              </div>
+            </div>
+          </div>
 
-          <div class="sec-title" style="margin-top:10px;">중문 · 중문 위치 쪽 보 (거실·디딤석 경계)</div>
+          <div class="sec-title with-reset" style="margin-top:10px;">
+            <span>중문 · 중문 위치 쪽 보 (거실·디딤석 경계)</span>
+            <button type="button" class="mini-btn grout-reset-btn" id="btnEntranceResetMidBeam" aria-label="중문 상태·좌우 보·상단 보·돌출을 기본값으로 초기화">↺ 초기화</button>
+          </div>
           <div class="field">
             <label>중문 상태</label>
             <div class="seg-grid" id="eMidDoorGroup" style="grid-template-columns: repeat(2, 1fr);" role="group" aria-label="중문 상태">
@@ -1244,7 +1277,10 @@
           </div>
           <div class="intf-note" id="eMidNote">거실·디딤석 경계(중문 자리)에 적용됩니다. 좌측 보는 평면도 왼쪽(x=0) 기준. 돌출 0이면 평면 벽 마감, 양수면 안쪽(현관 쪽)으로 튀어나온 입체 보로 그립니다.</div>
 
-          <div class="sec-title" style="margin-top:10px;">현관문 폭·위치 · 주변 돌출 (방화문·문틀 벽체)</div>
+          <div class="sec-title with-reset" style="margin-top:10px;">
+            <span>현관문 폭·위치 · 주변 돌출 (방화문·문틀 벽체)</span>
+            <button type="button" class="mini-btn grout-reset-btn" id="btnEntranceResetDoor" aria-label="현관문 폭·위치·주변 돌출을 기본값으로 초기화">↺ 초기화</button>
+          </div>
           <div class="field-row" id="eDoorWField" style="margin-top:6px;">
             <div class="field"><label for="eDoorWInput">현관문 폭 ↔ (mm)</label><input type="number" id="eDoorWInput" value="900" min="400" max="3000" step="10"></div>
           </div>
@@ -1271,7 +1307,10 @@
             <div class="field"><label for="eDoorOutBeamInput">상단 보 내려오는 높이 ↕ (mm)</label><input type="number" id="eDoorOutBeamInput" value="250" min="80" max="900" step="10"></div>
           </div>
 
-          <div class="sec-title" style="margin-top:10px;">중간 게이트 (기둥 + 위쪽 보)</div>
+          <div class="sec-title with-reset" style="margin-top:10px;">
+            <span>중간 게이트 (기둥 + 위쪽 보)</span>
+            <button type="button" class="mini-btn grout-reset-btn" id="btnEntranceResetGate" aria-label="중간 게이트 설정을 기본값(게이트 없음)으로 초기화">↺ 초기화</button>
+          </div>
           <div class="align-row-2" id="eGateGroup">
             <button type="button" class="seg-btn active" data-egt="0" aria-pressed="true">게이트 없음</button>
             <button type="button" class="seg-btn" data-egt="1" aria-pressed="false">게이트 있음</button>
@@ -1305,7 +1344,10 @@
             <div class="field"><label for="eGateBeamInput">보 내려오는 높이 ↕ (mm)</label><input type="number" id="eGateBeamInput" value="320" min="80" max="1000" step="20"></div>
           </div>
 
-          <div class="sec-title" style="margin-top:10px;">ㄱ자 꺾임 연장 (ㄱ자 꺾임형)</div>
+          <div class="sec-title with-reset" style="margin-top:10px;">
+            <span>ㄱ자 꺾임 연장 (ㄱ자 꺾임형)</span>
+            <button type="button" class="mini-btn grout-reset-btn" id="btnEntranceResetLWing" aria-label="ㄱ자 꺾임 연장 치수를 기본값(길이 1200·폭 900mm)으로 초기화">↺ 초기화</button>
+          </div>
           <div class="field-row" id="eLWingLenField" style="margin-top:6px;">
             <div class="field"><label for="eLWingLenInput">꺾인 구간 길이 ↔ (mm)</label><input type="number" id="eLWingLenInput" value="1200" min="300" max="4000" step="50"></div>
           </div>
@@ -1313,6 +1355,55 @@
             <div class="field"><label for="eLWingWInput">꺾인 구간 폭 ↕ (mm)</label><input type="number" id="eLWingWInput" value="900" min="300" max="4000" step="50"></div>
           </div>
           <div class="intf-note" id="eLNote">ㄱ자 꺾임형은 거실 쪽에서 ↔ 좌우 반전에 따라 왼쪽·오른쪽으로 꺾이며, 꺾인 구간까지 바닥 타일 메지선과 바닥 면적이 이어집니다.</div>
+              </div>
+
+              <!-- 현관: 메지라인 (오프셋 탭 — 타일 규격과 분리) -->
+              <div class="inline-panel detail-panel" id="entranceGroutPanel" data-dp-panel="egrout" style="display:none;">
+                <div class="inline-panel-title" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <span>현관 바닥 메지라인</span>
+                  <button type="button" class="mini-btn grout-reset-btn" id="btnEntranceGroutReset" aria-label="현관 바닥 메지라인 출발 기준과 가로·세로 오프셋을 기본값으로 초기화">↺ 초기화</button>
+                </div>
+                <div class="sec-title">출발 기준 (바닥 타일)</div>
+                <div class="seg-grid" id="eStartModeGroup" style="grid-template-columns: repeat(2, minmax(0, 1fr));" role="group" aria-label="현관 바닥 타일 출발 기준">
+                  <button type="button" class="seg-btn active" data-esm="center" aria-pressed="true">대칭(중앙)</button>
+                  <button type="button" class="seg-btn" data-esm="left" aria-pressed="false">왼쪽 벽</button>
+                  <button type="button" class="seg-btn" data-esm="right" aria-pressed="false">오른쪽 벽</button>
+                  <button type="button" class="seg-btn" data-esm="doorFront" aria-pressed="false">현관문 기준(앞→뒤)</button>
+                  <button type="button" class="seg-btn" data-esm="didim" aria-pressed="false">디딤석 기준(뒤→앞)</button>
+                  <button type="button" class="seg-btn" data-esm="doorBeam" aria-pressed="false">현관문 보 기준</button>
+                </div>
+                <div class="intf-note" id="eStartNote"></div>
+                <div class="sec-title" style="margin-top:10px;">미세 오프셋 (mm)</div>
+                <div class="field-row" id="eOffXField" style="margin-top:6px;">
+                  <div class="field"><label for="eOffXInput">가로(좌·우) 오프셋 ↔ (mm · +오른쪽)</label><input type="number" id="eOffXInput" value="0" min="-600" max="600" step="10"></div>
+                </div>
+                <div class="field-row" id="eOffYField" style="margin-top:6px;">
+                  <div class="field"><label for="eOffYInput">세로(앞·뒤) 오프셋 ↕ (mm · +안쪽/뒤로)</label><input type="number" id="eOffYInput" value="0" min="-600" max="600" step="10"></div>
+                </div>
+                <div class="intf-note" id="eGroutCutNote"></div>
+              </div>
+
+              <!-- 현관: 걸레받이 (오프셋 탭 — 붙는 위치·높이·띄움 신발장 연동) -->
+              <div class="inline-panel detail-panel" id="entranceBasePanel" data-dp-panel="ebase" style="display:none;">
+                <div class="inline-panel-title" style="display:flex; justify-content:space-between; align-items:center; gap:8px;">
+                  <span>현관 걸레받이</span>
+                  <button type="button" class="mini-btn grout-reset-btn" id="btnEntranceBaseReset" aria-label="현관 걸레받이 위치·높이·띄움 신발장 연동을 기본값으로 초기화">↺ 초기화</button>
+                </div>
+                <div class="field">
+                  <label>걸레받이 붙는 위치 (옆벽)</label>
+                  <div class="seg-grid" id="eBasePosGroup" style="grid-template-columns: repeat(4, minmax(0, 1fr));" role="group" aria-label="걸레받이 붙는 위치">
+                    <button type="button" class="seg-btn" data-ebp="none" aria-pressed="false">없음</button>
+                    <button type="button" class="seg-btn" data-ebp="left" aria-pressed="false">왼쪽 벽</button>
+                    <button type="button" class="seg-btn active" data-ebp="right" aria-pressed="true">오른쪽 벽</button>
+                    <button type="button" class="seg-btn" data-ebp="both" aria-pressed="false">양쪽 벽</button>
+                  </div>
+                </div>
+                <label class="intf-check" style="margin-top:6px;"><input type="checkbox" id="eBaseDoorCheck" checked><span>현관문 벽 포함</span></label>
+                <div class="field-row" id="eBaseHField2" style="margin-top:6px;">
+                  <div class="field"><label for="eBaseHInput2">걸레받이 높이 ↕ (일반 벽, mm)</label><input type="number" id="eBaseHInput2" value="100" min="40" max="250" step="10"></div>
+                </div>
+                <label class="intf-check" style="margin-top:6px;"><input type="checkbox" id="eBaseShoeMatchCheck" checked><span>띄움 신발장 아래는 띄움 높이에 맞춤</span></label>
+                <div class="intf-note" id="eBaseNote"></div>
               </div>
             </div>
           </div>
@@ -1728,7 +1819,7 @@
     offsetScope: 'front', // 미세 오프셋 바 대상: 'front' | 'left' | 'right' | 'both'(좌·우 동시)
     shareRole: 'team', // 공유 링크 보내는 주체: 'team' 시공팀→실장님 | 'director' 실장님→타일메이트
     kitchen: { layout: 'L', width: 3000, depth: 1800, sideLen: 1800, leftLen: 1800, rightLen: 1800, height: 2300, midwayH: 600, botGap: 0, upperMode: 'midway', noneHeightMode: 'full', upperCab: true, windowOn: true, windowW: 900, windowH: 600, windowX: 0, windowBottom: 115, align: 'center', mirror: false, tallSide: 'none', tallW: 900, wingSide: 'none', wingW: 200, wingLeftW: 200, wingRightW: 200, pillarTile: false },
-    entrance: { layout: 'corridor', width: 1400, depth: 1800, height: 2300, cabFloat: true, cabFloatH: 200, baseboardOn: true, baseboardH: 100, didimOn: true, didimW: 300, didimExtL: 0, didimExtR: 0, didimEnd: 'straight', align: 'center', mirror: false, stepH: 80, stepD: 300, doorOut: false, doorOutD: 150, doorOutW: 220, doorW: 900, doorOffset: 0, doorAuto: true, doorOutWL: 220, doorOutWR: 220, doorOutBeamH: 250, gateOn: false, gatePos: 900, gateW: 130, gateD: 320, gateBeamH: 320, gateMode: 'both', gateWL: 130, gateWR: 130, gateOff: 0, lWingLen: 1200, lWingW: 900, viewDir: 'toDoor', midDoorOn: true, midBeamWL: 180, midBeamWR: 180, midBeamH: 180, midBeamD: 0, shoePos: 'left' },
+    entrance: { layout: 'corridor', width: 1400, depth: 1800, height: 2300, cabFloat: true, cabFloatH: 200, baseboardOn: true, baseboardH: 100, didimOn: true, didimW: 300, didimExtL: 0, didimExtR: 0, didimEnd: 'straight', align: 'center', mirror: false, stepH: 80, stepD: 300, doorOut: true, doorOutD: 150, doorOutW: 220, doorW: 900, doorOffset: 0, doorAuto: true, doorOutWL: 220, doorOutWR: 220, doorOutBeamH: 250, gateOn: false, gatePos: 900, gateW: 130, gateD: 320, gateBeamH: 320, gateMode: 'both', gateWL: 130, gateWR: 130, gateOff: 0, lWingLen: 1200, lWingW: 900, viewDir: 'toDoor', midDoorOn: true, midBeamWL: 180, midBeamWR: 180, midBeamH: 180, midBeamD: 0, shoePos: 'left', shoeDepth: 360, eOffX: 0, eOffY: 0, baseboardPos: 'right', baseboardDoor: true, baseboardShoeMatch: true, floorThick: 10 },
     tileW: 600, tileH: 600,
     wallW: 2200, jendaiToCeil: 1200, wallH: 2300, leftDepth: 1500, rightDepth: 1500,
     roomType: 'basic', mirror: false, pillarDepth: 450, pillarDepthSplit: true,
@@ -1894,11 +1985,11 @@
     // 단차·디딤석: 단차 높이(stepH) · 단차형 디딤석 깊이(stepD) · 좌우 연장(음수=안쪽 축소)
     en.stepH = kNum(en.stepH, 80, 30, 150);
     en.stepD = kNum(en.stepD, 300, 150, 1200);
-    en.didimExtL = kNum(en.didimExtL, 0, -400, 800);
-    en.didimExtR = kNum(en.didimExtR, 0, -400, 800);
+    en.didimExtL = kNum(en.didimExtL, 0, -400, 2000);
+    en.didimExtR = kNum(en.didimExtR, 0, -400, 2000);
     en.didimEnd = en.didimEnd === 'wing' ? 'wing' : 'straight';
-    // 현관문 주변 돌출(방화문/문틀 벽체)
-    en.doorOut = !!en.doorOut;
+    // 현관문 주변 돌출(방화문/문틀 벽체) — 기본값은 '있음'
+    en.doorOut = (en.doorOut === undefined || en.doorOut === null) ? true : !!en.doorOut;
     en.doorOutD = kNum(en.doorOutD, 150, 50, 500);
     const legacyDoorOutW = kNum(en.doorOutW, 220, 60, 700);
     en.doorOutW = legacyDoorOutW; // 구 링크·이전 저장값 호환
@@ -1937,7 +2028,34 @@
     if (en.shoePos !== 'none' && en.shoePos !== 'left' && en.shoePos !== 'right' && en.shoePos !== 'both') {
       en.shoePos = (en.layout === 'both_cab') ? 'both' : (en.mirror ? 'right' : 'left');
     }
+    en.shoeDepth = kNum(en.shoeDepth, 360, 250, 600); // 신발장 깊이(mm)
+    // 바닥 타일 출발 기준(확장: 현관문 기준·디딤석 기준·현관문 보 기준) + 가로/세로 미세 오프셋(mm)
+    en.align = ENTRANCE_START_MODES.indexOf(en.align) >= 0 ? en.align : 'center';
+    en.eOffX = kNum(en.eOffX, 0, -600, 600);
+    en.eOffY = kNum(en.eOffY, 0, -600, 600);
+    // 거실 마루 두께 참고(mm, 도면 표기·메모용)
+    en.floorThick = kNum(en.floorThick, 10, 0, 30);
+    // 걸레받이: 붙는 위치(없음/왼쪽/오른쪽/양쪽) + 현관문 벽 포함 + 띄움 신발장 아래 높이 맞춤
+    en.baseboardOn = !!en.baseboardOn;
+    const bpOk = (en.baseboardPos === 'none' || en.baseboardPos === 'left' || en.baseboardPos === 'right' || en.baseboardPos === 'both');
+    if (!bpOk) en.baseboardPos = recommendedBaseboardPos(en.shoePos);
+    en.baseboardDoor = (en.baseboardDoor === undefined || en.baseboardDoor === null) ? true : !!en.baseboardDoor;
+    en.baseboardShoeMatch = (en.baseboardShoeMatch === undefined || en.baseboardShoeMatch === null) ? true : !!en.baseboardShoeMatch;
+    if (!en.baseboardOn) { en.baseboardPos = 'none'; en.baseboardDoor = false; } // 구 링크·기존 '걸레받이 없음'은 전체 OFF
     return en;
+  }
+  const ENTRANCE_START_MODES = ['center', 'left', 'right', 'doorFront', 'didim', 'doorBeam'];
+  function recommendedBaseboardPos(shoePos) {
+    if (shoePos === 'left') return 'right';
+    if (shoePos === 'right') return 'left';
+    if (shoePos === 'both') return 'none';
+    return 'both'; // 신발장 없음 → 양쪽 벽
+  }
+  function entranceAlignLabel(mode) {
+    return ({
+      center: '대칭(중앙)', left: '왼쪽 벽 기준', right: '오른쪽 벽 기준',
+      doorFront: '현관문 기준(앞→뒤)', didim: '디딤석 기준(뒤→앞)', doorBeam: '현관문 보 기준'
+    })[mode] || '대칭(중앙)';
   }
   // 디딤석 좌우 연장값 보정: 좌우를 아무리 줄여도 최소 폭(minW)은 남긴다
   function fitEntranceStepExt(baseW, extL, extR, minW) {
@@ -1982,8 +2100,8 @@
       // 날개 폭(y) 방향으로 연장: 입구 벽(y=0) 밖으로는 넘지 않게 보정
       if (wingLeft) stExtR = Math.min(stExtR, wingY0);
       else stExtL = Math.min(stExtL, wingY0);
-      stExtL = Math.max(-400, Math.min(800, stExtL));
-      stExtR = Math.max(-400, Math.min(800, stExtR));
+      stExtL = Math.max(-400, Math.min(2000, stExtL));
+      stExtR = Math.max(-400, Math.min(2000, stExtR));
     }
     let stepRect = null, stepRiser = null;
     if (hasStep) {
@@ -2050,6 +2168,29 @@
     // 신발장 위치(없음/왼쪽 벽/오른쪽 벽/양쪽 벽) — 왼쪽 벽 = 평면도·현관문 보기 기준 왼쪽(x=0)
     const shoeLeft = en.shoePos === 'left' || en.shoePos === 'both';
     const shoeRight = en.shoePos === 'right' || en.shoePos === 'both';
+    const shoeDepth = Math.max(250, Math.min(600, Number(en.shoeDepth) || 360));
+    // 걸레받이: 선택한 벽 + 현관문 벽 포함 / 띄움 신발장이 있는 벽은 띄움 높이에 맞춤(기본 ON)
+    const bbBase = Math.max(30, Math.min(eH * 0.5, Number(en.baseboardH) || 100));
+    const cabZ0 = en.cabFloat ? Math.max(0, Number(en.cabFloatH) || 200) : 0;
+    const bbShoeMatchOn = en.baseboardShoeMatch !== false && cabZ0 > 0;
+    const bbShoeH = bbShoeMatchOn ? Math.max(bbBase, Math.min(eH * 0.5, cabZ0)) : bbBase;
+    const baseLeft = !!en.baseboardOn && (en.baseboardPos === 'left' || en.baseboardPos === 'both');
+    const baseRight = !!en.baseboardOn && (en.baseboardPos === 'right' || en.baseboardPos === 'both');
+    const baseDoor = !!en.baseboardOn && !!en.baseboardDoor;
+    const bbHL = baseLeft ? (shoeLeft ? bbShoeH : bbBase) : 0;
+    const bbHR = baseRight ? (shoeRight ? bbShoeH : bbBase) : 0;
+    const bbHDoor = baseDoor ? bbBase : 0;
+    const bbYLeft = (isL && wingLeft) ? wingY0 : eD;
+    const bbYRight = (isL && wingRight) ? wingY0 : eD;
+    const bbParts = [];
+    if (baseLeft) bbParts.push({ wall: 'left', len: bbYLeft, h: bbHL });
+    if (baseRight) bbParts.push({ wall: 'right', len: bbYRight, h: bbHR });
+    if (baseDoor) bbParts.push({ wall: 'door', len: eW, h: bbHDoor });
+    if (isL && (baseLeft || baseRight || baseDoor)) bbParts.push({ wall: 'wing', len: 2 * wingLen + wingW, h: bbBase });
+    const baseboardLenMm = bbParts.reduce(function (a, p) { return a + p.len; }, 0);
+    const baseboardAreaM2 = bbParts.reduce(function (a, p) { return a + p.len * p.h / 1000000; }, 0);
+    const bbShoeHActive = Math.max((baseLeft && shoeLeft) ? bbHL : 0, (baseRight && shoeRight) ? bbHR : 0);
+    const baseLabel = !en.baseboardOn ? '걸레받이 없음' : (bbShoeHActive > bbBase + 0.5 ? `걸레받이 ${Math.round(bbBase)} / 신발장 하부 ${Math.round(bbShoeHActive)}` : `걸레받이 ${Math.round(bbBase)}`);
     // 중문(거실·디딤석 경계 벽) 위치: 직진 끝이면 y=eD 벽, 꺾인 끝이면 꺾인 날개 끝단(x=wingEndX) 벽
     const midAtWing = stepAtWing;
     const midSpan = midAtWing ? wingW : eW;
@@ -2065,11 +2206,14 @@
     const midBeam = midAtWing
       ? { at: 'wing', axis: 'y', wallAt: wingEndX, lo: wingY0, hi: eD, openLo: wingY0 + midWL, openHi: eD - midWR, beamL: midWL, beamR: midWR, beamH: midBeamH, beamD: midBeamD, zTop: eH - midBeamH, doorOn: !!en.midDoorOn }
       : { at: 'straight', axis: 'x', wallAt: eD, lo: xMin, hi: xMax, openLo: midWL, openHi: eW - midWR, beamL: midWL, beamR: midWR, beamH: midBeamH, beamD: midBeamD, zTop: eH - midBeamH, doorOn: !!en.midDoorOn };
-    // 걸레받이 길이(양쪽 신발장·신발장 없음은 옆벽 2면, 한쪽만 신발장이면 1면, ㄱ자 연장은 꺾인 벽면 추가)
+    // 걸레받이 길이(선택한 벽 기준: 현관문 벽 + 선택한 옆벽 + ㄱ자 연장 벽면)
     const sideCount = (en.shoePos === 'both' || en.shoePos === 'none') ? 2 : 1;
-    const baseboardLenMm = eW + sideCount * eD + (isL ? 2 * wingLen + wingW : 0);
+    void sideCount;
     return {
-      shoePos: en.shoePos, shoeLeft: shoeLeft, shoeRight: shoeRight,
+      shoePos: en.shoePos, shoeLeft: shoeLeft, shoeRight: shoeRight, shoeDepth: shoeDepth,
+      baseLeft: baseLeft, baseRight: baseRight, baseDoor: baseDoor, bbBase: bbBase, bbHL: bbHL, bbHR: bbHR, bbHDoor: bbHDoor,
+      bbYLeft: bbYLeft, bbYRight: bbYRight, bbShoeH: bbShoeHActive, baseLabel: baseLabel,
+      baseboardAreaM2: baseboardAreaM2, floorThick: en.floorThick, startMode: en.align, eOffX: en.eOffX, eOffY: en.eOffY,
       midDoorOn: !!en.midDoorOn, midAtWing: midAtWing, midBeam: midBeam, midWL: midWL, midWR: midWR, midBeamH: midBeamH, midBeamD: midBeamD,
       eW: eW, eD: eD, eH: eH, en: en, isL: isL, wingLeft: wingLeft, wingRight: wingRight,
       wingLen: wingLen, wingW: wingW, wingY0: wingY0, wingY1: wingY1, wingX0: wingX0, wingX1: wingX1, wingEndX: wingEndX,
@@ -2088,6 +2232,46 @@
       viewDir: en.viewDir === 'toHall' ? 'toHall' : 'toDoor'
     };
   }
+  // 현관 바닥 메지라인(가로 X · 세로 Y)을 mm 좌표로 계산한다.
+  // 출발 기준(en.align) + 미세 오프셋(en.eOffX/eOffY) + 컨펌 시프트(confirmShift) 반영.
+  // 미세 오프셋 규약: +X = 오른쪽, +Y = 안쪽(디딤석·거실 방향)
+  function getEntranceGroutLines(en, g, tileW, tileH, shiftX, shiftY) {
+    const eW = g.eW, eD = g.eD;
+    const tW = Math.max(50, Number(tileW) || 600), tH = Math.max(50, Number(tileH) || 600);
+    const mode = ENTRANCE_START_MODES.indexOf(en.align) >= 0 ? en.align : 'center';
+    const offX = (Number(en.eOffX) || 0) + (Number(shiftX) || 0);
+    const offY = (Number(en.eOffY) || 0) + (Number(shiftY) || 0);
+    function anchorX(baseMm) {
+      const out = [];
+      const ax = Math.max(0, Math.min(eW, baseMm));
+      let mm = ax < 0.5 ? tW : ax; // 기준선(문 열기구 경계)이 0이 아니면 그 선도 메지라인
+      for (; mm < eW - 0.5; mm += tW) { const u = mm / eW; if (u > 0.002 && u < 0.998) out.push({ pos: u, primary: false }); }
+      return out;
+    }
+    let baseX, baseY;
+    if (mode === 'left') baseX = getPositions(eW, tW, 'left');
+    else if (mode === 'right') baseX = getPositions(eW, tW, 'right');
+    else if (mode === 'doorFront' || mode === 'doorBeam') baseX = anchorX(g.doorX0);
+    else baseX = getPositions(eW, tW, 'center'); // center · didim
+    if (mode === 'doorBeam') {
+      const yA = Math.max(0, Math.min(eD, g.dOutD)); // 보 돌출 앞면 (off면 0)
+      baseY = [];
+      let mm = yA < 0.5 ? tH : yA;
+      for (; mm < eD - 0.5; mm += tH) { const u = mm / eD; if (u > 0.002 && u < 0.998) baseY.push({ pos: u, primary: false }); }
+    } else if (mode === 'didim') {
+      const yA = g.hasStep ? (g.stepAtWing ? eD : g.stepEdgeY) : eD; // 디딤석 경계에서 뒤→앞(문 쪽) 온장 출발
+      baseY = [];
+      let mm = yA;
+      for (; mm > 0.5; mm -= tH) { const u = mm / eD; if (u > 0.002 && u < 0.998) baseY.push({ pos: u, primary: false }); }
+    } else {
+      baseY = getPositions(eD, tH, 'top'); // 현관문 벽(y=0) 앞→뒤 온장 출발
+    }
+    const fX = shiftGroutLines(baseX, offX, eW, tW, 1);
+    const fY = shiftGroutLines(baseY, offY, eD, tH, 1);
+    const xMain = fX.map(function (l) { return l.pos * eW; }).sort(function (a, b) { return a - b; });
+    const yMain = fY.map(function (l) { return l.pos * eD; }).sort(function (a, b) { return a - b; });
+    return { xMain: xMain, yMain: yMain };
+  }
   function entranceExtText(l, r) {
     if (!l && !r) return '';
     const f = function (v) { return v > 0 ? '+' + Math.round(v) : String(Math.round(v)); };
@@ -2095,6 +2279,7 @@
   }
   // 현관 구조 옵션 한 줄 요약(메모·비교 요약 공통)
   function entranceExtraSummary(enIn) {
+    const en = normalizeEntranceState(enIn);
     const g = getEntranceGeom(enIn), out = [];
     if (g.isL) out.push(`ㄱ자 꺾임 연장 ${Math.round(g.wingLen)}×${Math.round(g.wingW)}mm(${g.wingLeft ? '좌' : '우'}측 꺾임)`);
     if (g.hasStep) {
@@ -2107,7 +2292,10 @@
     if (g.doorOutOn) out.push(`현관문 주변 돌출 깊이 ${g.dOutD}·${g.doorAuto ? '보 자동맞춤' : '수동 조절'}·좌 날개 ${Math.round(g.dOutWL)}/우 날개 ${Math.round(g.dOutWR)}·상단 보 ${Math.round(g.dOutBeamH)}mm`);
     if (g.gateOn) out.push(`중간 게이트(${g.gateModeLabel}) 위치 ${Math.round(g.gateY0)}·좌 기둥 ${Math.round(g.gateWL)}/우 기둥 ${Math.round(g.gateWR)}·돌출 ${Math.round(g.gateY1 - g.gateY0)}·보 내려오는 높이 ${g.gateBeamH}mm`);
     out.push(`중문 ${g.midDoorOn ? '있음' : '없음(오픈)'}·좌 보 ${Math.round(g.midBeam.beamL)}/우 보 ${Math.round(g.midBeam.beamR)}·상단 보 ${Math.round(g.midBeam.beamH)}·돌출 ${Math.round(g.midBeam.beamD)}mm(${g.midAtWing ? '꺾인 끝 경계' : '직진 끝 경계'})`);
-    out.push(`신발장 위치 ${{ none: '없음', left: '왼쪽 벽', right: '오른쪽 벽', both: '양쪽 벽' }[g.shoePos] || '왼쪽 벽'}`);
+    out.push(`신발장 위치 ${{ none: '없음', left: '왼쪽 벽', right: '오른쪽 벽', both: '양쪽 벽' }[g.shoePos] || '왼쪽 벽'} · 깊이 ${Math.round(g.shoeDepth)}mm`);
+    out.push(`걸레받이 ${{ none: '없음', left: '왼쪽 벽', right: '오른쪽 벽', both: '양쪽 벽' }[en.baseboardPos] || '없음'}${g.baseDoor ? '+현관문 벽' : ''} · 일반 ${Math.round(g.bbBase)}mm${g.bbShoeH > g.bbBase + 0.5 ? ` · 띄움 신발장 하부 ${Math.round(g.bbShoeH)}mm` : ''}`);
+    out.push(`바닥 메지 ${entranceAlignLabel(en.align)}${en.eOffX ? ` · 가로 ${en.eOffX > 0 ? '+' : ''}${Math.round(en.eOffX)}mm` : ''}${en.eOffY ? ` · 세로 ${en.eOffY > 0 ? '+' : ''}${Math.round(en.eOffY)}mm` : ''}`);
+    out.push(`거실 마루 두께 ${Math.round(en.floorThick)}mm`);
     out.push(`시점 ${g.viewDir === 'toHall' ? '거실(디딤석) 쪽 보기' : '현관문 쪽 보기'}`);
     return out.join(' · ');
   }
@@ -2552,7 +2740,12 @@
       { title: '주방 콘센트', chips: KITCHEN_OUTLET_STATES.slice(), kind: 'kitchenOutlet' }
     ],
     entrance: [
-      { title: '메지 색상', chips: [], kind: 'groutColor' }
+      { title: '메지 색상', chips: [], kind: 'groutColor' },
+      { title: '철거 / 덧방 여부', chips: ['철거 후 시공', '덧방 시공', '기존 타일 유지'] },
+      { title: '디딤석 · 거실 마루 레벨', chips: ['단차 유지', '거실 마루와 1:1 수평'] },
+      { title: '띄움 신발장 하부 마감', chips: ['하부 타일 마감', '걸레받이 마감', '간접조명 배선'] },
+      { title: '현관문 보 · 중문 보 마감', chips: ['타일 마감', '별도 도장', '필름 마감'] },
+      { title: '인접 공간 줄눈 연결', chips: ['인접 공간과 메지 맞춤', '별도 분리'] }
     ]
   };
   // 제거된 협의 항목(코너 마감) — 예전 저장값·구 컨펌 링크에 남아 있어도 목록에서 걸러낸다
@@ -2740,7 +2933,7 @@
     }
     if (sp === 'entrance') {
       const en = normalizeEntranceState(state.entrance || {});
-      return `공간 ${en.width}×${en.depth}×H${en.height || 2300} / 타일 ${state.tileW}×${state.tileH}`;
+      return `공간 ${en.width}×${en.depth}×H${en.height || 2300} / 타일 ${state.tileW}×${state.tileH} / 거실 마루 두께 ${Math.round(en.floorThick)}mm`;
     }
     const dTxt = state.leftDepth === state.rightDepth ? String(state.leftDepth) : (state.leftDepth + '~' + state.rightDepth);
     return `공간 ${state.wallW}×${dTxt}×H${state.wallH} / 타일 ${state.tileW}×${state.tileH}`;
@@ -3021,9 +3214,10 @@
     if (state.spaceType === 'entrance') {
       const en = normalizeEntranceState(state.entrance);
       const el = entranceLayoutLabel(en.layout);
-      const ea = { center: '중앙 대칭', left: '현관문 쪽 온장 출발', right: '디딤석/앞쪽 온장 출발' }[en.align] || '중앙 대칭';
+      const egLine = getEntranceGeom(en);
+      const ea = `${entranceAlignLabel(en.align)}${en.eOffX ? ` (가로 ${en.eOffX > 0 ? '+' : ''}${Math.round(en.eOffX)}mm)` : ''}${en.eOffY ? ` (세로 ${en.eOffY > 0 ? '+' : ''}${Math.round(en.eOffY)}mm)` : ''}`;
       const consultLine = getConsultSummaryNotes('entrance').length ? `\n[협의] ${getConsultSummaryNotes('entrance').join(' / ')}` : '';
-      return `[현관 시공] 타일 ${state.tileW}×${state.tileH} | ${el}${en.mirror ? '(좌우반전)' : ''} · ${en.width}×${en.depth}mm\n[구성·기준] ${en.cabFloat ? `하부 띄움 ${en.cabFloatH}mm` : '바닥 밀착'} · ${en.baseboardOn ? `걸레받이 ${en.baseboardH}mm` : '걸레받이 없음'} · ${getEntranceGeom(en).hasStep ? `디딤석 폭 ${Math.round(getEntranceGeom(en).stepW)}mm` : '디딤석 없음'} · ${ea}\n[현관 구조] ${entranceExtraSummary(en)}${consultLine}\n${buildMaterialSummary()}`;
+      return `[현관 시공] 타일 ${state.tileW}×${state.tileH} | ${el}${en.mirror ? '(좌우반전)' : ''} · ${en.width}×${en.depth}mm\n[구성·기준] ${en.cabFloat ? `하부 띄움 ${en.cabFloatH}mm` : '바닥 밀착'} · ${egLine.baseLabel} · ${egLine.hasStep ? `디딤석 폭 ${Math.round(egLine.stepW)}mm` : '디딤석 없음'} · 거실 마루 두께 ${Math.round(en.floorThick)}mm · ${ea}\n[현관 구조] ${entranceExtraSummary(en)}${consultLine}\n${buildMaterialSummary()}`;
     }
     const fCfg = state.wallAlign.front, lCfg = state.wallAlign.left, rCfg = state.wallAlign.right;
     const fCuts = getCutSizes(state.wallW, state.tileW, fCfg.hAlign, fCfg.startTileMm, (state.partKind !== 'none' || state.roomType === 'pillar') ? getBathFrontSplitMm() : null, getWallOffsetShift('front'));
@@ -3253,9 +3447,8 @@
       // 단차 디딤석: 수직 턱 면(현관 바닥보다 올라온 단차 높이만큼의 앞면)도 같은 타일로 마감한다
       if (eg.hasStep) parts.push({ label: eg.stepAtWing ? '디딤석 단차 턱면(수직 · 꺾인 끝)' : '디딤석 단차 턱면(수직)', m2: (eg.stepW * eg.stepH) / 1000000 });
       if (eg.hasStep && eg.stepExtraM2 > 0.005) parts.push({ label: '디딤석 상판(현관 밖 연장분)', m2: eg.stepExtraM2 });
-      if (en.baseboardOn) {
-        const bh = en.baseboardH || 100;
-        parts.push({ label: '걸레받이', m2: eg.baseboardLenMm * bh / 1000000 });
+      if (eg.baseboardAreaM2 > 0.0001) {
+        parts.push({ label: eg.bbShoeH > eg.bbBase + 0.5 ? `걸레받이(일반 ${Math.round(eg.bbBase)} / 신발장 하부 ${Math.round(eg.bbShoeH)}mm)` : '걸레받이', m2: eg.baseboardAreaM2 });
       }
     } else {
       const wallH = state.wallH;
@@ -4800,10 +4993,10 @@
     }
 
     // ---- 메지 라인(mm) ----
-    const fX = shiftGroutLines(getPositions(eW, tileW, en.align), confirmShift ? confirmShift.x : 0, eW, tileW, 1);
-    const fY = shiftGroutLines(getPositions(eD, tileH, 'top'), confirmShift ? confirmShift.y : 0, eD, tileH, -1);
-    const xMain = fX.map(function (l) { return l.pos * eW; }).sort(function (a, b) { return a - b; });
-    const yMain = fY.map(function (l) { return l.pos * eD; }).sort(function (a, b) { return a - b; });
+    // 현관 바닥 메지라인: 출발 기준(en.align) + 가로/세로 미세 오프셋(eOffX/eOffY) + 컨펌 시프트
+    const eGroutLines = getEntranceGroutLines(en, g, tileW, tileH, confirmShift ? confirmShift.x : 0, confirmShift ? confirmShift.y : 0);
+    const xMain = eGroutLines.xMain;
+    const yMain = eGroutLines.yMain;
     const xWing = [];
     if (g.isL) {
       if (g.wingLeft) { let x = (xMain.length ? xMain[0] : eW / 2) - tileW; while (x > g.wingX0 + 1) { xWing.push(x); x -= tileW; } }
@@ -4933,14 +5126,13 @@
     c.stroke(); c.restore();
     wpoly(footprint(0), null, colE, 2.2);
 
-    // ---- 걸레받이 (신발장이 없는 옆벽에만 표시) ----
+    // ---- 걸레받이 (선택한 벽 + 현관문 벽 포함 · 띄움 신발장 아래는 띄움 높이에 맞춤) ----
     if (en.baseboardOn) {
-      const bh = Math.max(30, Math.min(eH * 0.5, Number(en.baseboardH) || 100));
       const bFill = isW ? '#cbd5e1' : '#555b64';
       const bFill2 = isW ? '#aab6c5' : '#41464e';
-      if (!toHall) wpoly([[0, -1, 0], [eW, -1, 0], [eW, -1, bh], [0, -1, bh]], bFill, colE, 1.6);
-      if (!g.shoeLeft) wpoly([[1, 0, 0], [1, yL, 0], [1, yL, bh], [1, 0, bh]], bFill2, colE, 1.4);
-      if (!g.shoeRight) wpoly([[eW - 1, 0, 0], [eW - 1, yR, 0], [eW - 1, yR, bh], [eW - 1, 0, bh]], bFill2, colE, 1.4);
+      if (g.baseDoor && !toHall) wpoly([[0, -1, 0], [eW, -1, 0], [eW, -1, g.bbHDoor], [0, -1, g.bbHDoor]], bFill, colE, 1.6);
+      if (g.baseLeft && g.bbHL > 0) wpoly([[1, 0, 0], [1, yL, 0], [1, yL, g.bbHL], [1, 0, g.bbHL]], bFill2, colE, 1.4);
+      if (g.baseRight && g.bbHR > 0) wpoly([[eW - 1, 0, 0], [eW - 1, yR, 0], [eW - 1, yR, g.bbHR], [eW - 1, 0, g.bbHR]], bFill2, colE, 1.4);
     }
 
     // ---- 신발장 하부 띄움 점선 · 측면/상단 가이드 ----
@@ -4950,7 +5142,7 @@
     if (g.shoeLeft) cabWalls.push(0);
     if (g.shoeRight) cabWalls.push(eW);
     cabWalls.forEach(function (wx0) {
-      const xi = wx0 === 0 ? 1 : eW - 1;
+      const xi = wx0 === 0 ? Math.max(1, Math.min(eW * 0.5, g.shoeDepth)) : Math.min(eW - 1, Math.max(eW * 0.5, eW - g.shoeDepth));
       const lim = wx0 === 0 ? yL : yR;
       const ya = Math.min(lim, 0.05 * eD), yb2 = Math.min(lim, 0.85 * eD);
       if (yb2 > ya + 1) {
@@ -5152,6 +5344,18 @@
       ], 11, colOrange);
     }
 
+    // ---- 거실 마루 두께 참고 표기 (디딤석·중문 경계) ----
+    {
+      const maruY = hasStep ? g.stepEdgeY : eD;
+      const mz = hasStep ? g.stepH : 0;
+      const mp = S(eW * 0.82, maruY, mz);
+      const mp2 = S(eW * 0.18, maruY, mz);
+      placer.place(`마루 두께 ${Math.round(en.floorThick)}mm`, [
+        { x: mp.x, y: mp.y - 14 }, { x: mp.x, y: mp.y + 14 }, { x: mp2.x, y: mp2.y - 14 }, { x: mp2.x, y: mp2.y + 14 },
+        { x: (mp.x + mp2.x) / 2, y: mp.y + 26 }
+      ], 10.5, '#92400e');
+    }
+
     // ---- 현관문 라벨 / 문 주변 돌출 치수 ----
     if (!toHall) {
       const dp = S((g.doorX0 + g.doorX1) / 2, 0, g.doorH);
@@ -5261,12 +5465,15 @@
     }
     // ---- 걸레받이 · 신발장 라벨 ----
     if (en.baseboardOn) {
-      const bhL = en.baseboardH || 100;
-      const bp = toHall ? S(eW - 1, eD * 0.35, bhL * 0.5) : S(eW * 0.3, 0, bhL * 0.5);
-      placer.place(`걸레받이 ${bhL}`, [{ x: bp.x, y: bp.y }, { x: bp.x, y: bp.y + 18 }, { x: bp.x, y: bp.y - 18 }, { x: bp.x + 40, y: bp.y }], 11, '#15803d');
+      let bp = null;
+      if (!toHall && g.baseDoor) bp = S(Math.min(eW * 0.3, Math.max(20, g.doorX0 * 0.5)), 0, g.bbHDoor * 0.5);
+      else if (g.baseRight) bp = S(eW - 1, eD * 0.35, Math.max(20, g.bbHR * 0.5));
+      else if (g.baseLeft) bp = S(1, eD * 0.35, Math.max(20, g.bbHL * 0.5));
+      if (!bp) bp = S(eW * 0.5, eD - 2, 60);
+      placer.place(g.baseLabel, [{ x: bp.x, y: bp.y }, { x: bp.x, y: bp.y + 18 }, { x: bp.x, y: bp.y - 18 }, { x: bp.x + 40, y: bp.y }], 11, '#15803d');
     }
     cabWalls.forEach(function (wx0) {
-      const cabLbl = `신발장(${wx0 === 0 ? '왼쪽 벽' : '오른쪽 벽'}) · ${en.cabFloat ? `하부 띄움 ${cabZ}` : '바닥 밀착'}`;
+      const cabLbl = `신발장(${wx0 === 0 ? '왼쪽 벽' : '오른쪽 벽'}) · ${en.cabFloat ? `하부 띄움 ${cabZ}` : '바닥 밀착'} · 깊이 ${Math.round(g.shoeDepth)}`;
       const cpt = S(wx0 === 0 ? 4 : eW - 4, eD * 0.42, cabZ + 220);
       placer.place(cabLbl, [{ x: cpt.x, y: cpt.y }, { x: cpt.x + (wx0 === 0 ? 30 : -30), y: cpt.y - 18 }, { x: cpt.x + (wx0 === 0 ? 30 : -30), y: cpt.y + 18 }], 10.5, '#0284c7');
     });
@@ -7072,10 +7279,10 @@
     const X = function (mm) { return px0 + ((Math.max(pX0, Math.min(pX1, mm)) - pX0) / pViewW) * pw; };
     const Y = function (mm) { return py0 + ((Math.max(pY0, Math.min(pY1, mm)) - pY0) / pViewH) * ph; };
 
-    const fX = shiftGroutLines(getPositions(eW, tileW, en.align), confirmShift ? confirmShift.x : 0, eW, tileW, 1);
-    const fY = shiftGroutLines(getPositions(eD, tileH, 'top'), confirmShift ? confirmShift.y : 0, eD, tileH, -1);
-    const xMain = fX.map(function (l) { return l.pos * eW; }).sort(function (a, b) { return a - b; });
-    const yMain = fY.map(function (l) { return l.pos * eD; }).sort(function (a, b) { return a - b; });
+    // 현관 바닥 메지라인: 출발 기준(en.align) + 가로/세로 미세 오프셋(eOffX/eOffY) + 컨펌 시프트
+    const eGroutLines = getEntranceGroutLines(en, g, tileW, tileH, confirmShift ? confirmShift.x : 0, confirmShift ? confirmShift.y : 0);
+    const xMain = eGroutLines.xMain;
+    const yMain = eGroutLines.yMain;
     const xWing = [];
     if (g.isL) {
       if (g.wingLeft) { let x = (xMain.length ? xMain[0] : eW / 2) - tileW; while (x > g.wingX0 + 1) { xWing.push(x); x -= tileW; } }
@@ -7226,7 +7433,7 @@
     const yRwall = (g.isL && g.wingRight) ? g.wingY0 : eD;
     function drawShoePlan(isR) {
       const lim = isR ? yRwall : yLwall;
-      const bw = Math.min(X(380) - X(0), pw * 0.32);
+      const bw = Math.max(3, Math.min(X(g.shoeDepth) - X(0), pw * 0.55));
       const bx0 = isR ? X(eW) - bw : X(0);
       const by0 = Y(Math.min(0.05 * eD, lim)), by1 = Y(Math.min(0.85 * eD, lim));
       if (by1 - by0 < 8) return;
@@ -7237,11 +7444,16 @@
     if (g.shoeLeft) drawShoePlan(false);
     if (g.shoeRight) drawShoePlan(true);
 
-    // ---- 걸레받이 안내(신발장이 없는 옆벽에만 벽면 점선) ----
+    // ---- 걸레받이 안내(선택한 벽 + 현관문 벽 포함 · 벽면 점선) ----
     if (en.baseboardOn) {
       c.save(); c.strokeStyle = isW ? '#15803d' : '#4ade80'; c.lineWidth = 5; c.setLineDash([2, 4]);
-      if (!g.shoeLeft) { const lx = X(0) + 6; c.beginPath(); c.moveTo(lx, Y(0) + 6); c.lineTo(lx, Y(yLwall) - 6); c.stroke(); }
-      if (!g.shoeRight) { const lx = X(eW) - 6; c.beginPath(); c.moveTo(lx, Y(0) + 6); c.lineTo(lx, Y(yRwall) - 6); c.stroke(); }
+      if (g.baseLeft) { const lx = X(0) + 6; c.beginPath(); c.moveTo(lx, Y(0) + 6); c.lineTo(lx, Y(yLwall) - 6); c.stroke(); }
+      if (g.baseRight) { const lx = X(eW) - 6; c.beginPath(); c.moveTo(lx, Y(0) + 6); c.lineTo(lx, Y(yRwall) - 6); c.stroke(); }
+      if (g.baseDoor) {
+        const ly = Y(0) - 6;
+        c.beginPath(); c.moveTo(X(0) + 6, ly); c.lineTo(X(g.doorX0) - 4, ly);
+        c.moveTo(X(g.doorX1) + 4, ly); c.lineTo(X(eW) - 6, ly); c.stroke();
+      }
       c.restore();
     }
 
@@ -7352,17 +7564,27 @@
     placer.place(`현관문 ${Math.round(doorWmm)}`, [{ x: (ox0 + ox1) / 2, y: Y(0) + 24 }, { x: (ox0 + ox1) / 2, y: Y(0) + 42 }, { x: (ox0 + ox1) / 2, y: Y(0) + 62 }], 11, '#0284c7');
     function labelShoe(isR) {
       const lim = isR ? yRwall : yLwall;
-      const bw = Math.min(X(380) - X(0), pw * 0.32);
+      const bw = Math.max(3, Math.min(X(g.shoeDepth) - X(0), pw * 0.55));
       const bx = isR ? X(eW) - bw / 2 : X(0) + bw / 2;
       const by = (Y(Math.min(0.05 * eD, lim)) + Y(Math.min(0.85 * eD, lim))) / 2;
       placer.place(isR ? '신발장(오른쪽)' : '신발장(왼쪽)', [{ x: bx, y: by - 10 }, { x: bx, y: by + 10 }, { x: bx, y: by - 28 }, { x: bx, y: by + 28 }], 11.5, '#0284c7');
-      placer.place(en.cabFloat ? `띄움 ${cabZ}` : '바닥 밀착', [{ x: bx, y: by + 10 }, { x: bx, y: by + 28 }, { x: bx, y: by - 10 }], 10.5, '#0284c7');
+      placer.place((en.cabFloat ? `띄움 ${cabZ}` : '바닥 밀착') + ` · 깊이 ${Math.round(g.shoeDepth)}`, [{ x: bx, y: by + 10 }, { x: bx, y: by + 28 }, { x: bx, y: by - 10 }], 10.5, '#0284c7');
     }
     if (g.shoeLeft) labelShoe(false);
     if (g.shoeRight) labelShoe(true);
     if (en.baseboardOn) {
-      const bbX = !g.shoeRight ? X(eW) - 62 : X(0) + 62;
-      placer.place(`걸레받이 ${en.baseboardH || 100}`, [{ x: bbX, y: Y(0) + 46 }, { x: bbX, y: Y(0) + 64 }, { x: bbX, y: Y(eD) - 70 }], 10.5, '#15803d');
+      let bbX;
+      if (g.baseRight) bbX = X(eW) - 62;
+      else if (g.baseLeft) bbX = X(0) + 62;
+      else bbX = X(eW * 0.5);
+      placer.place(g.baseLabel, [{ x: bbX, y: Y(0) + 46 }, { x: bbX, y: Y(0) + 64 }, { x: bbX, y: Y(eD) - 70 }, { x: X(eW * 0.5), y: Y(0) - 34 }], 10.5, '#15803d');
+    }
+    {
+      const my = Y(eD);
+      placer.place(`마루 두께 ${Math.round(en.floorThick)}mm`, [
+        { x: X(eW * 0.82), y: my - 14 }, { x: X(eW * 0.82), y: my + 16 },
+        { x: X(eW * 0.18), y: my - 14 }, { x: X(eW * 0.18), y: my + 16 }
+      ], 10.5, '#92400e');
     }
 
     // ===== Dimensions =====
@@ -7456,10 +7678,10 @@
     const fp = makeFacePainter(c, P, colGrout);
     const addFace = fp.addFace, paintLayer = fp.paintLayer;
 
-    const fX = shiftGroutLines(getPositions(eW, tileW, en.align), confirmShift ? confirmShift.x : 0, eW, tileW, 1);
-    const fY = shiftGroutLines(getPositions(eD, tileH, 'top'), confirmShift ? confirmShift.y : 0, eD, tileH, -1);
-    const xMain = fX.map(function (l) { return l.pos * eW; }).sort(function (a, b) { return a - b; });
-    const yMain = fY.map(function (l) { return l.pos * eD; }).sort(function (a, b) { return a - b; });
+    // 현관 바닥 메지라인: 출발 기준(en.align) + 가로/세로 미세 오프셋(eOffX/eOffY) + 컨펌 시프트
+    const eGroutLines = getEntranceGroutLines(en, g, tileW, tileH, confirmShift ? confirmShift.x : 0, confirmShift ? confirmShift.y : 0);
+    const xMain = eGroutLines.xMain;
+    const yMain = eGroutLines.yMain;
     const xWing = [];
     if (g.isL) {
       if (g.wingLeft) { let x = (xMain.length ? xMain[0] : eW / 2) - tileW; while (x > g.wingX0 + 1) { xWing.push(x); x -= tileW; } }
@@ -7623,13 +7845,12 @@
         }
       }
     }
-    // 걸레받이 (신발장이 없는 옆벽에만 표시)
+    // 걸레받이 (선택한 벽 + 현관문 벽 포함 · 띄움 신발장 아래는 띄움 높이에 맞춤)
     if (en.baseboardOn) {
-      const bh = Math.max(40, Number(en.baseboardH) || 100);
       const bf = isW ? '#94a3b8' : '#525760';
-      if (camWY > 0) addFace(structFaces, [[0, -2, 0], [eW, -2, 0], [eW, -2, bh], [0, -2, bh]], { fill: bf, stroke: colEdge, lw: 1.4 });
-      if (!g.shoeLeft && camWX > 0) addFace(structFaces, [[-2, 0, 0], [-2, yL, 0], [-2, yL, bh], [-2, 0, bh]], { fill: bf, stroke: colEdge, lw: 1.4 });
-      if (!g.shoeRight && camWX < eW) addFace(structFaces, [[eW + 2, 0, 0], [eW + 2, yR, 0], [eW + 2, yR, bh], [eW + 2, 0, bh]], { fill: bf, stroke: colEdge, lw: 1.4 });
+      if (g.baseDoor && camWY > 0) addFace(structFaces, [[0, -2, 0], [eW, -2, 0], [eW, -2, g.bbHDoor], [0, -2, g.bbHDoor]], { fill: bf, stroke: colEdge, lw: 1.4 });
+      if (g.baseLeft && g.bbHL > 0 && camWX > 0) addFace(structFaces, [[-2, 0, 0], [-2, yL, 0], [-2, yL, g.bbHL], [-2, 0, g.bbHL]], { fill: bf, stroke: colEdge, lw: 1.4 });
+      if (g.baseRight && g.bbHR > 0 && camWX < eW) addFace(structFaces, [[eW + 2, 0, 0], [eW + 2, yR, 0], [eW + 2, yR, g.bbHR], [eW + 2, 0, g.bbHR]], { fill: bf, stroke: colEdge, lw: 1.4 });
     }
     // 현관문 (문 벽면)
     if (camWY > 0) {
@@ -7644,7 +7865,7 @@
     const cabTop = Math.min(eH, cabZ + 1500);
     function drawCabIso(isR) {
       const lim = isR ? yR : yL;
-      const xs = isR ? eW - 2 : 2;
+      const xs = isR ? Math.max(eW * 0.5, eW - g.shoeDepth) : Math.min(eW * 0.5, g.shoeDepth);
       const y0 = Math.min(0.05 * eD, lim), y1 = Math.min(0.85 * eD, lim);
       if (y1 - y0 < 10) return;
       isoQuad3(c, P, [[xs, y0, cabZ], [xs, y1, cabZ], [xs, y1, cabTop], [xs, y0, cabTop]], isW ? 'rgba(2,132,199,0.10)' : 'rgba(56,189,248,0.10)', isW ? '#0284c7' : '#38bdf8', 2, [7, 5]);
@@ -7686,7 +7907,11 @@
       isoSpot(`현관문 ${Math.round(g.doorW)}`, [(g.doorX0 + g.doorX1) / 2, -4, g.doorH * 0.72], 11, '#0284c7', [[0, -18], [0, 18]]);
       if (g.doorOutOn) isoSpot(`문 주변 돌출 ${Math.round(g.dOutD)} · ${g.doorAuto ? '보 자동맞춤' : '보 수동'} · 좌 ${Math.round(g.dOutWL)}/우 ${Math.round(g.dOutWR)} · 보 ${Math.round(g.dOutBeamH)}`, [Math.max(g.doorX0 - g.dOutWL * 0.5, 0), g.dOutD + 4, Math.min(eH * 0.42, 980)], 10.5, colOrange, [[0, -18], [0, 18]]);
     }
-    if (en.baseboardOn && camWY > 0) isoSpot(`걸레받이 ${en.baseboardH || 100}`, [eW * 0.3, -4, (en.baseboardH || 100) * 0.5], 10.5, '#15803d', [[0, 18], [0, -18]]);
+    if (en.baseboardOn) {
+      if (g.baseDoor && camWY > 0) isoSpot(g.baseLabel, [eW * 0.3, -4, g.bbHDoor * 0.5], 10.5, '#15803d', [[0, 18], [0, -18]]);
+      else if (g.baseRight && camWX < eW && g.bbHR > 0) isoSpot(g.baseLabel, [eW - 4, eD * 0.3, g.bbHR * 0.5], 10.5, '#15803d', [[0, 18], [0, -18]]);
+      else if (g.baseLeft && camWX > 0 && g.bbHL > 0) isoSpot(g.baseLabel, [4, eD * 0.3, g.bbHL * 0.5], 10.5, '#15803d', [[0, 18], [0, -18]]);
+    }
     if (hasStep && g.stepRect) {
       const sr = g.stepRect;
       if (!g.stepAtWing) {
@@ -7705,8 +7930,12 @@
       isoSpot(`디딤석 상판 폭 ${Math.round(g.stepW)}${extTxt ? ' (' + extTxt + ')' : ''}`, [(sr.x0 + sr.x1) / 2, (sr.y0 + sr.y1) / 2, g.stepH + 6], 10.5, colOrange, [[0, -20], [0, 20], [-60, 0], [60, 0]]);
       // 경계 라벨: 직진 끝이면 먼 벽, 꺾인 끝이면 날개 끝단
       if (!g.stepAtWing) isoSpot('중문·거실 경계', [eW * 0.5, eD - 4, Math.min(eH - 120, 2120) * 0.72], 11, '#0284c7', [[0, -18], [0, 18]]);
+      if (!g.stepAtWing) isoSpot(`마루 두께 ${Math.round(en.floorThick)}mm`, [eW * 0.78, g.stepEdgeY - 6, g.stepH + 8], 10.5, '#92400e', [[0, -18], [0, 18], [36, 0], [-36, 0]]);
     } else if (g.isL && !g.stepAtWing) {
       isoSpot('중문·거실 경계', [eW * 0.5, eD - 4, Math.min(eH - 120, 2120) * 0.72], 11, '#0284c7', [[0, -18], [0, 18]]);
+      isoSpot(`마루 두께 ${Math.round(en.floorThick)}mm`, [eW * 0.78, eD - 6, 10], 10.5, '#92400e', [[0, -18], [0, 18], [36, 0], [-36, 0]]);
+    } else if (!g.hasStep) {
+      isoSpot(`마루 두께 ${Math.round(en.floorThick)}mm`, [eW * 0.78, eD - 6, 10], 10.5, '#92400e', [[0, -18], [0, 18], [36, 0], [-36, 0]]);
     }
     if (g.stepAtWing) {
       isoSpot('중문·거실 경계 (꺾인 끝)', [g.wingEndX + (g.wingLeft ? 4 : -4), (g.wingY0 + eD) / 2, Math.min(eH - 120, 2120) * 0.62], 11, '#0284c7', [[0, -18], [0, 18]]);
@@ -7737,8 +7966,8 @@
         isoSpot(midTxtIso, [mb.wallAt + dirL * Math.max(mb.beamD, 4), (mb.openLo + mb.openHi) / 2, Math.max(mb.zTop + 40, 100)], 10.5, '#0284c7', [[0, -18], [0, 18], [g.wingLeft ? -40 : 40, 0], [g.wingLeft ? -70 : 70, -18]]);
       }
     }
-    if (g.shoeLeft && camWX > 0) isoSpot(`신발장(왼쪽 벽) · ${en.cabFloat ? `띄움 ${cabZ}` : '바닥 밀착'}`, [2, eD * 0.45, cabZ + (cabTop - cabZ) * 0.48], 11, '#0284c7', [[26, 0], [0, -18]]);
-    if (g.shoeRight && camWX < eW) isoSpot(`신발장(오른쪽 벽) · ${en.cabFloat ? `띄움 ${cabZ}` : '바닥 밀착'}`, [eW - 2, eD * 0.45, cabZ + (cabTop - cabZ) * 0.48], 11, '#0284c7', [[-26, 0], [0, -18]]);
+    if (g.shoeLeft && camWX > 0) isoSpot(`신발장(왼쪽 벽) · ${en.cabFloat ? `띄움 ${cabZ}` : '바닥 밀착'} · 깊이 ${Math.round(g.shoeDepth)}`, [Math.min(eW * 0.5, g.shoeDepth), eD * 0.45, cabZ + (cabTop - cabZ) * 0.48], 11, '#0284c7', [[26, 0], [0, -18]]);
+    if (g.shoeRight && camWX < eW) isoSpot(`신발장(오른쪽 벽) · ${en.cabFloat ? `띄움 ${cabZ}` : '바닥 밀착'} · 깊이 ${Math.round(g.shoeDepth)}`, [Math.max(eW * 0.5, eW - g.shoeDepth), eD * 0.45, cabZ + (cabTop - cabZ) * 0.48], 11, '#0284c7', [[-26, 0], [0, -18]]);
     isoSpot(`바닥 ${Math.round(eW)}×${Math.round(eD)}${g.isL ? '+' + Math.round(g.wingLen) + '×' + Math.round(g.wingW) : ''}`, [eW * 0.5, eD * 0.4, 8], 11, '#334155', [[0, -18], [0, 18]]);
 
     drawPill(c, title, W / 2, 22, '', '#f4f4f5', 13.5);
@@ -9459,17 +9688,17 @@
   }
 
   // ===== [오프셋] 탭 세부 항목(칩) 스코프 정의 =====
-  const DETAIL_SCOPE_IDS = ['bstruct','dim','jendai','part','toilet','kwall','ktall','window','pillar','estruct'];
-  const DETAIL_SCOPE_LABELS = { bstruct:'구조', dim:'벽 치수', jendai:'젠다이', part:'파티션·욕조', toilet:'도기', kwall:'벽·높이', ktall:'키큰장·날개벽', window:'창문', pillar:'기둥', estruct:'벽·구조' };
-  const DETAIL_SCOPE_PANELS = { bstruct:'bathStructPanel', dim:'bathDimPanel', jendai:'bathJendaiPanel', part:'bathPartPanel', toilet:'bathToiletPanel', kwall:'kitchenWallPanel', ktall:'kitchenTallPanel', window:'kitchenWindowPanel', pillar:'pillarPanel', estruct:'entranceStructPanel' };
-  const SPACE_DETAIL_SCOPES = { bath: ['bstruct','dim','jendai','part','toilet'], kitchen: ['kwall','ktall','window','pillar'], entrance: ['estruct'] };
+  const DETAIL_SCOPE_IDS = ['bstruct','dim','jendai','part','toilet','kwall','ktall','window','pillar','estruct','egrout','ebase'];
+  const DETAIL_SCOPE_LABELS = { bstruct:'구조', dim:'벽 치수', jendai:'젠다이', part:'파티션·욕조', toilet:'도기', kwall:'벽·높이', ktall:'키큰장·날개벽', window:'창문', pillar:'기둥', estruct:'벽·구조', egrout:'메지라인', ebase:'걸레받이' };
+  const DETAIL_SCOPE_PANELS = { bstruct:'bathStructPanel', dim:'bathDimPanel', jendai:'bathJendaiPanel', part:'bathPartPanel', toilet:'bathToiletPanel', kwall:'kitchenWallPanel', ktall:'kitchenTallPanel', window:'kitchenWindowPanel', pillar:'pillarPanel', estruct:'entranceStructPanel', egrout:'entranceGroutPanel', ebase:'entranceBasePanel' };
+  const SPACE_DETAIL_SCOPES = { bath: ['bstruct','dim','jendai','part','toilet'], kitchen: ['kwall','ktall','window','pillar'], entrance: ['egrout','estruct','ebase'] };
   function isDetailScopeId(sc) { return DETAIL_SCOPE_IDS.indexOf(sc) !== -1; }
 
   function syncGroutToolsUI() {
     const bar = document.getElementById('wallOffsetBar');
     if (bar) bar.style.display = (state.spaceType === 'bath' || state.spaceType === 'kitchen') ? '' : 'none';
     const offNote = document.getElementById('offsetEntranceNote');
-    if (offNote) offNote.style.display = (state.spaceType === 'entrance') ? 'block' : 'none';
+    if (offNote) offNote.style.display = 'none'; // 현관은 아래 [메지라인]·[벽·구조]·[걸레받이] 패널에서 직접 조절
     const btnWall = document.getElementById('btnAutoFitWall');
     if (!btnWall) return;
     const M = Math.max(0, parseInt(state.minCutMm, 10) || 0);
@@ -10624,7 +10853,7 @@
     const isDetailNow = isDetailScopeId(state.offsetScope);
     const allowedDetail = SPACE_DETAIL_SCOPES[sp] || [];
     if (sp === 'entrance') {
-      state.offsetScope = 'estruct';
+      state.offsetScope = 'egrout'; // 현관은 [메지라인] 컨트롤이 기본으로 보인다
     } else if (isDetailNow && allowedDetail.indexOf(state.offsetScope) === -1) {
       state.offsetScope = WALL_LABELS[state.activeWallTab] ? state.activeWallTab : 'front';
     } else if (!isDetailNow && state.offsetScope !== 'both' && !WALL_LABELS[state.offsetScope]) {
@@ -10642,7 +10871,7 @@
       });
     }
     document.getElementById('bathGroutBox').style.display = sp === 'bath' ? 'block' : 'none';
-    document.getElementById('keAlignBox').style.display = sp === 'bath' ? 'none' : 'block';
+    document.getElementById('keAlignBox').style.display = sp === 'kitchen' ? 'block' : 'none'; // 현관 바닥 메지라인은 오프셋 탭 [메지라인] 패널로 분리
     const doorBoxEl = document.getElementById('bathDoorBox');
     if (doorBoxEl) doorBoxEl.style.display = sp === 'bath' ? 'block' : 'none';
     const tileTab = document.getElementById('tabTileBtn');
@@ -10673,7 +10902,9 @@
   }
   document.getElementById('spaceTypeBar').addEventListener('click', (e) => {
     const btn = e.target.closest('.seg-btn'); if (!btn) return;
-    state.spaceType = btn.dataset.sp; syncSpaceTypeUI();
+    state.spaceType = btn.dataset.sp;
+    if (state.spaceType === 'entrance') setCtrlTab('offset'); // 현관은 도면 바로 아래 오프셋 탭의 메지라인/벽·구조/걸레받이로 모은다
+    syncSpaceTypeUI();
   });
   // 도면 바로 아래 슬림 구조 바: 구조 칩 + ↔ 좌우 반전
   const planStructChipsEl = document.getElementById('planStructChips');
@@ -11255,6 +11486,7 @@
     const isStep = en.layout === 'step', isL = en.layout === 'L', hasStep = g.hasStep;
     const fh = document.getElementById('eFloatHField'); if (fh) fh.style.display = en.cabFloat ? 'flex' : 'none';
     const bh = document.getElementById('eBaseHField'); if (bh) bh.style.display = en.baseboardOn ? 'flex' : 'none';
+    const bh2 = document.getElementById('eBaseHField2'); if (bh2) bh2.style.display = en.baseboardOn ? 'flex' : 'none';
     // 디딤석: 단차·디딤석형은 항상 단차 디딤석(깊이 stepD + 높이 stepH), 그 외 레이아웃은 didimOn + didimW + 높이 stepH
     const didimGroup = document.getElementById('eDidimGroup'); if (didimGroup) didimGroup.style.display = isStep ? 'none' : '';
     const dw = document.getElementById('eDidimWField'); if (dw) dw.style.display = (!isStep && en.didimOn) ? 'flex' : 'none';
@@ -11313,6 +11545,54 @@
     setInputIfIdle('eMidWRInput', Math.round(en.midBeamWR));
     setInputIfIdle('eMidHInput', Math.round(en.midBeamH));
     setInputIfIdle('eMidDInput', Math.round(en.midBeamD));
+    setInputIfIdle('eShoeDepthInput', Math.round(en.shoeDepth));
+    setInputIfIdle('eFloorThickInput', Math.round(en.floorThick));
+    document.querySelectorAll('.floorThick-quick').forEach(function (b) { b.classList.toggle('active', parseInt(b.dataset.ft, 10) === Math.round(en.floorThick)); });
+    // 현관 바닥 메지라인(오프셋 탭 [메지라인] 패널) 동기화
+    document.querySelectorAll('#eStartModeGroup .seg-btn').forEach(function (b) {
+      const on = b.dataset.esm === en.align; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    setInputIfIdle('eOffXInput', Math.round(en.eOffX));
+    setInputIfIdle('eOffYInput', Math.round(en.eOffY));
+    const startNoteEl = document.getElementById('eStartNote');
+    if (startNoteEl) {
+      const gStart = getEntranceGroutLines(en, g, state.tileW, state.tileH, 0, 0);
+      const eWg = g.eW, eDg = g.eD;
+      const xb = [0].concat(gStart.xMain).concat([eWg]);
+      const yEndMain = (g.hasStep && !g.stepAtWing) ? g.stepEdgeY : eDg;
+      const yIn = gStart.yMain.filter(function (y) { return y > 0.5 && y < yEndMain - 0.5; });
+      const yb = [0].concat(yIn).concat([yEndMain]);
+      const xLeftCut = xb.length > 2 ? Math.round(xb[1]) : Math.round(eWg);
+      const xRightCut = xb.length > 2 ? Math.round(eWg - xb[xb.length - 2]) : Math.round(eWg);
+      const yFrontCut = yb.length > 2 ? Math.round(yb[1]) : Math.round(yEndMain);
+      const yBackCut = yb.length > 2 ? Math.round(yEndMain - yb[yb.length - 2]) : Math.round(yEndMain);
+      startNoteEl.textContent = {
+        center: '가로는 방 중앙 대칭, 세로는 현관문 벽(y=0)에서 앞→뒤로 온장 출발합니다.',
+        left: '가로는 왼쪽 벽(x=0)에서 오른쪽으로 온장 출발, 세로는 현관문 벽에서 앞→뒤로 온장 출발합니다.',
+        right: '가로는 오른쪽 벽(x=현관 폭)에서 왼쪽으로 온장 출발, 세로는 현관문 벽에서 앞→뒤로 온장 출발합니다.',
+        doorFront: '가로는 현관문 개구부 왼쪽 경계에서 오른쪽으로 온장 출발, 세로는 현관문 벽(y=0)에서 앞→뒤로 온장 출발합니다.',
+        didim: '가로는 방 중앙 대칭, 세로는 디딤석 경계에서 뒤→앞(현관문 쪽)으로 온장 출발합니다.',
+        doorBeam: `현관문 보 기준: 가로는 문 보 왼쪽 안쪽 끝선(문 개구부 경계 ${Math.round(g.doorX0)}mm)에서 오른쪽으로, 세로는 보 돌출 앞면(y=${Math.round(g.dOutD)}mm)에서 앞→뒤로 온장 출발합니다.${g.doorOutOn ? '' : ' (문 주변 돌출 없음 → 현관문 벽 y=0 기준)'}`
+      }[en.align] || '';
+      const cutNoteEl = document.getElementById('eGroutCutNote');
+      if (cutNoteEl) cutNoteEl.textContent = `현재 쪽타일 · 가로 좌끝 ${xLeftCut} / 우끝 ${xRightCut}mm · 세로 문쪽 ${yFrontCut} / 디딤석쪽 ${yBackCut}mm`;
+    }
+    // 현관 걸레받이(오프셋 탭 [걸레받이] 패널) 동기화
+    document.querySelectorAll('#eBasePosGroup .seg-btn').forEach(function (b) {
+      const on = b.dataset.ebp === en.baseboardPos; b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const bdck = document.getElementById('eBaseDoorCheck'); if (bdck) bdck.checked = !!en.baseboardDoor;
+    const bsm = document.getElementById('eBaseShoeMatchCheck'); if (bsm) bsm.checked = en.baseboardShoeMatch !== false;
+    setInputIfIdle('eBaseHInput2', Math.round(en.baseboardH));
+    const baseNoteEl = document.getElementById('eBaseNote');
+    if (baseNoteEl) {
+      const posTxt = { none: '없음', left: '왼쪽 벽', right: '오른쪽 벽', both: '양쪽 벽' }[en.baseboardPos] || '없음';
+      const parts = [];
+      if (g.baseLeft) parts.push(`왼쪽 벽 ${Math.round(g.bbHL)}mm${g.shoeLeft && g.bbHL > g.bbBase + 0.5 ? ' (띄움 신발장 하부)' : ''}`);
+      if (g.baseRight) parts.push(`오른쪽 벽 ${Math.round(g.bbHR)}mm${g.shoeRight && g.bbHR > g.bbBase + 0.5 ? ' (띄움 신발장 하부)' : ''}`);
+      if (g.baseDoor) parts.push(`현관문 벽 ${Math.round(g.bbHDoor)}mm`);
+      baseNoteEl.textContent = `걸레받이 위치: ${posTxt} · 일반 높이 ${Math.round(g.bbBase)}mm${en.baseboardShoeMatch !== false ? ' · 띄움 신발장 아래는 띄움 높이에 맞춤 ON' : ' · 띄움 신발장 아래 맞춤 OFF'}` + (parts.length ? ` — ${parts.join(' / ')}` : ' — 현재 붙는 벽 없음');
+    }
   }
   // 현관 구조 프리셋 기본 신발장 위치와 좌우 반전 시 좌↔우 교체
   function defaultEntranceShoePos(layout, mirror) {
@@ -11323,6 +11603,8 @@
     const en = normalizeEntranceState(state.entrance);
     en.layout = normalizeEntranceLayout(layout);
     en.shoePos = defaultEntranceShoePos(en.layout, !!en.mirror);
+    en.baseboardPos = recommendedBaseboardPos(en.shoePos); // 추천값(신발장 없는 벽)으로 세팅, [걸레받이]에서 언제든 변경
+    en.baseboardOn = true;
   }
   function toggleEntranceMirror() {
     const en = normalizeEntranceState(state.entrance);
@@ -11330,6 +11612,8 @@
     en.mirror = !en.mirror;
     if (cur === 'left') en.shoePos = 'right';
     else if (cur === 'right') en.shoePos = 'left';
+    en.baseboardPos = recommendedBaseboardPos(en.shoePos);
+    en.baseboardOn = true;
   }
   document.getElementById('eLayoutGroup').addEventListener('click', (e) => {
     const btn = e.target.closest('.seg-btn'); if (!btn) return;
@@ -11345,6 +11629,8 @@
     const btn = e.target.closest('.seg-btn'); if (!btn) return;
     const v = btn.dataset.esh;
     state.entrance.shoePos = (v === 'none' || v === 'left' || v === 'right' || v === 'both') ? v : 'left';
+    state.entrance.baseboardPos = recommendedBaseboardPos(state.entrance.shoePos);
+    state.entrance.baseboardOn = true;
     redraw();
   });
   [['eMidWLInput', 'midBeamWL', 0, 600], ['eMidWRInput', 'midBeamWR', 0, 600], ['eMidHInput', 'midBeamH', 0, 700], ['eMidDInput', 'midBeamD', 0, 400]].forEach(function (cfg) {
@@ -11365,8 +11651,11 @@
   document.getElementById('eBaseGroup').addEventListener('click', (e) => {
     const btn = e.target.closest('.seg-btn'); if (!btn) return;
     state.entrance.baseboardOn = btn.dataset.eb === '1';
-    document.querySelectorAll('#eBaseGroup .seg-btn').forEach(b => b.classList.toggle('active', b.dataset.eb === btn.dataset.eb));
-    document.getElementById('eBaseHField').style.display = state.entrance.baseboardOn ? 'flex' : 'none';
+    if (!state.entrance.baseboardOn) { state.entrance.baseboardPos = 'none'; state.entrance.baseboardDoor = false; }
+    else {
+      if (state.entrance.baseboardPos === 'none' || !state.entrance.baseboardPos) state.entrance.baseboardPos = recommendedBaseboardPos(state.entrance.shoePos);
+      if (state.entrance.baseboardPos === 'none') state.entrance.baseboardDoor = true;
+    }
     redraw();
   });
   document.getElementById('eDidimGroup').addEventListener('click', (e) => {
@@ -11385,9 +11674,88 @@
   document.getElementById('eDepthInput').addEventListener('input', (e) => { state.entrance.depth = parseInt(e.target.value,10)||1800; redraw(); });
   document.getElementById('eFloatHInput').addEventListener('input', (e) => { state.entrance.cabFloatH = parseInt(e.target.value,10)||200; redraw(); });
   document.getElementById('eBaseHInput').addEventListener('input', (e) => { state.entrance.baseboardH = parseInt(e.target.value,10)||100; redraw(); });
+  document.getElementById('eBaseHInput2').addEventListener('input', (e) => { const v = parseInt(e.target.value, 10); if (!isNaN(v)) { state.entrance.baseboardH = Math.max(40, Math.min(250, v)); redraw(); } });
+  document.getElementById('eShoeDepthInput').addEventListener('input', (e) => { const v = parseInt(e.target.value, 10); if (!isNaN(v)) { state.entrance.shoeDepth = Math.max(250, Math.min(600, v)); redraw(); } });
+  document.getElementById('eFloorThickInput').addEventListener('input', (e) => { const v = parseInt(e.target.value, 10); if (!isNaN(v)) { state.entrance.floorThick = Math.max(0, Math.min(30, v)); redraw(); } });
+  document.querySelectorAll('.floorThick-quick').forEach(function (btn) {
+    btn.addEventListener('click', function () {
+      const v = parseInt(btn.dataset.ft, 10);
+      if (isNaN(v)) return;
+      state.entrance.floorThick = Math.max(0, Math.min(30, v));
+      redraw();
+    });
+  });
   document.getElementById('eDidimWInput').addEventListener('input', (e) => { state.entrance.didimW = parseInt(e.target.value,10)||300; redraw(); });
-  document.getElementById('eDidimExtLInput').addEventListener('input', (e) => { const v = parseInt(e.target.value, 10); if (!isNaN(v)) { state.entrance.didimExtL = Math.max(-400, Math.min(800, v)); redraw(); } });
-  document.getElementById('eDidimExtRInput').addEventListener('input', (e) => { const v = parseInt(e.target.value, 10); if (!isNaN(v)) { state.entrance.didimExtR = Math.max(-400, Math.min(800, v)); redraw(); } });
+  document.getElementById('eDidimExtLInput').addEventListener('input', (e) => { const v = parseInt(e.target.value, 10); if (!isNaN(v)) { state.entrance.didimExtL = Math.max(-400, Math.min(2000, v)); redraw(); } });
+  document.getElementById('eDidimExtRInput').addEventListener('input', (e) => { const v = parseInt(e.target.value, 10); if (!isNaN(v)) { state.entrance.didimExtR = Math.max(-400, Math.min(2000, v)); redraw(); } });
+  // 현관 [메지라인] 패널: 출발 기준(6종) + 가로/세로 미세 오프셋 + ↺ 초기화
+  document.getElementById('eStartModeGroup').addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn'); if (!btn) return;
+    state.entrance.align = ENTRANCE_START_MODES.indexOf(btn.dataset.esm) >= 0 ? btn.dataset.esm : 'center';
+    redraw();
+  });
+  document.getElementById('eOffXInput').addEventListener('input', (e) => { const v = parseInt(e.target.value, 10); if (!isNaN(v)) { state.entrance.eOffX = Math.max(-600, Math.min(600, v)); redraw(); } });
+  document.getElementById('eOffYInput').addEventListener('input', (e) => { const v = parseInt(e.target.value, 10); if (!isNaN(v)) { state.entrance.eOffY = Math.max(-600, Math.min(600, v)); redraw(); } });
+  const btnEntranceGroutReset = document.getElementById('btnEntranceGroutReset');
+  if (btnEntranceGroutReset) btnEntranceGroutReset.addEventListener('click', function () {
+    const en = normalizeEntranceState(state.entrance);
+    en.align = 'center'; en.eOffX = 0; en.eOffY = 0;
+    redraw();
+  });
+  // 현관 [걸레받이] 패널: 붙는 위치 + 현관문 벽 포함 + 높이 + 띄움 신발장 높이 맞춤 + ↺ 초기화
+  document.getElementById('eBasePosGroup').addEventListener('click', (e) => {
+    const btn = e.target.closest('.seg-btn'); if (!btn) return;
+    const v = btn.dataset.ebp;
+    const pos = (v === 'none' || v === 'left' || v === 'right' || v === 'both') ? v : 'none';
+    state.entrance.baseboardPos = pos;
+    state.entrance.baseboardOn = pos !== 'none' || !!state.entrance.baseboardDoor;
+    redraw();
+  });
+  const eBaseDoorCheck = document.getElementById('eBaseDoorCheck');
+  if (eBaseDoorCheck) eBaseDoorCheck.addEventListener('change', function (e) { state.entrance.baseboardDoor = !!e.target.checked; state.entrance.baseboardOn = state.entrance.baseboardPos !== 'none' || !!state.entrance.baseboardDoor; redraw(); });
+  const eBaseShoeMatchCheck = document.getElementById('eBaseShoeMatchCheck');
+  if (eBaseShoeMatchCheck) eBaseShoeMatchCheck.addEventListener('change', function (e) { state.entrance.baseboardShoeMatch = !!e.target.checked; redraw(); });
+  const btnEntranceBaseReset = document.getElementById('btnEntranceBaseReset');
+  if (btnEntranceBaseReset) btnEntranceBaseReset.addEventListener('click', function () {
+    const en = normalizeEntranceState(state.entrance);
+    const pos = recommendedBaseboardPos(en.shoePos);
+    en.baseboardPos = pos; en.baseboardOn = true;
+    en.baseboardDoor = true; en.baseboardH = 100; en.baseboardShoeMatch = true;
+    redraw();
+  });
+  // 현관 패널 '↺ 초기화' — 선택한 섹션만 시작 기본값으로 되돌린다
+  function resetEntranceFields(keys, opts) {
+    const D = SPACE_DEFAULTS.entrance;
+    const en = normalizeEntranceState(state.entrance);
+    keys.forEach(function (k) { en[k] = JSON.parse(JSON.stringify(D[k])); });
+    if (opts && opts.defaultShoe) {
+      en.shoePos = defaultEntranceShoePos(en.layout, !!en.mirror);
+      en.baseboardPos = recommendedBaseboardPos(en.shoePos);
+      en.baseboardOn = true;
+      en.baseboardDoor = true;
+    }
+    normalizeEntranceState(en);
+    redraw();
+  }
+  const ENTRANCE_SECTION_DEFAULTS = {
+    dims: ['width', 'depth'],
+    finish: ['cabFloat', 'cabFloatH', 'baseboardOn', 'baseboardH', 'baseboardPos', 'baseboardDoor', 'baseboardShoeMatch', 'didimOn', 'didimW', 'stepH', 'stepD', 'didimExtL', 'didimExtR', 'didimEnd', 'shoePos', 'shoeDepth', 'floorThick'],
+    didimExt: ['didimExtL', 'didimExtR'],
+    midBeam: ['midDoorOn', 'midBeamWL', 'midBeamWR', 'midBeamH', 'midBeamD'],
+    door: ['doorW', 'doorOffset', 'doorOut', 'doorOutD', 'doorAuto', 'doorOutWL', 'doorOutWR', 'doorOutBeamH', 'doorOutW'],
+    gate: ['gateOn', 'gatePos', 'gateMode', 'gateW', 'gateWL', 'gateWR', 'gateOff', 'gateD', 'gateBeamH'],
+    lwing: ['lWingLen', 'lWingW']
+  };
+  [['btnEntranceResetDims', 'dims'], ['btnEntranceResetFinish', 'finish', { defaultShoe: true }], ['btnEntranceResetDidimExt', 'didimExt'], ['btnEntranceResetMidBeam', 'midBeam'], ['btnEntranceResetDoor', 'door'], ['btnEntranceResetGate', 'gate'], ['btnEntranceResetLWing', 'lwing']].forEach(function (cfg) {
+    const el = document.getElementById(cfg[0]); if (!el) return;
+    el.addEventListener('click', function () { resetEntranceFields(ENTRANCE_SECTION_DEFAULTS[cfg[1]], cfg[2]); });
+  });
+  const btnEntranceResetAll = document.getElementById('btnEntranceResetAll');
+  if (btnEntranceResetAll) btnEntranceResetAll.addEventListener('click', function () {
+    state.entrance = JSON.parse(JSON.stringify(SPACE_DEFAULTS.entrance));
+    normalizeEntranceState(state.entrance);
+    redraw();
+  });
   // 현관 신규 옵션: 단차·디딤석 / 현관문 주변 돌출 / 중간 게이트 / ㄱ자 꺾임 연장
   document.getElementById('eDoorOutGroup').addEventListener('click', (e) => {
     const btn = e.target.closest('.seg-btn'); if (!btn) return;
@@ -11809,10 +12177,11 @@
     if (state.spaceType === 'entrance') {
       const en = normalizeEntranceState(state.entrance);
       const el = entranceLayoutLabel(en.layout);
-      const ea = { center: '중앙 대칭', left: '현관문 쪽 온장 출발', right: '디딤석/앞쪽 온장 출발' }[en.align] || '중앙 대칭';
+      const ea = `${entranceAlignLabel(en.align)}${en.eOffX ? ` (가로 ${en.eOffX > 0 ? '+' : ''}${Math.round(en.eOffX)}mm)` : ''}${en.eOffY ? ` (세로 ${en.eOffY > 0 ? '+' : ''}${Math.round(en.eOffY)}mm)` : ''}`;
+      const egSum = getEntranceGeom(en);
       return [
         `타일 ${state.tileW}×${state.tileH}mm · ${el}${en.mirror ? '(좌우반전)' : ''} · ${en.width}×${en.depth}mm`,
-        `구성 ${en.cabFloat ? `하부 띄움 ${en.cabFloatH}mm` : '바닥 밀착'} · ${en.baseboardOn ? `걸레받이 ${en.baseboardH}mm` : '걸레받이 없음'} · ${getEntranceGeom(en).hasStep ? `디딤석 폭 ${Math.round(getEntranceGeom(en).stepW)}mm` : '디딤석 없음'}`,
+        `구성 ${en.cabFloat ? `하부 띄움 ${en.cabFloatH}mm` : '바닥 밀착'} · ${egSum.baseLabel} · ${egSum.hasStep ? `디딤석 폭 ${Math.round(egSum.stepW)}mm` : '디딤석 없음'} · 거실 마루 두께 ${Math.round(en.floorThick)}mm`,
         `현관 구조 ${entranceExtraSummary(en)}`,
         `메지 ${ea} · 최소 쪽타일 ${state.minCutMm}mm`
       ];
@@ -12344,7 +12713,7 @@
     if (state.spaceType === 'kitchen') {
       s.k = [k.layout, k.width, k.depth, k.height, k.midwayH, k.botGap, k.upperCab ? 1 : 0, k.windowOn ? 1 : 0, k.align, k.mirror ? 1 : 0, k.tallSide || 'none', Math.round(Number(k.tallW) || 900), k.wingSide || 'none', Math.round(Number(k.wingW) || 200), Math.round(k.sideLen), Math.round(k.leftLen), Math.round(k.rightLen), k.upperMode, Math.round(k.windowW), Math.round(k.windowH), Math.round(Number(k.windowX) || 0), k.tallSidePos === 'outer' ? 'outer' : 'corner', k.pillarWall || 'none', Math.round(Number(k.pillarPos) || 0), Math.round(Number(k.pillarW) || 400), Math.round(Number(k.pillarD) || 350), k.noneHeightMode === 'midway' ? 'midway' : 'full', Math.round(k.wingLeftW), Math.round(k.wingRightW), k.pillarTile ? 1 : 0, getKitchenWindowBottomValue(k)];
     } else if (state.spaceType === 'entrance') {
-      s.e = [en.layout, en.width, en.depth, en.cabFloat ? 1 : 0, en.cabFloatH, en.baseboardOn ? 1 : 0, en.baseboardH, en.didimOn ? 1 : 0, en.didimW, en.align, en.mirror ? 1 : 0, en.stepH, en.stepD, en.doorOut ? 1 : 0, en.doorOutD, en.doorOutWL, en.gateOn ? 1 : 0, en.gatePos, en.gateWL, en.gateD, en.gateBeamH, en.lWingLen, en.lWingW, en.viewDir === 'toHall' ? 1 : 0, en.didimExtL, en.didimExtR, en.didimEnd === 'wing' ? 1 : 0, en.doorW, en.doorOffset, en.doorAuto ? 1 : 0, en.doorOutWL, en.doorOutWR, en.doorOutBeamH, en.gateMode, en.gateWL, en.gateWR, en.gateOff, en.midDoorOn ? 1 : 0, Math.round(en.midBeamWL), Math.round(en.midBeamWR), Math.round(en.midBeamH), Math.round(en.midBeamD), en.shoePos];
+      s.e = [en.layout, en.width, en.depth, en.cabFloat ? 1 : 0, en.cabFloatH, en.baseboardOn ? 1 : 0, en.baseboardH, en.didimOn ? 1 : 0, en.didimW, en.align, en.mirror ? 1 : 0, en.stepH, en.stepD, en.doorOut ? 1 : 0, en.doorOutD, en.doorOutWL, en.gateOn ? 1 : 0, en.gatePos, en.gateWL, en.gateD, en.gateBeamH, en.lWingLen, en.lWingW, en.viewDir === 'toHall' ? 1 : 0, en.didimExtL, en.didimExtR, en.didimEnd === 'wing' ? 1 : 0, en.doorW, en.doorOffset, en.doorAuto ? 1 : 0, en.doorOutWL, en.doorOutWR, en.doorOutBeamH, en.gateMode, en.gateWL, en.gateWR, en.gateOff, en.midDoorOn ? 1 : 0, Math.round(en.midBeamWL), Math.round(en.midBeamWR), Math.round(en.midBeamH), Math.round(en.midBeamD), en.shoePos, Math.round(en.eOffX), Math.round(en.eOffY), en.baseboardPos, en.baseboardDoor ? 1 : 0, en.baseboardShoeMatch ? 1 : 0, Math.round(en.shoeDepth), Math.round(en.floorThick)];
     } else {
       s.ww = state.wallW; s.jtc = state.jendaiToCeil || 1200; s.wh = state.wallH;
       s.ld = state.leftDepth; s.rd = state.rightDepth;
@@ -12429,9 +12798,9 @@
       cabFloat: !!e[3], cabFloatH: num(e[4], 200), baseboardOn: !!e[5], baseboardH: num(e[6], 100),
       didimOn: !!e[7], didimW: num(e[8], 300), didimExtL: num(e[24], 0), didimExtR: num(e[25], 0),
       didimEnd: (e[26] === 1 || e[26] === true || e[26] === '1' || e[26] === 'wing') ? 'wing' : 'straight',
-      align: e[9] || 'center', mirror: !!e[10],
+      align: (ENTRANCE_START_MODES.indexOf(e[9]) >= 0) ? e[9] : 'center', mirror: !!e[10],
       stepH: e[11] === undefined || e[11] === null ? 80 : num(e[11], 80), stepD: e[12] === undefined || e[12] === null ? 300 : num(e[12], 300),
-      doorOut: !!(e[13] === 1 || e[13] === true || e[13] === '1'), doorOutD: num(e[14], 150), doorOutW: eLegacyDoorOutW,
+      doorOut: (e[13] === undefined || e[13] === null || e[13] === '') ? true : !!(e[13] === 1 || e[13] === true || e[13] === '1'), doorOutD: num(e[14], 150), doorOutW: eLegacyDoorOutW,
       doorW: (e[27] === undefined || e[27] === null) ? eLegacyDoorW : num(e[27], 900),
       doorOffset: num(e[28], 0),
       doorAuto: (e[29] === undefined || e[29] === null) ? true : !!(e[29] === 1 || e[29] === true || e[29] === '1'),
@@ -12452,7 +12821,15 @@
       midBeamWR: (e[39] === undefined || e[39] === null) ? undefined : num(e[39], 180),
       midBeamH: (e[40] === undefined || e[40] === null) ? undefined : num(e[40], 180),
       midBeamD: (e[41] === undefined || e[41] === null) ? undefined : num(e[41], 0),
-      shoePos: (e[42] === 'none' || e[42] === 'left' || e[42] === 'right' || e[42] === 'both') ? e[42] : undefined
+      shoePos: (e[42] === 'none' || e[42] === 'left' || e[42] === 'right' || e[42] === 'both') ? e[42] : undefined,
+      // 구 링크(e[43..49] 없음)는 normalizeEntranceState 기본값 사용
+      eOffX: (e[43] === undefined || e[43] === null || e[43] === '') ? undefined : num(e[43], 0),
+      eOffY: (e[44] === undefined || e[44] === null || e[44] === '') ? undefined : num(e[44], 0),
+      baseboardPos: (e[45] === 'none' || e[45] === 'left' || e[45] === 'right' || e[45] === 'both') ? e[45] : undefined,
+      baseboardDoor: (e[46] === undefined || e[46] === null || e[46] === '') ? undefined : !!(e[46] === 1 || e[46] === true || e[46] === '1'),
+      baseboardShoeMatch: (e[47] === undefined || e[47] === null || e[47] === '') ? undefined : !!(e[47] === 1 || e[47] === true || e[47] === '1'),
+      shoeDepth: (e[48] === undefined || e[48] === null || e[48] === '') ? undefined : num(e[48], 360),
+      floorThick: (e[49] === undefined || e[49] === null || e[49] === '') ? undefined : num(e[49], 10)
     });
     const pFitOn = s.pfs === undefined ? true : !!s.pfs; // 구 링크(pfs 없음)는 기둥 폭에 샤워장 폭 맞춤 ON
     const swVal = num(s.sw, 750);
@@ -13922,6 +14299,7 @@
       normalizeKitchenState: normalizeKitchenState,
       normalizeEntranceState: normalizeEntranceState,
       getEntranceGeom: getEntranceGeom,
+      getEntranceGroutLines: getEntranceGroutLines,
       entranceExtraSummary: entranceExtraSummary,
       shareOrSavePngBlob: shareOrSavePngBlob,
       kitchenLayoutLabel: kitchenLayoutLabel,
