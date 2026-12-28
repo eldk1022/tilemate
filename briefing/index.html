@@ -933,6 +933,7 @@
             </div>
           </div>
           <div class="face-orient-box mg-orient-box" id="mgBathOrientBox" data-mg-orient="bath" hidden></div>
+          <div class="face-orient-box mg-orient-box" id="mgBathFloorTileBox" style="display:none;"></div>
         </div>
 
         <!-- 3단계 · 가로·깊이·천장 높이 -->
@@ -1576,6 +1577,7 @@
             <button type="button" class="wall-chip" data-wc="left" aria-pressed="false">왼쪽</button>
             <button type="button" class="wall-chip" data-wc="right" aria-pressed="false">오른쪽</button>
             <button type="button" class="wall-chip" data-wc="both" aria-pressed="false">좌·우 동시</button>
+            <button type="button" class="wall-chip" data-wc="floor" aria-pressed="false">바닥</button>
               </div>
           <button type="button" class="mini-btn wall-lock-btn" id="btnWallLockToggle" aria-pressed="false" aria-label="정면 벽 잠금">🔓 잠금</button>
           <span class="offset-val" id="wallOffsetVal">0mm</span>
@@ -1590,6 +1592,12 @@
           <span id="wallOffsetLabel">정면 벽 미세 오프셋 ↔</span>
           <span class="wall-cut-line" id="wallCutSummary">좌끝 0 / 우끝 0mm</span>
         </div>
+              <div id="floorOffsetExtra" style="display:none; margin-top:6px;">
+                <div class="align-row-2" id="offsetFloorDepthGroup" role="group" aria-label="바닥 앞뒤 메지라인 출발">
+                  <button type="button" class="seg-btn active" data-fda="front">정면(도기) 출발</button>
+                  <button type="button" class="seg-btn" data-fda="door">입구(문) 출발</button>
+                </div>
+              </div>
               <div class="wall-lock-banner" id="wallLockBanner" style="display:none;">🔒 고정됨 — 이 벽은 자동 맞추기·전체 변경에도 유지됩니다.</div>
             </div>
 
@@ -2301,6 +2309,21 @@
             <div class="face-orient-chips" id="faceOrientChips" role="group" aria-label="면별 타일 방향"></div>
             <div class="face-orient-note">세로↕는 타일 긴 변이 위아래, 가로↔는 돌려서 붙입니다. 도면에서 면을 톡 눌러도 바뀝니다.</div>
           </div>
+          <!-- 욕실 바닥만 다른 타일 사이즈로 깔 때 (벽과 동일 / 600×600 / 300×300 / 직접 입력) -->
+          <div id="bathFloorTileBox" style="display:none; margin-top:8px; margin-bottom:6px;">
+            <div class="sec-title">바닥 타일 사이즈 (벽과 별도)</div>
+            <div class="seg-grid" id="floorTileModeGroup" style="grid-template-columns: repeat(4, minmax(0, 1fr));" role="group" aria-label="바닥 타일 사이즈">
+              <button type="button" class="seg-btn active" data-ftm="same">벽과 동일</button>
+              <button type="button" class="seg-btn" data-ftm="600">600×600</button>
+              <button type="button" class="seg-btn" data-ftm="300">300×300</button>
+              <button type="button" class="seg-btn" data-ftm="custom">직접 입력</button>
+            </div>
+            <div class="row-2" id="floorTileCustomRow" style="display:none; margin-top:6px;">
+              <div class="field"><label for="floorTileWInput">바닥 가로 ↔ (mm)</label><input type="number" id="floorTileWInput" value="600" min="50" max="2400" step="10"></div>
+              <div class="field"><label for="floorTileHInput">바닥 세로 ↕ (mm)</label><input type="number" id="floorTileHInput" value="600" min="50" max="2400" step="10"></div>
+            </div>
+            <div class="intf-note" id="floorTileNote">바닥만 다른 타일을 깔면 벽 타일·바닥 타일 물량을 따로 계산해요.</div>
+          </div>
         <div id="keAlignBox" style="display:none;">
           <div class="sec-title with-reset">
             <span>메지라인 출발 기준</span>
@@ -2346,6 +2369,26 @@
           <div class="align-row-2" id="matchGroup" style="margin-top:6px;">
             <button type="button" class="seg-btn active" data-m="1">바닥·옆벽 메지 맞춤</button>
             <button type="button" class="seg-btn" data-m="0">벽·바닥 따로</button>
+          </div>
+          <!-- 욕실 바닥 메지선: 정면 벽 메지선 맞춤(좌/우) + 앞뒤 출발·미세 오프셋 -->
+          <div id="bathFloorGroutBox" style="margin-top:10px; border-top:1px dashed var(--line); padding-top:8px;">
+            <div class="sec-title" id="floorGroutAlignTitle">바닥 가로 메지선 ↔ 정면 벽 메지선 맞춤</div>
+            <div class="align-row-2" id="floorGroutAlignGroup" role="group" aria-label="바닥 메지선 맞춤">
+              <button type="button" class="seg-btn" data-fga="left" id="floorGroutAlignLeftBtn">왼쪽 메지선 맞춤</button>
+              <button type="button" class="seg-btn active" data-fga="right" id="floorGroutAlignRightBtn">오른쪽 메지선 맞춤</button>
+            </div>
+            <div class="intf-sub" id="floorGroutAlignNote"></div>
+            <div class="sec-title" style="margin-top:8px;">바닥 앞뒤 메지라인 ↕ (깊이)</div>
+            <div class="align-row-2" id="floorDepthAlignGroup" role="group" aria-label="바닥 앞뒤 메지라인 출발">
+              <button type="button" class="seg-btn active" data-fda="front">정면(도기) 출발</button>
+              <button type="button" class="seg-btn" data-fda="door">입구(문) 출발</button>
+            </div>
+            <div class="field" style="margin-top:6px;">
+              <label for="floorDepthOffsetInput" id="floorDepthOffsetLabel">바닥 앞뒤 미세 오프셋 ↕ (mm · +입구쪽)</label>
+              <input type="number" id="floorDepthOffsetInput" value="0" min="-450" max="450" step="10">
+              <input type="range" id="floorDepthOffsetRange" min="-450" max="450" step="1" value="0" style="width:100%; margin-top:4px;">
+              <div class="intf-sub" id="floorDepthCutsNote"></div>
+            </div>
           </div>
         </div>
 
@@ -2712,6 +2755,12 @@
     bathTubSkirtMode: 'flat', // 욕조+파티션일 때 치마 형태: 'flat' 일자 치마 | 'matchPartition' 파티션 두께 맞춰 돌출
     // 직사각형 타일(tileW !== tileH)일 때만 활성: 면별 타일 방향 'V' 세로(기본) | 'H' 가로(90° 회전)
     faceOrient: { bath: { front: 'V', left: 'V', right: 'V', floor: 'V', part: 'V' }, kitchen: { front: 'V', left: 'V', right: 'V' }, entrance: { floor: 'V', wall: 'V' } },
+    // 욕실 바닥 타일 별도 사이즈: 'same' 벽과 동일 | '600' 600×600 | '300' 300×300 | 'custom' 직접 입력(floorTileW×floorTileH)
+    floorTileMode: 'same', floorTileW: 600, floorTileH: 600,
+    // 욕실 바닥 세로 메지선을 정면 벽 세로 메지선 중 어느 쪽에 맞출지: 'left' 왼쪽 메지선 맞춤 | 'right' 오른쪽 메지선 맞춤
+    floorGroutAlign: 'right',
+    // 욕실 바닥 앞뒤(깊이) 메지선 출발: 'front' 정면(도기) 출발 | 'door' 입구(문) 출발 + 미세 오프셋(mm, + = 입구 쪽)
+    floorDepthAlign: 'front', floorDepthOffset: 0,
     activeWallTab: 'front',
     wallAlign: {
       front: { hAlign: 'right', startTileMm: '' },
@@ -2739,7 +2788,7 @@
   // 기본값 초기화용 스냅숏 — 앱 시작 시점의 기본 치수·구조값을 그대로 보관한다.
   // (페이지에는 저장 상태 복원 코드가 없어 새로고침하면 이 기본값으로 돌아옴)
   const SPACE_DEFAULTS = (function () {
-    const pick = ['tileW', 'tileH', 'wallW', 'jendaiToCeil', 'wallH', 'leftDepth', 'rightDepth', 'roomType', 'mirror', 'pillarDepth', 'pillarDepthSplit', 'pillarFitShower', 'pillarW', 'pillarPos', 'jendaiOn', 'jendaiMode', 'jendaiShape', 'jendaiW', 'jendaiH', 'jendaiDepth', 'jendaiSplitMode', 'jendaiLegMm', 'tubKind', 'partKind', 'partStyle', 'showerW', 'partDepth', 'partThick', 'bathTubSkirtMode', 'wallAlign', 'wallOffset', 'wallLock', 'minCutMm', 'vAlign', 'startVTileMm', 'matchFloor', 'doorPos', 'interference', 'material'];
+    const pick = ['tileW', 'tileH', 'floorTileMode', 'floorTileW', 'floorTileH', 'floorGroutAlign', 'floorDepthAlign', 'floorDepthOffset', 'wallW', 'jendaiToCeil', 'wallH', 'leftDepth', 'rightDepth', 'roomType', 'mirror', 'pillarDepth', 'pillarDepthSplit', 'pillarFitShower', 'pillarW', 'pillarPos', 'jendaiOn', 'jendaiMode', 'jendaiShape', 'jendaiW', 'jendaiH', 'jendaiDepth', 'jendaiSplitMode', 'jendaiLegMm', 'tubKind', 'partKind', 'partStyle', 'showerW', 'partDepth', 'partThick', 'bathTubSkirtMode', 'wallAlign', 'wallOffset', 'wallLock', 'minCutMm', 'vAlign', 'startVTileMm', 'matchFloor', 'doorPos', 'interference', 'material'];
     const o = { bath: {}, kitchen: JSON.parse(JSON.stringify(state.kitchen)), entrance: JSON.parse(JSON.stringify(state.entrance)) };
     pick.forEach(function (k) { o.bath[k] = JSON.parse(JSON.stringify(state[k])); });
     return o;
@@ -2756,26 +2805,58 @@
     const h = Math.max(50, Math.round(Number(state.tileH) || 600));
     return w !== h;
   }
+  // 욕실 바닥 타일 별도 사이즈 — 'same'이면 벽 타일 그대로, 아니면 별도 규격
+  function getBathFloorTileBase() {
+    const m = state.floorTileMode || 'same';
+    if (m === '600') return { w: 600, h: 600 };
+    if (m === '300') return { w: 300, h: 300 };
+    if (m === 'custom') return { w: Math.max(50, Math.round(Number(state.floorTileW) || 600)), h: Math.max(50, Math.round(Number(state.floorTileH) || 600)) };
+    return { w: Math.max(50, Math.round(Number(state.tileW) || 600)), h: Math.max(50, Math.round(Number(state.tileH) || 600)) };
+  }
+  function isBathFloorSeparate() { return !!state.floorTileMode && state.floorTileMode !== 'same'; }
+  function isFloorTileRect() { const b = getBathFloorTileBase(); return b.w !== b.h; }
+  // 욕실 바닥 가로 폭이 정면 벽 타일 가로 폭과 다른지(메지 맞춤이 필요할 때)
+  function isBathFloorWidthDiff() { return Math.abs(faceTileDims('bath', 'front').w - faceTileDims('bath', 'floor').w) > 0.5; }
   function getFaceOrient(space, face) {
+    if (space === 'bath' && face === 'floor') return isFaceRotated('bath', 'floor') ? 'H' : 'V';
     if (!isRectTile()) return 'V';
     const o = state.faceOrient && state.faceOrient[space];
     return (o && o[face] === 'H') ? 'H' : 'V';
   }
-  function isFaceRotated(space, face) { return getFaceOrient(space, face) === 'H'; }
+  function isFaceRotated(space, face) {
+    if (space === 'bath' && face === 'floor') {
+      const b = getBathFloorTileBase();
+      return b.w !== b.h && !!(state.faceOrient && state.faceOrient.bath && state.faceOrient.bath.floor === 'H');
+    }
+    if (!isRectTile()) return false;
+    const o = state.faceOrient && state.faceOrient[space];
+    return !!(o && o[face] === 'H');
+  }
   // 면 방향을 반영한 타일 치수: V(세로) = tileW×tileH, H(가로) = tileH×tileW로 회전
   // w = 면의 가로(벽이면 가로 폭, 바닥이면 정면과 나란한 방향) / h = 면의 세로(벽이면 높이, 바닥이면 깊이)
   function faceTileDims(space, face) {
+    if (space === 'bath' && face === 'floor') {
+      const b = getBathFloorTileBase();
+      return isFaceRotated('bath', 'floor') ? { w: b.h, h: b.w } : { w: b.w, h: b.h };
+    }
     const w = Math.max(50, Number(state.tileW) || 600), h = Math.max(50, Number(state.tileH) || 600);
     return isFaceRotated(space, face) ? { w: h, h: w } : { w: w, h: h };
   }
   function setFaceOrient(space, face, val) {
     if (!state.faceOrient) state.faceOrient = { bath: {}, kitchen: {}, entrance: {} };
     if (!state.faceOrient[space]) state.faceOrient[space] = {};
-    const v = (val === 'H' && isRectTile()) ? 'H' : 'V';
+    const okRect = (space === 'bath' && face === 'floor') ? isFloorTileRect() : isRectTile();
+    const v = (val === 'H' && okRect) ? 'H' : 'V';
     state.faceOrient[space][face] = v;
     return v;
   }
   function toggleFaceOrient(space, face) {
+    if (space === 'bath' && face === 'floor') {
+      if (!isFloorTileRect()) return false;
+      const next = isFaceRotated('bath', 'floor') ? 'V' : 'H';
+      setFaceOrient('bath', 'floor', next);
+      return next;
+    }
     if (!isRectTile()) return false;
     if (!FACE_ORIENT_FACES[space] || FACE_ORIENT_FACES[space].indexOf(face) < 0) return false;
     const next = isFaceRotated(space, face) ? 'V' : 'H';
@@ -2790,12 +2871,22 @@
   }
   function faceOrientSummary(space) {
     const sp = space || state.spaceType;
-    if (!isRectTile()) return '';
+    const sepFloor = sp === 'bath' && isBathFloorSeparate();
+    if (!isRectTile() && !sepFloor) return '';
     const L = FACE_ORIENT_LABELS[sp] || {};
     const out = [];
     (FACE_ORIENT_FACES[sp] || []).forEach(function (f) {
       if (f === 'part' && state.partKind === 'none') return;
       if (sp === 'entrance' && f === 'wall' && !(state.entrance && state.entrance.baseboardOn)) return;
+      if (sp === 'bath' && f === 'floor') {
+        if (sepFloor) {
+          const b = getBathFloorTileBase();
+          const rectF = b.w !== b.h;
+          out.push('바닥 ' + b.w + '×' + b.h + (rectF ? (isFaceRotated('bath', 'floor') ? ' 가로↔' : ' 세로↕') : ' 별도'));
+        } else if (isRectTile()) out.push('바닥' + (isFaceRotated('bath', 'floor') ? ' 가로↔' : ' 세로↕'));
+        return;
+      }
+      if (!isRectTile()) return;
       out.push((L[f] || f) + (isFaceRotated(sp, f) ? ' 가로↔' : ' 세로↕'));
     });
     return out.join(' · ');
@@ -4179,7 +4270,7 @@
     const lCuts = getCutSizes(state.leftDepth, state.tileW, lCfg.hAlign, lCfg.startTileMm, null, getWallOffsetShift('left'));
     const rCuts = getCutSizes(state.rightDepth, state.tileW, rCfg.hAlign, rCfg.startTileMm, null, getWallOffsetShift('right'));
 
-    const tileStr = `타일 ${state.tileW}×${state.tileH}`;
+    const tileStr = bathTileSummaryText();
     const wallStr = `정면 ${state.wallW}(좌끝 ${fCuts.leftMm}/우끝 ${fCuts.rightMm}) · 좌벽 ${state.leftDepth}(앞 ${lCuts.leftMm}/안 ${lCuts.rightMm}) · 우벽 ${state.rightDepth}(안 ${rCuts.leftMm}/앞 ${rCuts.rightMm})`;
     const jendaiShapeTxt = state.jendaiShape === 'L' ? (state.mirror ? 'ㄱ자 ┏형' : 'ㄱ자 ┓형') : '일자';
     let jendaiStr = '젠다이 없음';
@@ -4198,7 +4289,7 @@
     const hMap = { left: '좌측 출발', center: '중앙 대칭', right: '우측 출발', partition: state.roomType === 'pillar' ? '기둥 코너 기준 온장찢기' : '파티션·단낮춤 온장찢기' };
     const vMap = { jendai: '젠다이 레이저 기준', top: '천장 출발', bottom: '바닥 출발' };
     const vCutTxt = state.startVTileMm ? `(${state.startVTileMm}mm)` : '(온장)';
-    const alignStr = `정면 ${hMap[fCfg.hAlign]} / ${vMap[state.vAlign]}${vCutTxt} / ${state.matchFloor ? '바닥·옆벽 메지 맞춤' : '벽·바닥 따로'}`;
+    const alignStr = `정면 ${hMap[fCfg.hAlign]} / ${vMap[state.vAlign]}${vCutTxt} / ${state.matchFloor ? '바닥·옆벽 메지 맞춤' : '벽·바닥 따로'} · ${bathFloorAlignSummaryText()}`;
 
     const cabW = state.partKind === 'none'
       ? Math.max(0, state.wallW - state.showerW)
@@ -4313,6 +4404,92 @@
   }
 
   // ===== 욕실 면별 메지라인 모델 (면별 방향 반영) — 1점 투시·전개도·3D·평면도·물량·간섭이 같은 계산을 쓴다 =====
+  // ===== 욕실 바닥 세로 메지선 — 정면 벽 세로 메지선에 맞춤 (바닥 타일 가로 폭이 정면 벽 타일 가로 폭과 다를 때) =====
+  // 원리: 정면 벽 세로 메지선 F(mm) 중 하나를 기준(anchor)으로 바닥 타일 가로 폭(floorW) 간격의 줄을 만들면
+  //      floorW가 frontW의 정수배일 때 모든 바닥 세로 메지선이 정면 벽 세로 메지선과 일직선으로 만난다.
+  //      (예: front 600 → F=[400,1000,1600], floorW 1200 → 기준 1000이면 {1000} · 기준 400이면 {400,1600})
+  // 후보들의 왼쪽 첫 줄이 작은 쪽 = 'left'(왼쪽 메지선 맞춤), 큰 쪽 = 'right'(오른쪽 메지선 맞춤).
+  // 기본 'right'는 좌우반전 전 [1000]→왼쪽 1000+오른쪽 1200 통판, 좌우반전 후 [1200]→왼쪽 1200 통판+오른쪽 1000 (대칭).
+  function getBathFloorAlignedGrid(frontLines, wallW, floorW, frontW, side) {
+    if (!(floorW > frontW + 0.5)) return null;
+    const m = floorW / frontW;
+    if (Math.abs(m - Math.round(m)) > 1e-6 || Math.round(m) < 2) return null;
+    const F = frontLines.map(function (l) { return l.pos * wallW; }).sort(function (a, b) { return a - b; });
+    if (!F.length) return null;
+    const tol = 1.0;
+    const inF = function (x) { return F.some(function (g) { return Math.abs(g - x) <= tol; }); };
+    const seen = {};
+    const classes = [];
+    F.forEach(function (f) {
+      const cls = [];
+      for (let x = f - floorW; x > 0.5; x -= floorW) cls.push(x);
+      for (let x = f; x < wallW - 0.5; x += floorW) cls.push(x);
+      cls.sort(function (a, b) { return a - b; });
+      if (!cls.length) return;
+      if (!cls.every(inF)) return;
+      const key = cls.map(function (v) { return Math.round(v); }).join(',');
+      if (seen[key]) return;
+      seen[key] = true;
+      classes.push(cls);
+    });
+    if (!classes.length) return null;
+    classes.sort(function (a, b) { return a[0] - b[0]; });
+    const idx = (classes.length > 1 && side !== 'left') ? classes.length - 1 : 0;
+    const cls = classes[idx];
+    return {
+      mm: cls,
+      lines: cls.map(function (x) { return { pos: x / wallW, primary: false }; }),
+      classes: classes.map(function (c) { return c.map(function (v) { return Math.round(v); }); }),
+      chosen: idx, side: side === 'left' ? 'left' : 'right'
+    };
+  }
+  function getBathFloorAlignOptions() {
+    const wallW = Math.max(100, Number(state.wallW) || 2200);
+    const fDim = faceTileDims('bath', 'front'), flDim = faceTileDims('bath', 'floor');
+    if (Math.abs(fDim.w - flDim.w) < 0.5) return { applicable: false, classes: [] };
+    const fCfg = state.wallAlign.front;
+    const splitMm = getBathFrontSplitMm();
+    const vLinesFront = shiftGroutLines(getPositions(wallW, fDim.w, fCfg.hAlign, null, parseFloat(fCfg.startTileMm) || null, splitMm), getWallOffsetShift('front'), wallW, fDim.w, 1);
+    const al = getBathFloorAlignedGrid(vLinesFront, wallW, flDim.w, fDim.w, state.floorGroutAlign === 'left' ? 'left' : 'right');
+    if (!al) return { applicable: false, classes: [] };
+    return { applicable: true, classes: al.classes, chosen: al.chosen, wallW: wallW, floorW: flDim.w, frontW: fDim.w };
+  }
+  // 바닥 가로(좌우) 쪽타일 — 바닥 세로 메지선 배열에서 바로 계산
+  function getBathFloorColCuts(gmArg) {
+    const g = gmArg || getBathGroutModel(false);
+    const wallW = g.wallW;
+    const mm = g.vLinesFloor.map(function (l) { return l.pos * wallW; }).sort(function (a, b) { return a - b; });
+    if (!mm.length) return { leftMm: Math.round(wallW), rightMm: Math.round(wallW) };
+    return { leftMm: Math.round(mm[0]), rightMm: Math.round(wallW - mm[mm.length - 1]) };
+  }
+  // 바닥 앞뒤(깊이) 쪽타일 — 바닥 가로 메지선 배열에서 계산
+  function getBathFloorDepthCuts(gmArg) {
+    const g = gmArg || getBathGroutModel(false);
+    const D = g.D;
+    const mm = g.hLinesFloor.map(function (l) { return l.pos * D; }).sort(function (a, b) { return a - b; });
+    if (!mm.length) return { frontMm: Math.round(D), backMm: Math.round(D) };
+    return { frontMm: Math.round(mm[0]), backMm: Math.round(D - mm[mm.length - 1]) };
+  }
+  // 요약 문구용 — 욕실 타일 규격(바닥 별도 사이즈 포함)
+  function bathTileSummaryText() {
+    if (isBathFloorSeparate()) {
+      const fb = getBathFloorTileBase();
+      return `타일 벽 ${state.tileW}×${state.tileH}mm / 바닥 ${fb.w}×${fb.h}mm`;
+    }
+    return `타일 ${state.tileW}×${state.tileH}mm`;
+  }
+  // 요약 문구용 — 욕실 바닥 메지선 맞춤·앞뒤 출발·오프셋
+  function bathFloorAlignSummaryText() {
+    const gm = getBathGroutModel(false);
+    const bits = [];
+    if (gm.floorAligned && gm.floorAlignGrid) bits.push(`바닥 메지 ${state.floorGroutAlign === 'left' ? '왼쪽' : '오른쪽'} 메지선 맞춤(${gm.floorAlignGrid.mm.join('/')}mm)`);
+    const dc = getBathFloorDepthCuts(gm);
+    bits.push(`바닥 앞뒤 ${state.floorDepthAlign === 'door' ? '입구(문) 출발' : '정면(도기) 출발'} 앞${dc.frontMm}/뒤${dc.backMm}mm`);
+    const fdo = Math.round(Number(state.floorDepthOffset) || 0);
+    if (fdo) bits.push(`바닥 앞뒤 오프셋 ${fdo > 0 ? '+' : ''}${fdo}mm`);
+    return bits.join(' · ');
+  }
+
   function getBathGroutModel(baseMode) {
     const wallW = state.wallW, wallH = state.wallH, leftDepth = state.leftDepth, rightDepth = state.rightDepth;
     const D = Math.max(200, (leftDepth + rightDepth) / 2);
@@ -4339,12 +4516,21 @@
     const vLinesRight = shiftGroutLines(usePdSplit
       ? getPositions(rightDepth, rDim.w, 'partition', null, null, Math.min(rightDepth - 100, state.pillarDepth))
       : getPositions(rightDepth, rDim.w, rCfg.hAlign, null, parseFloat(rCfg.startTileMm) || null), offRight, rightDepth, rDim.w, 1);
-    const hLinesFloor = shiftGroutLines(usePdSplit
+    const depthBase = usePdSplit
       ? getPositions(D, flDim.h, 'partition', null, null, Math.min(D - 100, state.pillarDepth))
-      : getPositions(D, flDim.h, 'top'), shY, D, flDim.h, -1);
-    // 벽·바닥 메지 맞춤: 정면 벽과 바닥의 타일 가로 폭이 같을 때만 그대로 맞춘다 (방향이 다르면 바닥 자체 중앙 배치)
+      : getPositions(D, flDim.h, state.floorDepthAlign === 'door' ? 'bottom' : 'top');
+    const fDepthOff = Math.max(-450, Math.min(450, Math.round(Number(state.floorDepthOffset) || 0)));
+    const hLinesFloor = shiftGroutLines(depthBase, shY - fDepthOff, D, flDim.h, -1);
+    // 벽·바닥 메지 맞춤: 정면 벽과 바닥의 타일 가로 폭이 같으면 그대로 맞추고,
+    // 다르면(별도 바닥 타일 등) 정면 벽 세로 메지선 중 한 줄에 바닥 줄을 맞춘다(왼쪽/오른쪽 메지선 맞춤).
     const floorMatchFront = state.matchFloor && Math.abs(fDim.w - flDim.w) < 0.5;
-    const vLinesFloor = floorMatchFront ? vLinesFront : shiftGroutLines(getPositions(wallW, flDim.w, 'center'), offFront, wallW, flDim.w, 1);
+    let vLinesFloor = null, floorAligned = false, floorAlignGrid = null;
+    if (floorMatchFront) vLinesFloor = vLinesFront;
+    else if (state.matchFloor) {
+      floorAlignGrid = getBathFloorAlignedGrid(vLinesFront, wallW, flDim.w, fDim.w, state.floorGroutAlign === 'left' ? 'left' : 'right');
+      if (floorAlignGrid) { vLinesFloor = floorAlignGrid.lines; floorAligned = true; }
+    }
+    if (!vLinesFloor) vLinesFloor = shiftGroutLines(getPositions(wallW, flDim.w, 'center'), offFront, wallW, flDim.w, 1);
     // 파티션 옆면: 길이(깊이) 방향 = pDim.w, 높이 방향 = pDim.h
     const hLinesPart = shiftGroutLines(getPositions(wallH, pDim.h, vAlignArg, jStartMm, startV), shY, wallH, pDim.h, -1);
     const vLinesPart = shiftGroutLines(getPositions(D, pDim.w, 'top'), shY, D, pDim.w, -1);
@@ -4354,7 +4540,8 @@
       fDim: fDim, lDim: lDim, rDim: rDim, flDim: flDim, pDim: pDim,
       vLinesFront: vLinesFront, hLinesFront: hLinesFront, hLinesLeft: hLinesLeft, hLinesRight: hLinesRight,
       vLinesLeft: vLinesLeft, vLinesRight: vLinesRight, hLinesFloor: hLinesFloor, vLinesFloor: vLinesFloor,
-      hLinesPart: hLinesPart, vLinesPart: vLinesPart, floorMatchFront: floorMatchFront
+      hLinesPart: hLinesPart, vLinesPart: vLinesPart, floorMatchFront: floorMatchFront,
+      floorAligned: floorAligned, floorAlignGrid: floorAlignGrid, floorDepthOffset: fDepthOff
     };
   }
 
@@ -4703,16 +4890,35 @@
     const perBoxRaw = parseInt(mat.perBox, 10);
     const sheetsPerBox = (perBoxRaw > 0) ? Math.min(500, perBoxRaw) : getDefaultSheetsPerBox(state.tileW, state.tileH);
     const areaWithWasteM2 = areaM2 * (1 + wastePct / 100);
-    const sheetsRaw = areaWithWasteM2 / tileAreaM2;
-    const sheets = sheetsRaw > 0 ? Math.ceil(sheetsRaw - 1e-6) : 0;
-    const boxes = sheets > 0 ? Math.ceil(sheets / sheetsPerBox) : 0;
-
     // ---- 접착재(에폭시 본드 · 압착시멘트) 수량: 홈페이지 calc 공식과 동일 ----
     // 바닥 면적(바닥파트)과 벽면분(나머지)을 나눠서 산출한다.
     const floorSqm = parts.reduce((sum, p) => sum + (/바닥/.test(p.label) ? p.m2 : 0), 0);
     const wallSqm = Math.max(0, areaM2 - floorSqm);
-    const wallSheets = wallSqm > 0.01 ? Math.ceil((wallSqm * (1 + wastePct / 100)) / tileAreaM2 - 1e-6) : 0;
-    const wallBoxes = wallSheets > 0 ? Math.ceil(wallSheets / sheetsPerBox) : 0;
+    let sheets, boxes, wallSheets, wallBoxes;
+    let separateFloor = false, floorTileInfo = null, wallTileInfo = null;
+    if (state.spaceType === 'bath' && isBathFloorSeparate()) {
+      // 바닥 타일을 벽과 별도 사이즈로 시공: 벽 타일·바닥 타일을 각각 규격·장수·박스로 따로 계산
+      separateFloor = true;
+      const fb = getBathFloorTileBase();
+      const fArea = getTileAreaM2(fb.w, fb.h);
+      const fPerBox = getDefaultSheetsPerBox(fb.w, fb.h);
+      const wallWithWaste = wallSqm * (1 + wastePct / 100);
+      const floorWithWaste = floorSqm * (1 + wastePct / 100);
+      wallSheets = wallSqm > 0.01 ? Math.ceil(wallWithWaste / tileAreaM2 - 1e-6) : 0;
+      wallBoxes = wallSheets > 0 ? Math.ceil(wallSheets / sheetsPerBox) : 0;
+      const fSheets = floorSqm > 0.01 ? Math.ceil(floorWithWaste / fArea - 1e-6) : 0;
+      const fBoxes = fSheets > 0 ? Math.ceil(fSheets / fPerBox) : 0;
+      sheets = wallSheets + fSheets;
+      boxes = wallBoxes + fBoxes;
+      wallTileInfo = { w: state.tileW, h: state.tileH, areaM2: tileAreaM2, sheetsPerBox: sheetsPerBox, sheets: wallSheets, boxes: wallBoxes, sqm: wallSqm, withWaste: wallWithWaste };
+      floorTileInfo = { w: fb.w, h: fb.h, areaM2: fArea, sheetsPerBox: fPerBox, sheets: fSheets, boxes: fBoxes, sqm: floorSqm, withWaste: floorWithWaste };
+    } else {
+      const sheetsRaw = areaWithWasteM2 / tileAreaM2;
+      sheets = sheetsRaw > 0 ? Math.ceil(sheetsRaw - 1e-6) : 0;
+      boxes = sheets > 0 ? Math.ceil(sheets / sheetsPerBox) : 0;
+      wallSheets = wallSqm > 0.01 ? Math.ceil((wallSqm * (1 + wastePct / 100)) / tileAreaM2 - 1e-6) : 0;
+      wallBoxes = wallSheets > 0 ? Math.ceil(wallSheets / sheetsPerBox) : 0;
+    }
     const adh = (mat.adh === 'epoxy_only' || mat.adh === 'cement_only') ? mat.adh : 'wall_epoxy_floor_cement';
     const trowelMm = (mat.trowel === 10 || mat.trowel === 20) ? mat.trowel : 15;
     const trowelCov = TROWEL_SPEC[trowelMm].cov;
@@ -4732,6 +4938,7 @@
       parts: parts, areaM2: areaM2, wastePct: wastePct, tileAreaM2: tileAreaM2, sheetsPerBox: sheetsPerBox,
       areaWithWasteM2: areaWithWasteM2, sheets: sheets, boxes: boxes, boxM2: sheetsPerBox * tileAreaM2,
       floorSqm: floorSqm, wallSqm: wallSqm, wallSheets: wallSheets, wallBoxes: wallBoxes,
+      separateFloor: separateFloor, floorTile: floorTileInfo, wallTile: wallTileInfo,
       adh: adh, trowelMm: trowelMm, trowelCov: trowelCov, epoxySets: epoxySets, cementBags: cementBags
     };
   }
@@ -4842,15 +5049,24 @@
     const colsRight = usePd
       ? layoutColsCount(rightDepth, gm.rDim.w, 'partition', null, Math.min(rightDepth - 100, state.pillarDepth), offRight)
       : layoutColsCount(rightDepth, gm.rDim.w, rCfg.hAlign, rCfg.startTileMm, null, offRight);
-    const colsFloor = gm.floorMatchFront ? colsFront : layoutColsCount(wallW, gm.flDim.w, 'center', '', null, offFront);
+    const colsFloor = gm.vLinesFloor.length + 1;
     const rowsFront = gm.hLinesFront.length + 1;
     const rowsLeft = gm.hLinesLeft.length + 1;
     const rowsRight = gm.hLinesRight.length + 1;
     const floorRows = gm.hLinesFloor.length + 1;
-    let total = colsFront * rowsFront + colsLeft * rowsLeft + colsRight * rowsRight + colsFloor * floorRows;
+    const floorCount = colsFloor * floorRows;
+    let total = colsFront * rowsFront + colsLeft * rowsLeft + colsRight * rowsRight + floorCount;
     const mat = state.material || {};
     if (mat.doorWallOn !== false) total += colsFront * rowsFront; // 뒷벽(정면 미러 배치)
     return total;
+  }
+  // 욕실 실배치 장수를 벽/바닥으로 나눠서 돌려준다 (바닥 타일 별도 사이즈일 때 표시용)
+  function computeBathLayoutBreakdown() {
+    if (state.spaceType !== 'bath') return null;
+    const gm = getBathGroutModel(false);
+    const total = computeLayoutSheetCount();
+    const floorCount = (gm.vLinesFloor.length + 1) * (gm.hLinesFloor.length + 1);
+    return { total: total, floor: floorCount, wall: Math.max(0, total - floorCount) };
   }
   function usePdSplitForLayout() {
     return state.roomType === 'pillar' && state.pillarDepthSplit;
@@ -4886,6 +5102,10 @@
   function buildMaterialSummary() {
     const t = computeTakeoff();
     const adh = buildAdhSummary(t);
+    if (t.separateFloor && t.wallTile && t.floorTile) {
+      const w = t.wallTile, f = t.floorTile;
+      return `[자재 참고] 시공면적 ${t.areaM2.toFixed(2)}㎡(벽 ${w.sqm.toFixed(2)} + 바닥 ${f.sqm.toFixed(2)}) · 로스 ${t.wastePct}% · 벽 ${w.w}×${w.h} ${w.sheets}장(약 ${w.boxes}박스 · ${w.sheetsPerBox}장/박스) + 바닥 ${f.w}×${f.h} ${f.sheets}장(약 ${f.boxes}박스 · ${f.sheetsPerBox}장/박스)${adh ? ' · ' + adh : ''}`;
+    }
     return `[자재 참고] 시공면적 ${t.areaM2.toFixed(2)}㎡ · 로스 ${t.wastePct}% · ${state.tileW}×${state.tileH} ${t.sheets}장(약 ${t.boxes}박스 · ${t.sheetsPerBox}장/박스)${adh ? ' · ' + adh : ''}`;
   }
 
@@ -7069,7 +7289,8 @@
     const floorFrontCut = hsSorted.length ? Math.round(hsSorted[0].pos * D) : Math.round(D);
     const floorBackCut = hsSorted.length ? Math.round(D - hsSorted[hsSorted.length - 1].pos * D) : Math.round(D);
     drawPill(c, '앞 ' + floorFrontCut + ' / 뒤 ' + floorBackCut, fx0 + 44, floorY1 - 11, 'rgba(24,24,27,0.82)', '#f4f4f5', 10.5);
-    drawPill(c, '좌 ' + cuts.leftMm + ' / 우 ' + cuts.rightMm, fx1 - 46, floorY1 - 11, 'rgba(24,24,27,0.82)', '#f4f4f5', 10.5);
+    const netFloorCuts = getBathFloorColCuts(gm);
+    drawPill(c, '좌 ' + netFloorCuts.leftMm + ' / 우 ' + netFloorCuts.rightMm, fx1 - 46, floorY1 - 11, 'rgba(24,24,27,0.82)', '#f4f4f5', 10.5);
 
     // ---------- 뒷벽 (바닥 아래) — 문이 뒷벽에 있을 때만 출입문, 옆벽에 있으면 온전한 벽면 ----------
     panel(fx0, backY0, floorW, backH, colFill.back);
@@ -7164,13 +7385,13 @@
         '정면  좌끝 ' + cuts.leftMm + ' · 우끝 ' + cuts.rightMm,
         '왼쪽  문 ' + leftSideCuts.leftMm + ' · 안 ' + leftSideCuts.rightMm,
         '오른쪽 안 ' + rightSideCuts.leftMm + ' · 문 ' + rightSideCuts.rightMm,
-        '바닥  앞 ' + floorFrontCut + ' · 뒤 ' + floorBackCut,
+        '바닥  앞 ' + floorFrontCut + ' · 뒤 ' + floorBackCut + ' · 좌 ' + getBathFloorColCuts(gm).leftMm + ' · 우 ' + getBathFloorColCuts(gm).rightMm,
         '뒷벽  좌끝 ' + cuts.leftMm + ' · 우끝 ' + cuts.rightMm,
         '',
         '정면  ' + wallAlignLabel('front', fCfg.hAlign) + ' · ' + (state.vAlign === 'top' ? '천장 출발' : state.vAlign === 'bottom' ? '바닥 출발' : '젠다이 기준'),
         '왼쪽  ' + wallAlignLabel('left', lCfg.hAlign),
         '오른쪽 ' + wallAlignLabel('right', rCfg.hAlign),
-        '바닥  ' + (state.matchFloor ? '정면·옆벽 메지 맞춤' : '벽·바닥 따로')
+        '바닥  ' + (state.matchFloor ? (gm.floorAligned ? ('정면 메지선 맞춤(' + (state.floorGroutAlign === 'left' ? '왼쪽' : '오른쪽') + ')') : '정면·옆벽 메지 맞춤') : '벽·바닥 따로')
       ], isW, colGrout);
       drawNetLegend(c, sidePad, frontY0 + 250, leftColW, isW);
     }
@@ -7185,7 +7406,7 @@
         state.tubKind === 'tile' ? ('욕조(타일마감) ' + state.showerW) : '욕조 없음',
         state.roomType === 'pillar' ? (function () { const pp = getBathPillarRect(); return pp ? ('기둥(PD) ' + pp.w + '×' + pp.depth + ' · ' + (pp.fit ? '기둥폭에 샤워폭 맞춤' : ('위치 ' + pp.pos + 'mm'))) : '기둥 없음'; })() : '기둥 없음',
         '출입문 ' + DOOR_W_MM + '×' + DOOR_H_MM + ' (' + DOOR_POS_LABELS[doorPos] + ')',
-        '타일 ' + state.tileW + '×' + state.tileH,
+        '타일 ' + state.tileW + '×' + state.tileH + (isBathFloorSeparate() ? (' / 바닥 ' + faceTileDims('bath', 'floor').w + '×' + faceTileDims('bath', 'floor').h) : ''),
         '바닥 실배치 약 ' + computeLayoutSheetCount() + '장',
         intfTxt,
         '',
@@ -7195,7 +7416,7 @@
     }
 
     // 상단 타이틀
-    drawPill(c, '전체 전개도 (바닥+4면)  ·  타일 ' + state.tileW + '×' + state.tileH + '  ·  정면 ' + wallW + '×' + wallH + ' · 바닥 ' + wallW + '×' + Math.round(D), W / 2, 22, 'rgba(24,24,27,0.88)', '#f4f4f5', 13.5);
+    drawPill(c, '전체 전개도 (바닥+4면)  ·  타일 ' + state.tileW + '×' + state.tileH + (isBathFloorSeparate() ? ' (바닥 ' + faceTileDims('bath', 'floor').w + '×' + faceTileDims('bath', 'floor').h + ')' : '') + '  ·  정면 ' + wallW + '×' + wallH + ' · 바닥 ' + wallW + '×' + Math.round(D), W / 2, 22, 'rgba(24,24,27,0.88)', '#f4f4f5', 13.5);
   }
 
   function drawNetInfoCard(c, x, y, w, title, lines, isW, colGrout) {
@@ -7720,7 +7941,7 @@
     }
 
     // 상단 타이틀 (현재 각도는 우하단 iso-bar 의 #isoAngle 에 표시)
-    drawPill(c, '3D 입체뷰  ·  타일 ' + state.tileW + '×' + state.tileH + '  ·  ' + Wm + '×' + Math.round(Dm) + '×' + Hm, W / 2, 22, 'rgba(24,24,27,0.88)', '#f4f4f5', 13.5);
+    drawPill(c, '3D 입체뷰  ·  타일 ' + state.tileW + '×' + state.tileH + (isBathFloorSeparate() ? ' (바닥 ' + faceTileDims('bath', 'floor').w + '×' + faceTileDims('bath', 'floor').h + ')' : '') + '  ·  ' + Wm + '×' + Math.round(Dm) + '×' + Hm, W / 2, 22, 'rgba(24,24,27,0.88)', '#f4f4f5', 13.5);
   }
 
   // ===== 평면도/3D 공통 헬퍼 =====
@@ -9568,7 +9789,7 @@
     drawPill(c, '정면 벽', px0 + 34, py0 - 11, 'rgba(24,24,27,0.84)', '#f4f4f5', 12);
     drawPill(c, '앞벽(입구쪽)', (px0 + px1) / 2, py1 + 25, 'rgba(24,24,27,0.84)', '#f4f4f5', 13);
     // 상단 타이틀
-    drawPill(c, '평면도(바닥)  ·  타일 ' + state.tileW + '×' + state.tileH + '  ·  ' + wallW + '×' + Math.round(floorD), W / 2, 20, 'rgba(24,24,27,0.88)', '#f4f4f5', 13.5);
+    drawPill(c, '평면도(바닥)  ·  타일 ' + state.tileW + '×' + state.tileH + (isBathFloorSeparate() ? ' (바닥 ' + faceTileDims('bath', 'floor').w + '×' + faceTileDims('bath', 'floor').h + ')' : '') + '  ·  ' + wallW + '×' + Math.round(floorD), W / 2, 20, 'rgba(24,24,27,0.88)', '#f4f4f5', 13.5);
   }
 
   function renderPlan(c, W, H) {
@@ -10028,18 +10249,18 @@
         drawJendaiGroutLines();
         const jTxt = `↑ 젠다이(${state.jendaiH}) 위 시작`;
         c.save(); c.font = '700 13.5px Pretendard, sans-serif'; const jTw = c.measureText(jTxt).width; c.restore();
-        drawPill(c, jTxt, bTL.x + 8 + jTw / 2, bTL.y + 16, 'rgba(24,24,27,0.9)', '#fbbf24', 13.5);
+        drawPill(c, jTxt, state.mirror ? (bTR.x - 8 - jTw / 2) : (bTL.x + 8 + jTw / 2), bTL.y + 16, 'rgba(24,24,27,0.9)', '#fbbf24', 13.5);
       } else {
         drawJendaiGroutLines();
         const jTxt = `젠다이 (${state.jendaiH}mm)`;
         c.save(); c.font = '700 13px Pretendard, sans-serif'; const jTw = c.measureText(jTxt).width; c.restore();
-        drawPill(c, jTxt, bTL.x + 8 + jTw / 2, bTL.y + 16, 'rgba(24,24,27,0.85)', '#e4e4e7', 13);
+        drawPill(c, jTxt, state.mirror ? (bTR.x - 8 - jTw / 2) : (bTL.x + 8 + jTw / 2), bTL.y + 16, 'rgba(24,24,27,0.85)', '#e4e4e7', 13);
       }
 
       // Vertical double-arrow dimension from Jendai top to Ceiling & top/bottom remaining cut info!
-      // 세로 치수선은 정면 벽 왼쪽 여백(x=0.10)으로 이동 — 세면대 영역·시작 문구와 겹치지 않는다.
+      // 세로 치수선은 젠다이 쪽 여백(기본 왼쪽 x=0.10 · 좌우반전 시 대칭으로 오른쪽 x=0.90)에 둔다 — 세면대 영역·시작 문구와 겹치지 않는다.
       const jendaiToCeilMm = Math.max(0, state.wallH - state.jendaiH);
-      const uMidJ = 0.10;
+      const uMidJ = state.mirror ? 0.90 : 0.10;
       const jCeilTop = project(hF, uMidJ, 0);
       const jCeilBot = project(hF, uMidJ, vTop);
       drawArrowLine(c, jCeilTop.x, jCeilTop.y, jCeilBot.x, jCeilBot.y, '#38bdf8', 2.5);
@@ -10053,7 +10274,7 @@
         const dyCeil = confirmShift ? confirmShift.y : 0;
         const ceilRem = ((((jendaiToCeilMm - dyCeil) % fH) + fH) % fH);
         const ceilCut = ceilRem === 0 ? fH : Math.round(ceilRem);
-        const pCeilL = project(hF, 0.20, 0.05);
+        const pCeilL = project(hF, state.mirror ? 0.80 : 0.20, 0.05);
         drawPill(c, `천장마감 ${ceilCut}mm`, pCeilL.x, pCeilL.y, 'rgba(24,24,27,0.88)', ceilCut === fH ? '#4ade80' : '#fbbf24', 11.5);
       }
 
@@ -10383,7 +10604,7 @@
     }
 
     // Top spec bar inside plan
-    drawPill(c, `타일 ${state.tileW}×${state.tileH}  |  정면 ${state.wallW}×${state.wallH}  |  좌끝 ${cuts.leftMm} / 우끝 ${cuts.rightMm}mm  |  출입문 ${DOOR_POS_LABELS[getDoorPos()]}`, W / 2, 24, 'rgba(24,24,27,0.88)', '#f4f4f5', 14);
+    drawPill(c, `타일 ${state.tileW}×${state.tileH}${isBathFloorSeparate() ? ` (바닥 ${faceTileDims('bath', 'floor').w}×${faceTileDims('bath', 'floor').h})` : ''}  |  정면 ${state.wallW}×${state.wallH}  |  좌끝 ${cuts.leftMm} / 우끝 ${cuts.rightMm}mm  |  출입문 ${DOOR_POS_LABELS[getDoorPos()]}`, W / 2, 24, 'rgba(24,24,27,0.88)', '#f4f4f5', 14);
 
     // 간섭 체크 오버레이 (사장님 화면에서 켰을 때만)
     if (state.interference && state.interference.on) drawInterferenceOverlay(c, hF, hL, hR, W, H);
@@ -10922,6 +11143,89 @@
     });
   }
   let faceTapToastTimer = null;
+  // ===== 욕실 바닥 타일 별도 사이즈 · 바닥 메지선 맞춤/앞뒤 출발·오프셋 UI =====
+  function buildMgFloorTileHtml() {
+    const mode = state.floorTileMode || 'same';
+    const al = getBathFloorAlignOptions();
+    let h = '<div class="fo-title"><span>바닥 타일 사이즈</span><small>벽 타일과 다르게 깔 수 있어요</small></div>';
+    h += '<div class="seg-grid" style="grid-template-columns: repeat(4, minmax(0, 1fr)); gap:5px;" role="group" aria-label="바닥 타일 사이즈">' +
+      [['same', '벽과 동일'], ['600', '600×600'], ['300', '300×300'], ['custom', '직접 입력']].map(function (o) {
+        return '<button type="button" class="seg-btn' + (mode === o[0] ? ' active' : '') + '" data-ftm="' + o[0] + '">' + o[1] + '</button>';
+      }).join('') + '</div>';
+    if (mode === 'custom') {
+      h += '<div class="row-2" style="margin-top:6px;">' +
+        '<div class="field"><label>바닥 가로 ↔</label><input type="number" id="mgFloorTileWInput" min="50" max="2400" step="10" value="' + Math.round(Number(state.floorTileW) || 600) + '"></div>' +
+        '<div class="field"><label>바닥 세로 ↕</label><input type="number" id="mgFloorTileHInput" min="50" max="2400" step="10" value="' + Math.round(Number(state.floorTileH) || 600) + '"></div></div>';
+    }
+    if (al.applicable) {
+      const cL = al.classes[0], cR = al.classes[al.classes.length - 1];
+      h += '<div class="fo-title" style="margin-top:8px;"><span>바닥 가로 메지선 맞춤</span><small>정면 벽 메지선에 일직선</small></div>';
+      h += '<div class="face-orient-chips" role="group" aria-label="바닥 메지선 맞춤">' +
+        '<button type="button" class="orient-chip' + (state.floorGroutAlign === 'left' ? ' rot' : '') + '" data-fga="left"><span class="oc-name">왼쪽 메지선 맞춤</span><span class="oc-val">' + cL.join('/') + 'mm</span></button>' +
+        '<button type="button" class="orient-chip' + (state.floorGroutAlign !== 'left' ? ' rot' : '') + '" data-fga="right"><span class="oc-name">오른쪽 메지선 맞춤</span><span class="oc-val">' + cR.join('/') + 'mm</span></button></div>';
+    }
+    return h;
+  }
+  function syncFloorTileUI() {
+    const isBath = state.spaceType === 'bath' || state.spaceType === undefined || !state.spaceType;
+    const box = document.getElementById('bathFloorTileBox');
+    if (box) box.style.display = isBath ? '' : 'none';
+    const mode = state.floorTileMode || 'same';
+    document.querySelectorAll('#floorTileModeGroup [data-ftm]').forEach(function (b) { b.classList.toggle('active', b.dataset.ftm === mode); });
+    const cr = document.getElementById('floorTileCustomRow');
+    if (cr) cr.style.display = mode === 'custom' ? 'grid' : 'none';
+    setInputIfIdle('floorTileWInput', Math.round(Number(state.floorTileW) || 600));
+    setInputIfIdle('floorTileHInput', Math.round(Number(state.floorTileH) || 600));
+    // 바닥 가로 메지선 맞춤
+    const al = getBathFloorAlignOptions();
+    const fgGroup = document.getElementById('floorGroutAlignGroup');
+    const fgNote = document.getElementById('floorGroutAlignNote');
+    const fdl = document.getElementById('floorGroutAlignLeftBtn'), fdr = document.getElementById('floorGroutAlignRightBtn');
+    const setBtn = function (b, txt) { if (!b) return; b.disabled = !al.applicable; if (txt) b.textContent = txt; };
+    if (al.applicable) {
+      const cL = al.classes[0], cR = al.classes[al.classes.length - 1];
+      setBtn(fdl, '왼쪽 메지선 맞춤 (' + cL.join('/') + 'mm)');
+      setBtn(fdr, '오른쪽 메지선 맞춤 (' + cR.join('/') + 'mm)');
+      document.querySelectorAll('#floorGroutAlignGroup [data-fga]').forEach(function (b) { b.classList.toggle('active', b.dataset.fga === (state.floorGroutAlign === 'left' ? 'left' : 'right')); });
+      if (fgNote) fgNote.textContent = '바닥 ' + al.floorW + 'mm 타일 줄눈이 정면 벽 ' + al.frontW + 'mm 메지선(' + cL.concat(cR).filter(function (v, i, a) { return a.indexOf(v) === i; }).sort(function (a, b) { return a - b; }).join('/') + 'mm) 중 선택한 쪽과 정확히 일직선으로 만납니다.' + (state.matchFloor ? '' : ' (현재 「벽·바닥 따로」라 적용되지 않아요)');
+    } else {
+      setBtn(fdl, '왼쪽 메지선 맞춤'); setBtn(fdr, '오른쪽 메지선 맞춤');
+      document.querySelectorAll('#floorGroutAlignGroup [data-fga]').forEach(function (b) { b.classList.remove('active'); });
+      const fl = faceTileDims('bath', 'floor'), fr = faceTileDims('bath', 'front');
+      if (fgNote) fgNote.textContent = Math.abs(fl.w - fr.w) < 0.5
+        ? '바닥 가로 폭(' + fl.w + 'mm)이 정면 벽 타일과 같아 정면 벽 메지선에 자동으로 맞춰져요.'
+        : '바닥 가로 폭(' + fl.w + 'mm)이 정면 벽 타일 가로 폭(' + fr.w + 'mm)의 배수가 아니어서 정면 메지선에 맞출 수 없어 중앙 배치로 그려요.';
+    }
+    // 바닥 앞뒤(깊이) 출발 · 오프셋
+    document.querySelectorAll('#floorDepthAlignGroup [data-fda], #offsetFloorDepthGroup [data-fda]').forEach(function (b) {
+      b.classList.toggle('active', b.dataset.fda === (state.floorDepthAlign === 'door' ? 'door' : 'front'));
+    });
+    const gm = getBathGroutModel(false);
+    const dc = getBathFloorDepthCuts(gm);
+    const fdo = Math.round(Number(state.floorDepthOffset) || 0);
+    setInputIfIdle('floorDepthOffsetInput', fdo);
+    const fdrEl = document.getElementById('floorDepthOffsetRange');
+    if (fdrEl && document.activeElement !== fdrEl && String(fdrEl.value) !== String(fdo)) fdrEl.value = String(fdo);
+    const dNote = document.getElementById('floorDepthCutsNote');
+    if (dNote) dNote.textContent = '바닥 ' + gm.flDim.h + 'mm 타일 기준 · 정면쪽 ' + dc.frontMm + 'mm / 입구쪽 ' + dc.backMm + 'mm' + (fdo ? ' (오프셋 ' + (fdo > 0 ? '+' : '') + fdo + 'mm)' : '');
+    // 가이드 2단계 박스(동적)
+    const mgBox = document.getElementById('mgBathFloorTileBox');
+    if (mgBox) {
+      const show = isBath;
+      mgBox.style.display = show ? '' : 'none';
+      if (show) {
+        const sig = [mode, al.applicable ? al.classes.map(function (c) { return c.join('/'); }).join('|') : '', state.floorGroutAlign].join('~');
+        if (mgBox.dataset.sig !== sig) { mgBox.innerHTML = buildMgFloorTileHtml(); mgBox.dataset.sig = sig; }
+        setInputIfIdle('mgFloorTileWInput', Math.round(Number(state.floorTileW) || 600));
+        setInputIfIdle('mgFloorTileHInput', Math.round(Number(state.floorTileH) || 600));
+        mgBox.querySelectorAll('[data-ftm]').forEach(function (b) { b.classList.toggle('active', b.dataset.ftm === mode); });
+        mgBox.querySelectorAll('[data-fga]').forEach(function (b) {
+          const on = b.dataset.fga === (state.floorGroutAlign === 'left' ? 'left' : 'right');
+          b.classList.toggle('rot', on); b.querySelector('.oc-val').style.background = '';
+        });
+      }
+    }
+  }
   function showFaceTapToast(text) {
     const el = document.getElementById('faceTapToast');
     if (!el) return;
@@ -10956,6 +11260,33 @@
     if (sp === state.spaceType) {
       const L = FACE_ORIENT_LABELS[sp] || {};
       showFaceTapToast((L[face] || face) + ' → ' + (isFaceRotated(sp, face) ? '가로↔' : '세로↕') + ' 전환');
+    }
+  });
+
+  // ===== 바닥 타일 별도 사이즈 · 바닥 메지선 맞춤 · 앞뒤 출발/오프셋 조작 =====
+  document.addEventListener('click', function (e) {
+    const ft = e.target && e.target.closest ? e.target.closest('[data-ftm]') : null;
+    if (ft) {
+      state.floorTileMode = ft.dataset.ftm;
+      if (state.floorTileMode === 'custom' && !(Number(state.floorTileW) > 0)) { state.floorTileW = 600; state.floorTileH = 600; }
+      redraw(); return;
+    }
+    const fg = e.target && e.target.closest ? e.target.closest('[data-fga]') : null;
+    if (fg) { state.floorGroutAlign = (fg.dataset.fga === 'left') ? 'left' : 'right'; redraw(); return; }
+    const fd = e.target && e.target.closest ? e.target.closest('[data-fda]') : null;
+    if (fd) { state.floorDepthAlign = (fd.dataset.fda === 'door') ? 'door' : 'front'; redraw(); return; }
+  });
+  document.addEventListener('input', function (e) {
+    const id = e.target && e.target.id;
+    if (id === 'floorTileWInput' || id === 'mgFloorTileWInput') {
+      const v = parseInt(e.target.value, 10);
+      if (!isNaN(v)) { state.floorTileMode = 'custom'; state.floorTileW = Math.max(50, Math.min(2400, v)); redraw(); }
+    } else if (id === 'floorTileHInput' || id === 'mgFloorTileHInput') {
+      const v = parseInt(e.target.value, 10);
+      if (!isNaN(v)) { state.floorTileMode = 'custom'; state.floorTileH = Math.max(50, Math.min(2400, v)); redraw(); }
+    } else if (id === 'floorDepthOffsetInput' || id === 'floorDepthOffsetRange') {
+      const v = parseInt(e.target.value, 10);
+      if (!isNaN(v)) { state.floorDepthOffset = Math.max(-450, Math.min(450, v)); redraw(); }
     }
   });
 
@@ -11031,6 +11362,7 @@
     syncConsultUI();
     syncPlanStructBar();
     syncFaceOrientUI();
+    syncFloorTileUI();
     syncBathFitTips();
     syncSanityWarningsUI();
     mgSyncUI();
@@ -11107,11 +11439,17 @@
     const br = document.getElementById('matAreaBreak');
     if (br) br.textContent = t.parts.map(p => `${p.label} ${p.m2.toFixed(2)}`).join(' · ');
     const boxEl = document.getElementById('matBoxM2Val');
-    if (boxEl) boxEl.textContent = t.boxM2.toFixed(2) + '㎡ / 박스';
+    if (boxEl) boxEl.textContent = t.separateFloor && t.wallTile
+      ? `벽 ${t.boxM2.toFixed(2)}㎡/박스 · 바닥 ${(t.floorTile.sheetsPerBox * t.floorTile.areaM2).toFixed(2)}㎡/박스`
+      : t.boxM2.toFixed(2) + '㎡ / 박스';
     const mainEl = document.getElementById('matResultMain');
-    if (mainEl) mainEl.textContent = `필요 타일 ${t.sheets}장 · 예상 ${t.boxes}박스`;
+    if (mainEl) mainEl.textContent = t.separateFloor && t.wallTile && t.floorTile
+      ? `벽 타일 ${t.wallTile.sheets}장(약 ${t.wallTile.boxes}박스) · 바닥 타일 ${t.floorTile.sheets}장(약 ${t.floorTile.boxes}박스)`
+      : `필요 타일 ${t.sheets}장 · 예상 ${t.boxes}박스`;
     const subEl = document.getElementById('matResultSub');
-    if (subEl) subEl.textContent = `로스 ${t.wastePct}% 포함 ${t.areaWithWasteM2.toFixed(2)}㎡ · ${state.tileW}×${state.tileH} (${t.tileAreaM2.toFixed(3)}㎡/장)`;
+    if (subEl) subEl.textContent = t.separateFloor && t.wallTile && t.floorTile
+      ? `로스 ${t.wastePct}% 포함 ${t.areaWithWasteM2.toFixed(2)}㎡ · 벽 ${t.wallTile.w}×${t.wallTile.h} (${t.wallTile.areaM2.toFixed(3)}㎡/장 · ${t.wallTile.sheetsPerBox}장/박스) · 바닥 ${t.floorTile.w}×${t.floorTile.h} (${t.floorTile.areaM2.toFixed(3)}㎡/장 · ${t.floorTile.sheetsPerBox}장/박스)`
+      : `로스 ${t.wastePct}% 포함 ${t.areaWithWasteM2.toFixed(2)}㎡ · ${state.tileW}×${state.tileH} (${t.tileAreaM2.toFixed(3)}㎡/장)`;
     document.querySelectorAll('#matWasteGroup .seg-btn').forEach(b => {
       b.classList.toggle('active', parseInt(b.dataset.waste, 10) === Math.round(t.wastePct));
     });
@@ -11123,7 +11461,12 @@
     if (layoutEl) {
       if (state.spaceType === 'bath' || state.spaceType === 'kitchen') {
         layoutEl.style.display = '';
-        layoutEl.textContent = `도면 실배치 기준: 약 ${computeLayoutSheetCount()}장 (오프셋 반영)`;
+        if (state.spaceType === 'bath' && isBathFloorSeparate()) {
+          const bd = computeBathLayoutBreakdown();
+          layoutEl.textContent = `도면 실배치 기준: 벽 약 ${bd.wall}장 · 바닥 약 ${bd.floor}장 (오프셋 반영)`;
+        } else {
+          layoutEl.textContent = `도면 실배치 기준: 약 ${computeLayoutSheetCount()}장 (오프셋 반영)`;
+        }
       } else {
         layoutEl.style.display = 'none';
         layoutEl.textContent = '';
@@ -11245,16 +11588,24 @@
     const scopeToilet = !scopePillar && !scopeWin && !scopeJendai && isDetailScope && state.offsetScope === 'toilet' && state.spaceType === 'bath';
     const scopeFix = isDetailScope && !scopeWin && !scopePillar; // 세부 항목 패널: 위쪽 오프셋 슬라이더·잠금은 사용 안 함
     const nonWallScope = isDetailScope; // 세부 항목 스코프는 벽 잠금 대상이 아니다
-    const scope = nonWallScope ? 'front' : ((state.offsetScope === 'both') ? 'both' : (WALL_LABELS[state.offsetScope] ? state.offsetScope : activeWall));
+    const scopeFloor = !isDetailScope && state.offsetScope === 'floor' && state.spaceType === 'bath';
+    const scope = nonWallScope ? 'front' : (scopeFloor ? 'floor' : ((state.offsetScope === 'both') ? 'both' : (WALL_LABELS[state.offsetScope] ? state.offsetScope : activeWall)));
     const scopeBoth = scope === 'both';
-    const scopeWalls = nonWallScope ? [] : (scopeBoth ? ['left', 'right'] : [scope]);
+    const scopeWalls = nonWallScope ? [] : (scopeBoth ? ['left', 'right'] : (scopeFloor ? [] : [scope]));
     const scopeUnlocked = scopeWalls.filter(w => !state.wallLock[w]);
-    const offsetLocked = nonWallScope ? false : scopeUnlocked.length === 0; // 이동 가능한 벽이 하나도 없으면 비활성
-    const scopeAllLocked = nonWallScope ? false : scopeWalls.every(w => !!state.wallLock[w]);
+    const offsetLocked = nonWallScope ? false : (scopeFloor ? false : scopeUnlocked.length === 0); // 이동 가능한 벽이 하나도 없으면 비활성
+    const scopeAllLocked = nonWallScope ? false : (scopeFloor ? false : scopeWalls.every(w => !!state.wallLock[w]));
     const pillarNone = scopePillar && kObj.pillarWall === 'none';
     const sliderDisabled = offsetLocked || scopeFix || pillarNone || (scopeWin && !kObj.windowOn);
     document.querySelectorAll('#stageWallChips .wall-chip').forEach(b => {
       const w = b.dataset.wc;
+      if (w === 'floor') {
+        b.style.display = (state.spaceType === 'bath') ? '' : 'none';
+        b.classList.toggle('active', scopeFloor);
+        b.classList.remove('locked');
+        b.setAttribute('aria-pressed', scopeFloor ? 'true' : 'false');
+        return;
+      }
       if (w === 'both') {
         const bothLocked = !!state.wallLock.left && !!state.wallLock.right;
         b.textContent = '좌·우 동시' + (bothLocked ? ' 🔒' : '');
@@ -11305,6 +11656,13 @@
         lockBtn.disabled = true;
         lockBtn.setAttribute('aria-label', '도기 위치는 잠금 대상이 아닙니다');
         lockBtn.title = '도기 위치는 잠금 대상이 아닙니다';
+      } else if (scopeFloor) {
+        lockBtn.textContent = '🔓 잠금';
+        lockBtn.classList.remove('locked');
+        lockBtn.setAttribute('aria-pressed', 'false');
+        lockBtn.disabled = true;
+        lockBtn.setAttribute('aria-label', '바닥 오프셋은 잠금 대상이 아닙니다');
+        lockBtn.title = '바닥 오프셋은 잠금 대상이 아닙니다';
       } else if (isDetailScope) {
         const dl = DETAIL_SCOPE_LABELS[state.offsetScope] || '세부 항목';
         lockBtn.textContent = '🔓 잠금';
@@ -11372,6 +11730,16 @@
       lim = 0; off = 0; resetDisabled = true; valTxt = '패널';
       labTxt = '도기 위치 (양변기 · 세면대) — 아래 패널에서 조절';
       cutTxt = '';
+    } else if (scopeFloor) {
+      // [바닥] 칩: 바닥 앞뒤(깊이) 미세 오프셋 ↕
+      const gmF = getBathGroutModel(false);
+      const dcF = getBathFloorDepthCuts(gmF);
+      lim = 450;
+      off = Math.max(-lim, Math.min(lim, Math.round(Number(state.floorDepthOffset) || 0)));
+      resetDisabled = off === 0;
+      valTxt = fmtSigned(off);
+      labTxt = '바닥 미세 오프셋 ↕ (앞뒤 · +입구쪽)';
+      cutTxt = `정면쪽 ${dcF.frontMm} / 입구쪽 ${dcF.backMm}mm · ${state.floorDepthAlign === 'door' ? '입구(문) 출발' : '정면(도기) 출발'}${off ? ` (기본 대비 ${off > 0 ? '+' : ''}${off}mm)` : ''}`;
     } else if (isDetailScope) {
       // 그 외 세부 항목(구조·벽 치수·파티션·욕조·벽·높이·키큰장·날개벽·벽·구조): 아래 패널에서 조절
       lim = 0; off = 0; resetDisabled = true; valTxt = '—';
@@ -11419,6 +11787,8 @@
     if (nudgeRowEl) nudgeRowEl.style.display = hideSliderUi ? 'none' : '';
     const statusEl = bar ? bar.querySelector('.offset-status') : null;
     if (statusEl) statusEl.style.display = hideSliderUi ? 'none' : '';
+    const floorExtraEl = document.getElementById('floorOffsetExtra');
+    if (floorExtraEl) floorExtraEl.style.display = scopeFloor ? '' : 'none';
     // 세부 항목 패널(구조·벽 치수·젠다이·파티션·욕조·도기 / 벽·높이·키큰장·날개벽·창문·기둥 / 벽·구조) 표시 — 현재 스코프 패널만 열기
     Object.keys(DETAIL_SCOPE_PANELS).forEach(function (k) {
       const el = document.getElementById(DETAIL_SCOPE_PANELS[k]);
@@ -11593,6 +11963,14 @@
     // 주방이면 기둥이 꺼짐(없음)이어도 [기둥] 칩·인라인 패널이 열린다 (위치 이동은 기둥 있을 때만)
     return state.offsetScope === 'pillar' && state.spaceType === 'kitchen';
   }
+  function isFloorOffsetScope() {
+    // 욕실 [바닥] 칩: 바닥 앞뒤(깊이) 미세 오프셋(mm · +입구쪽)
+    return state.offsetScope === 'floor' && state.spaceType === 'bath';
+  }
+  function setFloorDepthOffsetValue(v) {
+    state.floorDepthOffset = Math.max(-450, Math.min(450, Math.round(Number(v) || 0)));
+    return true;
+  }
   function getPillarOffsetLimit() {
     const pR = getKitchenPillarRect(normalizeKitchenState(state.kitchen));
     return pR ? Math.max(0, Math.floor(pR.maxPos)) : 0;
@@ -11612,6 +11990,7 @@
   function nudgeOffsetScope(delta) {
     if (isWindowOffsetScope()) return setWindowOffsetValue((Number(state.kitchen.windowX) || 0) + delta);
     if (isPillarOffsetScope()) return setPillarOffsetValue((Number(state.kitchen.pillarPos) || 0) + delta);
+    if (isFloorOffsetScope()) return setFloorDepthOffsetValue((Number(state.floorDepthOffset) || 0) + delta);
     const walls = getOffsetScopeWalls().filter(function (w) { return !state.wallLock[w]; });
     if (!walls.length) return false;
     walls.forEach(function (w) { nudgeWallOffset(w, delta); });
@@ -11620,6 +11999,7 @@
   function setOffsetScopeValue(v) {
     if (isWindowOffsetScope()) return setWindowOffsetValue(v);
     if (isPillarOffsetScope()) return setPillarOffsetValue(v);
+    if (isFloorOffsetScope()) return setFloorDepthOffsetValue(v);
     const walls = getOffsetScopeWalls().filter(function (w) { return !state.wallLock[w]; });
     if (!walls.length) return false;
     walls.forEach(function (w) { setWallOffset(w, v); });
@@ -11628,6 +12008,7 @@
   function resetOffsetScope() {
     if (isWindowOffsetScope()) return setWindowOffsetValue(0);
     if (isPillarOffsetScope()) return setPillarOffsetValue(0);
+    if (isFloorOffsetScope()) return setFloorDepthOffsetValue(0);
     const walls = getOffsetScopeWalls().filter(function (w) { return !state.wallLock[w]; });
     if (!walls.length) return false;
     walls.forEach(function (w) { resetWallOffset(w); });
@@ -11635,6 +12016,7 @@
   }
   function toggleOffsetScopeLock() {
     if (isDetailScopeId(state.offsetScope)) return false; // 세부 항목 조절은 잠금 대상이 아니다
+    if (isFloorOffsetScope()) return false;
     const walls = getOffsetScopeWalls();
     if (walls.length === 1) return toggleWallLock(walls[0]);
     const allLocked = walls.every(function (w) { return !!state.wallLock[w]; });
@@ -12183,6 +12565,14 @@
     if (wc === 'both') {
       // 좌·우 동시 미세 오프셋 모드 (활성 그루트 탭의 벽은 그대로 유지)
       state.offsetScope = 'both';
+      setAutoFitMsg('');
+      redraw();
+      return;
+    }
+    if (wc === 'floor') {
+      // 욕실 바닥 앞뒤(깊이) 미세 오프셋 스코프
+      if (state.spaceType !== 'bath') return;
+      state.offsetScope = 'floor';
       setAutoFitMsg('');
       redraw();
       return;
@@ -13845,10 +14235,11 @@
     const hMap = { left: '좌측 출발', center: '중앙 대칭', right: '우측 출발', partition: state.roomType === 'pillar' ? '기둥 코너 기준 온장찢기' : '파티션·단낮춤 온장찢기' };
     const vMap = { jendai: '젠다이 레이저 기준', top: '천장 출발', bottom: '바닥 출발' };
     return [
-      `타일 ${state.tileW}×${state.tileH}mm · 정면 ${state.wallW} · 좌벽 ${state.leftDepth} · 우벽 ${state.rightDepth} · 젠다이~천장 ${state.jendaiToCeil || 1200}mm`,
+      `${bathTileSummaryText()} · 정면 ${state.wallW} · 좌벽 ${state.leftDepth} · 우벽 ${state.rightDepth} · 젠다이~천장 ${state.jendaiToCeil || 1200}mm`,
       offTxt + lockTxt,
       `구조 ${rtNames[state.roomType] || '기본 샤워형'}${state.mirror ? '(좌우반전)' : ''} · 출입문 ${DOOR_POS_LABELS[getDoorPos()]} · ${jendaiStr} · ${tubStr} · ${partStr}`,
       `메지 정면 ${hMap[fCfg.hAlign]} / 세로 ${vMap[state.vAlign]}${state.startVTileMm ? `(${state.startVTileMm}mm)` : '(온장)'} / ${state.matchFloor ? '바닥·옆벽 메지 맞춤' : '벽·바닥 따로'} · 최소 쪽타일 ${state.minCutMm}mm`,
+      `바닥 메지 ${bathFloorAlignSummaryText()}`,
       `쪽타일 정면 좌끝 ${fCuts.leftMm}/우끝 ${fCuts.rightMm}mm · 좌벽 앞 ${lCuts.leftMm}/안 ${lCuts.rightMm}mm · 우벽 안 ${rCuts.leftMm}/앞 ${rCuts.rightMm}mm`
     ];
   }
@@ -13873,7 +14264,7 @@
       spaceType: state.spaceType,
       spaceLabel: SPACE_LABELS[state.spaceType] || '',
       viewLabel: VIEW_LABELS[state.viewMode] || state.viewMode,
-      tileLabel: `${state.tileW}×${state.tileH}mm`,
+      tileLabel: isBathFloorSeparate() ? `${state.tileW}×${state.tileH}mm / 바닥 ${getBathFloorTileBase().w}×${getBathFloorTileBase().h}mm` : `${state.tileW}×${state.tileH}mm`,
       tsLabel: tsLabel || abStampNow()
     };
   }
@@ -14177,7 +14568,7 @@
   //  실장님·고객용 비대면 브리핑 & 컨펌 뷰  (?c=... 로 열림 / 미리보기 버튼)
   // =====================================================================
   const CONFIRM_BASE_URL = 'https://tilemate.co.kr/briefing/';
-  const CONFIRM_STATE_KEYS = ['spaceType', 'themeMode', 'doorPos', 'kitchen', 'entrance', 'tileW', 'tileH', 'faceOrient', 'wallW', 'jendaiToCeil', 'wallH', 'leftDepth', 'rightDepth', 'roomType', 'mirror', 'pillarDepth', 'pillarDepthSplit', 'pillarFitShower', 'pillarW', 'pillarPos', 'jendaiOn', 'jendaiMode', 'jendaiShape', 'jendaiW', 'jendaiH', 'jendaiSplitMode', 'jendaiLegMm', 'tubKind', 'partKind', 'partStyle', 'showerW', 'partDepth', 'partThick', 'wallAlign', 'wallOffset', 'wallLock', 'minCutMm', 'material', 'interference', 'vAlign', 'startVTileMm', 'matchFloor', 'selectedTags', 'memo', 'specialNote', 'consult'];
+  const CONFIRM_STATE_KEYS = ['spaceType', 'themeMode', 'doorPos', 'kitchen', 'entrance', 'tileW', 'tileH', 'floorTileMode', 'floorTileW', 'floorTileH', 'floorGroutAlign', 'floorDepthAlign', 'floorDepthOffset', 'faceOrient', 'wallW', 'jendaiToCeil', 'wallH', 'leftDepth', 'rightDepth', 'roomType', 'mirror', 'pillarDepth', 'pillarDepthSplit', 'pillarFitShower', 'pillarW', 'pillarPos', 'jendaiOn', 'jendaiMode', 'jendaiShape', 'jendaiW', 'jendaiH', 'jendaiSplitMode', 'jendaiLegMm', 'tubKind', 'partKind', 'partStyle', 'showerW', 'partDepth', 'partThick', 'wallAlign', 'wallOffset', 'wallLock', 'minCutMm', 'material', 'interference', 'vAlign', 'startVTileMm', 'matchFloor', 'selectedTags', 'memo', 'specialNote', 'consult'];
   let confirmData = null;
   let confirmFromPreview = false;
   let confirmResultBlob = null, confirmResultFileName = '';
@@ -14365,6 +14756,10 @@
       s.wa = [wa.front.hAlign, wa.front.startTileMm || '', wa.left.hAlign, wa.left.startTileMm || '', wa.right.hAlign, wa.right.startTileMm || ''];
       s.va = state.vAlign; s.sv = state.startVTileMm || ''; s.mf = state.matchFloor ? 1 : 0;
       s.jsm = state.jendaiSplitMode === 'fixed' ? 'fixed' : 'snap'; s.jlg = Math.round(Number(state.jendaiLegMm) || 830);
+      if (state.floorTileMode && state.floorTileMode !== 'same') { s.ftm = state.floorTileMode; s.ftw = Math.round(Number(state.floorTileW) || 600); s.fth = Math.round(Number(state.floorTileH) || 600); }
+      if (state.floorGroutAlign === 'left') s.fga = 'left';
+      if (state.floorDepthAlign === 'door') s.fda = 'door';
+      if (Math.round(Number(state.floorDepthOffset) || 0)) s.fdo = Math.round(Number(state.floorDepthOffset));
     }
     // 면별 타일 방향(가로↔로 돌린 면만 기록) — 직사각형 타일일 때만 의미 있다
     if (isRectTile()) {
@@ -14510,6 +14905,10 @@
       material: { wastePct: num(s.mw, 10), perBox: mp > 0 ? Math.min(500, mp) : getDefaultSheetsPerBox(tw, th), doorWallOn: s.mb === undefined ? true : !!s.mb, adh: (s.adh === 'epoxy_only' || s.adh === 'cement_only') ? s.adh : 'wall_epoxy_floor_cement', trowel: (s.tr === 10 || s.tr === 20) ? s.tr : 15 },
       interference: { on: false, thresholdMm: 15, toilet: { on: true, x: 350 }, vanity: { on: true, center: 900 }, shower: { on: true, wall: 'side', frontBasis: 'shower', sideDist: 450, frontDist: 450, y: 1050 } },
       vAlign: s.va || 'jendai', startVTileMm: s.sv || '', matchFloor: s.mf === undefined ? true : !!s.mf,
+      floorTileMode: (s.ftm === '600' || s.ftm === '300' || s.ftm === 'custom') ? s.ftm : 'same',
+      floorTileW: num(s.ftw, 600), floorTileH: num(s.fth, 600),
+      floorGroutAlign: s.fga === 'left' ? 'left' : 'right',
+      floorDepthAlign: s.fda === 'door' ? 'door' : 'front', floorDepthOffset: Math.max(-450, Math.min(450, num(s.fdo, 0))),
       jendaiSplitMode: s.jsm === 'fixed' ? 'fixed' : 'snap', jendaiLegMm: num(s.jlg, 830),
       selectedTags: (p && Array.isArray(p.tags)) ? p.tags.slice() : [],
       consult: (function () {
@@ -15860,14 +16259,14 @@
     'bath|1|pillarPos': '줄자 0점 = 샤워장 구석 모서리 → 기둥 옆면까지. 맞춤을 끈 상태에서만 직접 잽니다.',
     'bath|2|tile': '타일 한 장의 가로(mm) — 포장 박스에 적힌 규격 그대로.',
     'bath|2|tileH': '타일 한 장의 세로(mm) — 600×1200이면 세로 1200.',
-    'bath|3|w': '줄자 0점 = 정면 벽 왼쪽 모서리 → 오른쪽 모서리 끝. 타일 마감면 기준(문틀·몰딩 제외). 파티션·젠다이 때문에 위에서 재기 불편하면 바닥 모서리나 문 있는 뒷벽 가로를 재도 같아요.',
-    'bath|3|d': '줄자 0점 = 정면 벽 면 → 입구(문) 쪽 벽 끝. 좌우 옆벽 깊이가 다르면 「좌·우 따로 입력」으로 각각 재세요.',
-    'bath|3|leftDepth': '줄자 0점 = 정면 벽 왼쪽 모서리 → 왼쪽 벽이 끝나는 입구 쪽 끝까지.',
-    'bath|3|rightDepth': '줄자 0점 = 정면 벽 오른쪽 모서리 → 오른쪽 벽이 끝나는 입구 쪽 끝까지.',
+    'bath|3|w': '줄자 0점 = 정면 벽 왼쪽 위 천장 모서리 → 오른쪽 위 천장 모서리 끝. 젠다이·욕조·파티션에 걸리지 않는 위쪽 빈 벽(천장선)에서 재세요. 타일 마감면 기준(문틀·몰딩 제외).',
+    'bath|3|d': '줄자 0점 = 천장 쪽 옆벽 모서리에서 정면 벽 면 → 입구(문) 끝까지. 젠다이·욕조 위쪽 빈 벽(천장선 아래)에서 재세요. 좌우 옆벽 깊이가 다르면 「좌·우 따로 입력」으로 각각 재세요.',
+    'bath|3|leftDepth': '줄자 0점 = 천장 쪽 왼쪽 벽 모서리(정면 벽 면) → 왼쪽 벽이 끝나는 입구 쪽 끝까지. 젠다이·욕조에 걸리지 않는 위쪽 빈 벽에서 재세요.',
+    'bath|3|rightDepth': '줄자 0점 = 천장 쪽 오른쪽 벽 모서리(정면 벽 면) → 오른쪽 벽이 끝나는 입구 쪽 끝까지. 젠다이·욕조에 걸리지 않는 위쪽 빈 벽에서 재세요.',
     'bath|3|h': '줄자 0점 = 바닥 → 천장 마감면(텍스·석고보드)까지. 젠다이 위가 아니라 바닥에서부터 잽니다.',
     'bath|4|shape': '젠다이 유무·형태를 고르면 아래 치수 입력칸이 그대로 바뀝니다. 프리셋 길이에서 어긋나면 4단계 길이로 미세 조정.',
     'bath|4|len': '줄자 0점 = 세면대 벽 왼쪽 모서리 → 젠다이 끝(파티션 안쪽 면·기둥 모서리)까지, 벽을 따라.',
-    'bath|4|split': '메지선 맞춤 = 정면 세로 메지선에 꺾임을 자동으로 맞춤(변기쪽 날개 700mm 이상 지켜 고름) · 직접 치수 재기 = 현장에서 잰 치수 그대로 고정(선시공 젠다이).',
+    'bath|4|split': '메지선 맞춤 = 정면 세로 메지선에 꺾임을 자동으로 맞춤(변기쪽 날개 700mm 이상 지켜 고름) · 직접 치수 재기 = 현장에서 잰 치수 그대로 고정(선시공 젠다이). 도면에 변기쪽 벽 모서리 → 꺾임선까지 재는 위치가 표시됩니다.',
     'bath|4|apron': '줄자 0점 = 젠다이 꺾임 모서리(단차 끝) → 변기쪽 날개 끝까지 (변기 자리 폭 · 700mm 이상).',
     'bath|4|height': '줄자 0점 = 바닥 → 젠다이 윗면(상판 마감면)까지.',
     'bath|5|shower': function () {
@@ -15893,11 +16292,11 @@
     'kitchen|1|pillar': '튀어나온 기둥(PD)이 있으면 있음 — 4단계에서 기둥 있는 벽·위치·가로·깊이를 잽니다.',
     'kitchen|2|tile': '타일 한 장의 가로(mm) — 포장 박스에 적힌 규격 그대로.',
     'kitchen|2|tileH': '타일 한 장의 세로(mm) — 600×1200이면 세로 1200.',
-    'kitchen|3|w': '줄자 0점 = 정면 벽 왼쪽 모서리 → 오른쪽 모서리 끝까지(타일 마감면 기준).',
-    'kitchen|3|d': '일자형 깊이 — 줄자 0점 = 정면 벽면 → 입구 쪽 벽 끝까지.',
-    'kitchen|3|sideLen': 'ㄱ자로 꺾인 벽 길이 — 줄자 0점 = 정면 벽 모서리 → 꺾인 벽 끝(입구 쪽)까지.',
-    'kitchen|3|leftLen': '왼쪽 벽 길이 — 줄자 0점 = 정면 벽 왼쪽 모서리 → 입구 쪽 벽 끝까지.',
-    'kitchen|3|rightLen': '오른쪽 벽 길이 — 줄자 0점 = 정면 벽 오른쪽 모서리 → 입구 쪽 벽 끝까지.',
+    'kitchen|3|w': '줄자 0점 = 정면 벽 왼쪽 위 천장 모서리 → 오른쪽 위 천장 모서리 끝까지(타일 마감면 기준). 하부장·상부장에 걸리지 않는 천장선에서 재세요.',
+    'kitchen|3|d': '일자형 깊이 — 줄자 0점 = 천장 쪽 왼쪽 벽 모서리(정면 벽면) → 입구 쪽 벽 끝까지. 하부장·상부장에 걸리지 않는 위쪽 빈 벽에서 재세요.',
+    'kitchen|3|sideLen': 'ㄱ자로 꺾인 벽 길이 — 줄자 0점 = 천장 쪽 정면 벽 모서리 → 꺾인 벽 끝(입구 쪽)까지, 하부장·상부장에 걸리지 않는 천장선을 따라.',
+    'kitchen|3|leftLen': '왼쪽 벽 길이 — 줄자 0점 = 천장 쪽 정면 벽 왼쪽 모서리 → 입구 쪽 벽 끝까지, 위쪽 빈 벽(천장선)을 따라.',
+    'kitchen|3|rightLen': '오른쪽 벽 길이 — 줄자 0점 = 천장 쪽 정면 벽 오른쪽 모서리 → 입구 쪽 벽 끝까지, 위쪽 빈 벽(천장선)을 따라.',
     'kitchen|3|startH': '줄자 0점 = 바닥 → 타일 시작선(하부장 상판 윗선)까지. 상판이 850이면 850.',
     'kitchen|3|upper': '상부장이 있으면 미드웨이(상판 850 위 → 타일 끝선), 없으면 천장까지 전체. 시공 높이는 상판 위부터 잽니다.',
     'kitchen|3|height': '줄자 0점 = 바닥 → 천장 마감면까지.',
@@ -15932,8 +16331,8 @@
     'entrance|1|didimEnd': 'ㄱ자에서 디딤석(단차)이 직진 끝에 있으면 직진 끝, 꺾인 끝(거실 방향)에 있으면 꺾인 끝.',
     'entrance|2|tile': '타일 한 장의 가로(mm) — 포장 박스에 적힌 규격 그대로.',
     'entrance|2|tileH': '타일 한 장의 세로(mm) — 600×1200이면 세로 1200.',
-    'entrance|3|w': '줄자 0점 = 현관 왼쪽 벽(현관문 보기 기준) → 오른쪽 벽까지.',
-    'entrance|3|d': '줄자 0점 = 현관문 안쪽 면 → 거실 쪽 끝(디딤석·중문 경계)까지.',
+    'entrance|3|w': '줄자 0점 = 현관문 벽 왼쪽 위 천장 모서리(현관문 보기 기준) → 오른쪽 위 천장 모서리까지. 신발장·문틀에 걸리지 않는 천장선에서 재세요.',
+    'entrance|3|d': '줄자 0점 = 천장 쪽 왼쪽 벽 모서리(현관문 안쪽 면) → 거실 쪽 끝(디딤석·중문 경계)까지. 디딤석·신발장·중문에 걸리지 않는 위쪽 빈 벽에서 재세요.',
     'entrance|3|h': '줄자 0점 = 바닥 → 천장 마감면까지.',
     'entrance|4|doorW': '현관문 문틀 안쪽 왼쪽 → 오른쪽 가로 폭.',
     'entrance|4|doorOffset': '현관문 중심이 벽 중앙에서 좌우로 벗어난 거리 — 0=중앙, 오른쪽 +, 왼쪽 −.',
@@ -16373,6 +16772,13 @@
   function mgCloseGuide(done) {
     if (mg.space === 'bath') mgDoorView(false); else if (mg.space === 'entrance') mgEntViewRestore();
     mg.open = false; mg.field = null;
+    if (done) {
+      // ✅ 도면 만들기(완료): 욕실·주방·현관 모두 1점 투시로 전환하고 아래 패널 탭을 「오프셋」으로 열어
+      // 실측 직후 곧장 메지라인 오프셋을 조정할 수 있게 한다. (× 닫기로 취소할 때는 원래 보던 뷰·탭 유지)
+      state.viewMode = 'persp'; resetOwnerZoom(); syncViewSwitchUI();
+      state.offsetScope = 'front';
+      setCtrlTab('offset');
+    }
     redraw();
     if (done) { try { window.scrollTo({ top: 0, behavior: 'auto' }); } catch (e) { window.scrollTo(0, 0); } }
   }
@@ -16561,7 +16967,7 @@
     if (sp === 'bath') {
       const rtNames = { basic: '기본 샤워', side_tub: '측면 욕조', pillar: '기둥(PD)' };
       rows.push(['구조', (rtNames[state.roomType] || '기본 샤워') + (state.mirror ? ' · 좌우 반전' : '') + (state.partKind !== 'none' ? ' · 파티션 ' + (state.partKind === 'masonry' ? '조적' : '유리') : ' · 파티션 없음')]);
-      rows.push(['타일', state.tileW + '×' + state.tileH + 'mm']);
+      rows.push(['타일', state.tileW + '×' + state.tileH + 'mm' + (isBathFloorSeparate() ? ' / 바닥 ' + getBathFloorTileBase().w + '×' + getBathFloorTileBase().h + 'mm' : '')]);
       const depthTxt = Math.round(state.leftDepth) === Math.round(state.rightDepth) ? (Math.round(state.leftDepth) + 'mm') : ('좌 ' + Math.round(state.leftDepth) + ' / 우 ' + Math.round(state.rightDepth) + 'mm');
       rows.push(['치수', '가로 ' + Math.round(state.wallW) + ' · 깊이 ' + depthTxt + ' · 천장 ' + mgCurCeil() + 'mm']);
       let jTxt = '없음';
@@ -17362,19 +17768,21 @@
     }
     if (step === 3) {
       if (fld === 'd') {
-        // 바닥 깊이: 왼쪽 벽-바닥 모서리선을 따라 앞(0) → 방 뒤 끝
-        const a = sidePt(false, 0, 0), b = sidePt(false, G.roomD, 0);
+        // 바닥 깊이: 하부장·상부장에 걸리지 않는 천장 쪽 왼쪽 벽 모서리(천장선)를 따라 앞(0) → 방 뒤 끝
+        const a = sidePt(false, 0, kH), b = sidePt(false, G.roomD, kH);
         mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 11);
-        mgBadge(c, W, H, (a.x + b.x) / 2 - 40, (a.y + b.y) / 2 + 100, '📍 지금 재는 곳', '바닥 깊이 ' + Math.round(k.depth) + 'mm');
+        mgGlowLine(c, [a, b], MG_ORANGE, 5, [16, 10]);
+        mgBadge(c, W, H, (a.x + b.x) / 2 - 40, Math.max(a.y, b.y) + 56, '📍 지금 재는 곳', '바닥 깊이 ' + Math.round(k.depth) + 'mm');
       } else if (fld === 'sideLen' || fld === 'leftLen' || fld === 'rightLen') {
         const isR = fld === 'rightLen' ? true : (fld === 'leftLen' ? false : !!k.mirror);
         const len = fld === 'sideLen' ? k.sideLen : (fld === 'leftLen' ? k.leftLen : k.rightLen);
-        // 옆벽 길이: 그 옆벽의 벽-바닥 모서리선을 따라 앞(0) → 끝
-        const a = sidePt(isR, 0, 0), b = sidePt(isR, len, 0);
+        // 옆벽 길이: 그 옆벽의 천장 쪽 모서리(천장선)를 따라 앞(0) → 끝
+        const a = sidePt(isR, 0, kH), b = sidePt(isR, len, kH);
         mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 11);
+        mgGlowLine(c, [a, b], MG_ORANGE, 5, [16, 10]);
         const band = [sidePt(isR, 0, zBot), sidePt(isR, len, zBot), sidePt(isR, len, zTop), sidePt(isR, 0, zTop)];
         mgGlowLine(c, [band[0], band[1], band[2], band[3], band[0]], MG_ORANGE, 6);
-        mgBadge(c, W, H, (a.x + b.x) / 2 + (isR ? 54 : -54), (a.y + b.y) / 2 + 110, '📍 지금 재는 곳', (isR ? '오른쪽' : '왼쪽') + ' 벽 길이 ' + Math.round(len) + 'mm');
+        mgBadge(c, W, H, (a.x + b.x) / 2 + (isR ? 54 : -54), Math.max(a.y, b.y) + 54, '📍 지금 재는 곳', (isR ? '오른쪽' : '왼쪽') + ' 벽 길이 ' + Math.round(len) + 'mm');
       } else if (fld === 'startH') {
         // 타일 시작 높이: 정면 벽 왼쪽 모서리선(바닥→하부장 위)에 딱 붙여서
         const a = F(0, 0), b = F(0, zones.counterH);
@@ -17395,8 +17803,8 @@
         mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 11);
         mgBadge(c, W, H, W / 2, F(dims.width / 2, kH).y + 62, '📍 지금 재는 곳', '전체 벽 높이 ' + Math.round(kH) + 'mm');
       } else {
-        // 정면 가로 폭: 정면 벽-바닥 모서리선을 따라 왼쪽 모서리 → 오른쪽 모서리
-        const a = F(0, 0), b = F(dims.width, 0);
+        // 정면 가로 폭: 하부장·상부장에 걸리지 않는 천장 쪽 정면 벽 모서리(천장선)를 따라 왼쪽 모서리 → 오른쪽 모서리
+        const a = F(0, kH), b = F(dims.width, kH);
         mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 12);
         mgGlowLine(c, [F(0, 0), F(0, kH)], MG_ORANGE, 5, [16, 10]);
         mgGlowLine(c, [F(dims.width, 0), F(dims.width, kH)], MG_ORANGE, 5, [16, 10]);
@@ -17793,9 +18201,11 @@
     }
     if (step === 3) {
       if (fld === 'd') {
-        // 현관 깊이: 왼쪽 벽-바닥 모서리선을 따라 문 쪽(0) → 거실 쪽(eD)
-        const a = S(0, 0, 0), b = S(0, g.isL && g.wingLeft ? g.wingY0 : eD, 0);
+        // 현관 깊이: 디딤석·신발장·중문에 걸리지 않는 천장 쪽 왼쪽 벽 모서리(천장선)를 따라 문 쪽(0) → 거실 쪽
+        const yEnd = g.isL && g.wingLeft ? g.wingY0 : eD;
+        const a = S(0, 0, eH), b = S(0, yEnd, eH);
         mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 11);
+        mgGlowLine(c, [a, b], MG_ORANGE, 5, [16, 10]);
         mgBadge(c, W, H, W / 2, BOT - 70, '📍 지금 재는 곳', '현관 깊이 ' + Math.round(eD) + 'mm');
       } else if (fld === 'h') {
         // 천장 높이: 현관문 벽 오른쪽 모서리선(바닥 → 천장)에 딱 붙여서
@@ -17803,9 +18213,10 @@
         mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 11);
         mgBadge(c, W, H, W / 2, BOT - 70, '📍 지금 재는 곳', '천장 높이 ' + Math.round(eH) + 'mm');
       } else {
-        // 현관 가로 폭: 현관문 벽-바닥 모서리선을 따라 왼쪽 모서리 → 오른쪽 모서리
-        const a = S(0, 0, 0), b = S(eW, 0, 0);
+        // 현관 가로 폭: 신발장·문틀에 걸리지 않는 천장 쪽 현관문 벽 모서리(천장선)를 따라 왼쪽 모서리 → 오른쪽 모서리
+        const a = S(0, 0, eH), b = S(eW, 0, eH);
         mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 11);
+        mgGlowLine(c, [a, b], MG_ORANGE, 5, [16, 10]);
         mgBadge(c, W, H, W / 2, BOT - 70, '📍 지금 재는 곳', '현관 가로 폭 ' + Math.round(eW) + 'mm');
       }
       return;
@@ -18422,20 +18833,23 @@
       mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 12);
       const v0 = P.front(x0 + span, wallH), v1 = P.front(x0 + span, Math.max(0, wallH - th));
       mgArrow(c, v0.x, v0.y, v1.x, v1.y, MG_ORANGE, 10);
-      mgBadge(c, W, H, (a.x + b.x) / 2, a.y + 150, '② 타일 사이즈', tw + '×' + th + 'mm — 메지선이 이 사이즈로 맞춰져요');
+      mgBadge(c, W, H, (a.x + b.x) / 2, a.y + 150, '② 타일 사이즈', tw + '×' + th + 'mm' + (isBathFloorSeparate() ? (' · 바닥 ' + faceTileDims('bath', 'floor').w + '×' + faceTileDims('bath', 'floor').h) : '') + ' — 메지선이 이 사이즈로 맞춰져요');
       return;
     }
     if (step === 3) {
       if (fld === 'd') {
-        // 옆벽 깊이: 벽-바닥 모서리선(바닥 경계)을 따라 문쪽 끝 → 안쪽 벽 모서리까지
-        const aL = P.floor(0, 0), bL = P.floor(0, leftD);
+        // 옆벽 깊이: 젠다이·욕조가 막지 않는 천장 쪽 옆벽 모서리(천장선 아래 200mm)를 따라 정면 벽 면 → 입구 끝까지
+        const yHi = Math.max(0, wallH - Math.min(200, wallH * 0.1));
+        const aL = P.left(0, yHi), bL = P.left(leftD, yHi);
         mgArrow(c, aL.x, aL.y, bL.x, bL.y, MG_RED, 12);
-        const aR = P.floor(wallW, 0), bR = P.floor(wallW, rightD);
+        const aR = P.right(0, yHi), bR = P.right(rightD, yHi);
         mgArrow(c, aR.x, aR.y, bR.x, bR.y, MG_RED, 12);
+        mgGlowLine(c, [P.left(0, wallH), P.left(leftD, wallH)], MG_ORANGE, 5, [16, 10]);
+        mgGlowLine(c, [P.right(0, wallH), P.right(rightD, wallH)], MG_ORANGE, 5, [16, 10]);
         const dTxt = Math.round(leftD) === Math.round(rightD)
           ? ('옆벽 깊이 ' + Math.round(leftD) + 'mm')
           : ('왼쪽 ' + Math.round(leftD) + ' / 오른쪽 ' + Math.round(rightD) + 'mm');
-        mgBadge(c, W, H, (aL.x + bL.x) / 2 + 160, aL.y - 80, '📍 지금 재는 곳', dTxt);
+        mgBadge(c, W, H, (aL.x + bL.x) / 2, Math.max(aL.y, bL.y) + 58, '📍 지금 재는 곳', dTxt);
       } else if (fld === 'h') {
         // 천장 높이: 정면 벽 오른쪽 모서리선(천장→바닥)에 딱 붙여서
         const top = project(hF, 1, 0), bot = project(hF, 1, 1);
@@ -18443,12 +18857,12 @@
         mgGlowLine(c, [project(hF, 0, 0), project(hF, 1, 0)], MG_ORANGE, 8, [20, 12]);
         mgBadge(c, W, H, top.x - 110, (top.y + bot.y) / 2, '📍 지금 재는 곳', '천장 높이 ' + Math.round(wallH) + 'mm');
       } else {
-        // 정면 가로 폭: 정면 벽-바닥 모서리선(왼쪽 모서리 → 오른쪽 모서리)에 딱 붙여서
-        const a = project(hF, 0, 1), b = project(hF, 1, 1);
+        // 정면 가로 폭: 젠다이·욕조·파티션에 걸리지 않는 천장 쪽 정면 벽 모서리(천장선)를 따라 왼쪽 → 오른쪽 모서리
+        const a = project(hF, 0, 0), b = project(hF, 1, 0);
         mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 12);
         mgGlowLine(c, [project(hF, 0, 0), project(hF, 0, 1)], MG_ORANGE, 5, [16, 10]);
         mgGlowLine(c, [project(hF, 1, 0), project(hF, 1, 1)], MG_ORANGE, 5, [16, 10]);
-        mgBadge(c, W, H, (a.x + b.x) / 2, a.y - 84, '📍 지금 재는 곳', '정면 가로 폭 ' + Math.round(wallW) + 'mm');
+        mgBadge(c, W, H, (a.x + b.x) / 2, a.y + 100, '📍 지금 재는 곳', '정면 가로 폭 ' + Math.round(wallW) + 'mm');
       }
       return;
     }
@@ -18502,12 +18916,26 @@
         const a = atF(uAt(LS.splitMm)), b = atF(uAt(endX));
         mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 12);
         mgBadge(c, W, H, (a.x + b.x) / 2, Math.min(a.y, b.y) - 92, '📍 지금 재는 곳', isLeg ? ('세면대쪽 길이 ' + LS.legMm + 'mm (날개 뺀 부분)') : ('변기쪽 날개 ' + LS.apronMm + 'mm (변기 자리)'));
+      } else if (state.jendaiShape === 'L') {
+        // ㄱ자 젠다이 꺾임 기준:
+        //  · 메지선 맞춤: 정면 전체 화살표 없이 꺾임선(날개 경계)만 강조
+        //  · 직접 치수 재기: 변기쪽 벽 모서리(0, 좌우반전 시 wallW) → 젠다이 꺾임선까지만 ● 시작 ───→ ● 끝
+        const LSs = getJendaiLSplit();
+        const uSplit = LSs.splitMm / wallW;
+        const spTop = project(hF, uSplit, vTop), spBot = project(hF, uSplit, 1), spFlr = project(hFl, uSplit, jDepthV);
+        mgGlowLine(c, [spTop, spBot, spFlr], MG_RED, 8, [16, 10]);
+        if (state.jendaiSplitMode === 'fixed') {
+          const uCorner = state.mirror ? 1 : 0;
+          const a = project(hF, uCorner, vTop), b = spTop;
+          mgArrow(c, a.x, a.y - 18, b.x, b.y - 18, MG_RED, 12);
+          mgBadge(c, W, H, (a.x + b.x) / 2, Math.min(a.y, b.y) - 96, '📍 지금 재는 곳', '변기쪽 벽 모서리 → 젠다이 꺾임선 ' + Math.round(LSs.apronMm) + 'mm');
+        } else {
+          mgBadge(c, W, H, (bTL.x + bTR.x) / 2, bTL.y - 96, '📍 꺾임 기준 · 메지선 맞춤', '변기쪽 ' + LSs.apronMm + 'mm · 세면대쪽 ' + LSs.legMm + 'mm (꺾임선을 정면 메지선에 자동 맞춤)');
+        }
       } else {
-        // 젠다이 길이: 젠다이 윗면 앞쪽 모서리(앞-왼 → 앞-오)를 따라
+        // 일자 젠다이 길이: 젠다이 윗면 앞쪽 모서리(앞-왼 → 앞-오)를 따라
         mgArrow(c, fTLp.x, fTLp.y, fTRp.x, fTRp.y, MG_RED, 12);
-        let jTxt = '젠다이 길이 ' + Math.round(effW) + 'mm';
-        if (fld === 'split' && state.jendaiShape === 'L') { const LSs = getJendaiLSplit(); jTxt = '변기쪽(날개) ' + LSs.apronMm + 'mm · 세면대쪽 ' + LSs.legMm + 'mm'; }
-        mgBadge(c, W, H, (bTL.x + bTR.x) / 2, bTL.y - 96, '📍 지금 재는 곳', jTxt);
+        mgBadge(c, W, H, (bTL.x + bTR.x) / 2, bTL.y - 96, '📍 지금 재는 곳', '젠다이 길이 ' + Math.round(effW) + 'mm');
       }
       return;
     }
@@ -18710,7 +19138,7 @@
     if (step === 2) {
       const spanT = Math.min(wallW, state.tileW);
       mgArrow(c, px0 + 6, py0 - 26, X(spanT) - 6, py0 - 26, MG_RED, 11);
-      mgBadge(c, W, H, W / 2, py0 + ph * 0.5, '② 타일 사이즈 ' + state.tileW + '×' + state.tileH, '위에서 보면 바닥 메지선이 이 사이즈로 깔려요');
+      mgBadge(c, W, H, W / 2, py0 + ph * 0.5, '② 타일 사이즈 ' + state.tileW + '×' + state.tileH + (isBathFloorSeparate() ? (' / 바닥 ' + faceTileDims('bath', 'floor').w + '×' + faceTileDims('bath', 'floor').h) : ''), isBathFloorSeparate() ? '위에서 보면 바닥 메지선은 바닥 타일 사이즈로 깔려요' : '위에서 보면 바닥 메지선이 이 사이즈로 깔려요');
       return;
     }
     if (step === 3) {
@@ -18753,12 +19181,22 @@
         c.save(); c.fillStyle = 'rgba(239,68,68,0.18)'; c.fillRect(X(Math.min(sA, sB)), y0, Math.abs(X(sB) - X(sA)), y1 - y0); c.restore();
         mgArrow(c, X(LS.splitMm), y1, X(endX), y1, MG_RED, 9);
         mgBadge(c, W, H, (X(sA) + X(sB)) / 2, y1 + 260, '📍 지금 재는 곳', isLeg ? ('세면대쪽 길이 ' + LS.legMm + 'mm (날개 뺀 부분)') : ('변기쪽 날개 ' + LS.apronMm + 'mm (변기 자리)'));
+      } else if (state.jendaiShape === 'L') {
+        // ㄱ자 젠다이 꺾임 기준 (평면도): 메지선 맞춤이면 꺾임선만 / 직접 치수 재기면 변기쪽 벽 모서리 → 꺾임선 화살표
+        const LSs = getJendaiLSplit();
+        const xs = X(LSs.splitMm);
+        mgGlowLine(c, [{ x: xs, y: y0 }, { x: xs, y: y1 }], MG_RED, 8, [16, 10]);
+        if (state.jendaiSplitMode === 'fixed') {
+          const xCorner = state.mirror ? x1 : x0;
+          mgArrow(c, xCorner, y1 + 20, xs, y1 + 20, MG_RED, 9);
+          mgBadge(c, W, H, (xCorner + xs) / 2, y1 + 260, '📍 지금 재는 곳', '변기쪽 벽 모서리 → 젠다이 꺾임선 ' + Math.round(LSs.apronMm) + 'mm');
+        } else {
+          mgBadge(c, W, H, (x0 + x1) / 2, y1 + 260, '📍 꺾임 기준 · 메지선 맞춤', '변기쪽 ' + LSs.apronMm + 'mm · 세면대쪽 ' + LSs.legMm + 'mm (꺾임선을 정면 메지선에 자동 맞춤)');
+        }
       } else {
-        // 젠다이 길이: 젠다이 앞면 모서리(y1)를 따라 왼쪽 → 오른쪽
+        // 일자 젠다이 길이: 젠다이 앞면 모서리(y1)를 따라 왼쪽 → 오른쪽
         mgArrow(c, x0, y1, x1, y1, MG_RED, 9);
-        let jTxt = '젠다이 길이 ' + Math.round(eff) + 'mm';
-        if (fld === 'split' && state.jendaiShape === 'L') { const LSs = getJendaiLSplit(); jTxt = '변기쪽(날개) ' + LSs.apronMm + 'mm · 세면대쪽 ' + LSs.legMm + 'mm'; }
-        mgBadge(c, W, H, (x0 + x1) / 2, y1 + 260, '📍 지금 재는 곳', jTxt);
+        mgBadge(c, W, H, (x0 + x1) / 2, y1 + 260, '📍 지금 재는 곳', '젠다이 길이 ' + Math.round(eff) + 'mm');
       }
       return;
     }
