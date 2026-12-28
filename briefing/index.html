@@ -678,6 +678,11 @@
   .mg-tiles { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: 5px; }
   .mg-tiles button { min-height: 42px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface-sub); color: var(--ink); font-family: var(--font); font-size: 11.5px; font-weight: 800; padding: 4px 2px; cursor: pointer; }
   .mg-tiles button.active { background: #fef2f2; border-color: #dc2626; color: #b91c1c; }
+  /* 2단계 타일 직접 입력: 기본은 접어 두고 「직접 입력」 버튼을 눌렀을 때만 펼침 */
+  .mg-tile-custom-toggle { margin-top: 6px; width: 100%; min-height: 44px; border-radius: 10px; border: 1.5px dashed var(--line); background: var(--surface); color: var(--ink); font-family: var(--font); font-size: 12.5px; font-weight: 800; cursor: pointer; }
+  .mg-tile-custom-toggle.active { border-color: #dc2626; color: #b91c1c; background: #fff7f7; }
+  .mg-tile-custom { margin-top: 6px; display: flex; flex-direction: column; gap: 8px; }
+  .mg-tile-custom[hidden] { display: none; }
   .mg-row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
   .mg-row2[hidden] { display: none; }
   #eBaseShoeHQuick .mini-btn.active { background: var(--accent-bg); border-color: var(--accent); color: #7c4713; font-weight: 800; box-shadow: 0 0 0 2px rgba(184,115,51,0.12); }
@@ -894,7 +899,8 @@
             <button type="button" data-mg-tw="800" data-mg-th="800">800×800</button>
             <button type="button" data-mg-tw="100" data-mg-th="100">100×100</button>
           </div>
-          <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="mg-tile-custom-toggle" id="mgBathTileCustomBtn" data-mg-tile-custom="bath" aria-expanded="false" aria-controls="mgBathTileCustom">직접 입력 (mm)</button>
+          <div class="mg-tile-custom" id="mgBathTileCustom" hidden>
             <div class="mg-field" data-mg-field="tile">
               <div class="mg-flabel"><span>가로 ↔ (직접 입력)</span><small>mm</small></div>
               <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-10">−10</button><input type="number" id="mgTileWInput" min="50" max="2400" step="10" value="600" aria-label="타일 가로 (mm)"><button type="button" class="mg-step-btn" data-mg-step="10">+10</button></div>
@@ -1064,7 +1070,8 @@
             <button type="button" data-mg-tw="800" data-mg-th="800">800×800</button>
             <button type="button" data-mg-tw="100" data-mg-th="100">100×100</button>
           </div>
-          <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="mg-tile-custom-toggle" id="mgKTileCustomBtn" data-mg-tile-custom="kitchen" aria-expanded="false" aria-controls="mgKTileCustom">직접 입력 (mm)</button>
+          <div class="mg-tile-custom" id="mgKTileCustom" hidden>
             <div class="mg-field" data-mg-field="tile">
               <div class="mg-flabel"><span>가로 ↔ (직접 입력)</span><small>mm</small></div>
               <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-10">−10</button><input type="number" id="mgKTileWInput" min="50" max="2400" step="10" value="600" aria-label="주방 타일 가로 (mm)"><button type="button" class="mg-step-btn" data-mg-step="10">+10</button></div>
@@ -1277,7 +1284,8 @@
             <button type="button" data-mg-tw="800" data-mg-th="800">800×800</button>
             <button type="button" data-mg-tw="100" data-mg-th="100">100×100</button>
           </div>
-          <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
+          <button type="button" class="mg-tile-custom-toggle" id="mgETileCustomBtn" data-mg-tile-custom="entrance" aria-expanded="false" aria-controls="mgETileCustom">직접 입력 (mm)</button>
+          <div class="mg-tile-custom" id="mgETileCustom" hidden>
             <div class="mg-field" data-mg-field="tile">
               <div class="mg-flabel"><span>가로 ↔ (직접 입력)</span><small>mm</small></div>
               <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-10">−10</button><input type="number" id="mgETileWInput" min="50" max="2400" step="10" value="600" aria-label="현관 타일 가로 (mm)"><button type="button" class="mg-step-btn" data-mg-step="10">+10</button></div>
@@ -15537,12 +15545,15 @@
       5: { name: '디딤석·신발장·걸레받이', hint: '디딤석 단차·깊이, 신발장 위치·띄움, 걸레받이 위치·높이를 재고 도면을 완성하세요.' }
     }
   };
-  const mg = { open: false, space: 'bath', step: 1, field: null, depthSplit: false, viewBeforeDoor: null, viewBeforeDir: null, kPillarWall: 'front' };
+  const mg = { open: false, space: 'bath', step: 1, field: null, depthSplit: false, viewBeforeDoor: null, viewBeforeDir: null, kPillarWall: 'front', tileCustom: { bath: false, kitchen: false, entrance: false } };
 
   // =====================================================================
   // 📏 줄자 기준 안내 문구 — 키: 공간|단계|필드 (값이 함수면 state에 따라 바뀐다)
   //  가이드의 모든 입력 항목(.mg-field)에 한 줄씩 자동으로 꿴다 (mgInitTapeLines/mgRefreshTapeLines)
   // =====================================================================
+  // 1단계(구조 고르기) 중 실제 줄자로 치수를 재는 입력칸 — 이 칸들에만 줄자 기준·도면 줄자 가이드를 표시한다.
+  // 1단계의 구조·형태 선택 버튼과 2단계(타일 사이즈 고르기)는 줄자로 재는 단계가 아니라 표시하지 않는다.
+  const MG_STEP1_FOCUS_FIELDS = ['pillarW', 'pillarD', 'pillarPos', 'lwingLen', 'lwingW'];
   function mgTubSkirtMatch() { return state.tubKind === 'tile' && state.partKind !== 'none' && state.bathTubSkirtMode === 'matchPartition'; }
   function mgPartThickMm() { return Math.max(0, Number(state.partThick) || (state.partKind === 'masonry' ? 100 : (state.partKind === 'glass' ? 10 : 0))); }
   const MG_TAPE = {
@@ -15675,8 +15686,14 @@
     const card = mgEl('measureGuide'); if (!card) return;
     card.querySelectorAll('.mg-field').forEach(function (f) {
       if (f.dataset.mgHasTape === '1') return;
-      const key = f.dataset.mgTape || f.dataset.mgField;
-      if (!key) return;
+      const stepEl0 = f.closest('.mg-step');
+      const st0 = stepEl0 ? Number(stepEl0.dataset.mgStep) : 1;
+      const key0 = f.dataset.mgTape || f.dataset.mgField;
+      if (!key0) return;
+      // 2단계(타일 사이즈 고르기)는 줄자 기준 박스를 두지 않고, 1단계도 실제 치수 입력칸에만 둔다.
+      if (st0 === 2) return;
+      if (st0 === 1 && MG_STEP1_FOCUS_FIELDS.indexOf(key0) < 0) return;
+      const key = key0;
       const t = document.createElement('div');
       t.className = 'mg-tape';
       const ico = document.createElement('span'); ico.className = 'mg-tape-ico'; ico.textContent = '📏 줄자 기준:';
@@ -15697,10 +15714,36 @@
       const key = f.dataset.mgTape || f.dataset.mgField;
       const s = mgTapeText(sp, st, key);
       if (txt.textContent !== s) txt.textContent = s;
-      const hide = !s;
+      let show = !!s;
+      if (st === 2) show = false;
+      else if (st === 1) show = MG_STEP1_FOCUS_FIELDS.indexOf(key) >= 0 && !!s;
+      const hide = !show;
       if (f.dataset.mgTapeHide !== (hide ? '1' : '0')) f.dataset.mgTapeHide = hide ? '1' : '0';
       const box = f.querySelector('.mg-tape'); if (box) box.style.display = hide ? 'none' : '';
     });
+  }
+
+  // ----- 2단계 타일 직접 입력 펼침/접기 -----
+  function mgTileIsPreset(space) {
+    const sel = space === 'kitchen' ? '#mgKTilePresets' : (space === 'entrance' ? '#mgETilePresets' : '#mgTilePresets');
+    const grp = document.querySelector(sel); if (!grp) return true;
+    return Array.prototype.some.call(grp.querySelectorAll('button[data-mg-tw]'), function (b) {
+      return Number(b.dataset.mgTw) === Number(state.tileW) && Number(b.dataset.mgTh) === Number(state.tileH);
+    });
+  }
+  function mgSyncTileCustomUI(space) {
+    const sp = space || mg.space;
+    const box = mgEl(sp === 'kitchen' ? 'mgKTileCustom' : (sp === 'entrance' ? 'mgETileCustom' : 'mgBathTileCustom'));
+    const btn = mgEl(sp === 'kitchen' ? 'mgKTileCustomBtn' : (sp === 'entrance' ? 'mgETileCustomBtn' : 'mgBathTileCustomBtn'));
+    if (!box || !btn) return;
+    // 빠른 버튼에 없는 특이 사이즈가 이미 선택돼 있으면 자동으로 펼쳐 둔다.
+    if (!mgTileIsPreset(sp)) mg.tileCustom[sp] = true;
+    const open = !!mg.tileCustom[sp];
+    if (box.hidden !== !open) box.hidden = !open;
+    btn.classList.toggle('active', open);
+    btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+    const label = open ? '직접 입력 닫기' : '직접 입력 (mm)';
+    if (btn.textContent !== label) btn.textContent = label;
   }
 
   function mgEl(id) { return document.getElementById(id); }
@@ -15955,6 +15998,7 @@
     if (mg.space === 'bath' && mg.step === 5 && step !== 5) mgDoorView(false);
     if (mg.space === 'entrance' && mg.step === 4 && step !== 4) mgEntViewRestore();
     mg.step = step;
+    if (step === 2) mg.tileCustom[mg.space] = false; // 2단계에 들어오면 직접 입력은 접힌 상태로 시작(특이 사이즈만 자동 펼침)
     mg.field = mgDefaultField(step);
     if (mg.space === 'bath' && step === 5 && mg.field === 'door') mgDoorView(true);
     if (mg.space === 'entrance' && step === 4) mgEntViewFor(mg.field);
@@ -15965,6 +16009,7 @@
     const sp = state.spaceType;
     if (sp !== 'bath' && sp !== 'kitchen' && sp !== 'entrance') return;
     mg.open = true; mg.space = sp; mg.step = 1; mg.depthSplit = false; mg.viewBeforeDoor = null; mg.viewBeforeDir = null;
+    mg.tileCustom = { bath: false, kitchen: false, entrance: false };
     mg.field = mgDefaultField(1);
     redraw();
     mgScrollToCard();
@@ -16036,6 +16081,7 @@
     } else if (mg.step === 2) {
       document.querySelectorAll('#mgTilePresets button').forEach(function (b) { b.classList.toggle('active', Number(b.dataset.mgTw) === state.tileW && Number(b.dataset.mgTh) === state.tileH); });
       setInputIfIdle('mgTileWInput', state.tileW); setInputIfIdle('mgTileHInput', state.tileH);
+      mgSyncTileCustomUI('bath');
     } else if (mg.step === 3) {
       setInputIfIdle('mgWallWInput', state.wallW); mgSetRange('mgWallWRange', state.wallW, Math.max(6000, state.wallW));
       const df = mgEl('mgDepthField');
@@ -16127,7 +16173,6 @@
   // ● 시작점 ───→ ● 끝점 : 직선 화살표 + 양끝 굵은 빨간 원 마커(시작/끝 라벨)
   // 1단계(구조 고르기)·2단계(타일 사이즈 고르기)는 모양/규격 선택 단계 → 줄자 화살표를 그리지 않는다.
   // 단, 1단계 실제 치수 입력칸(기둥 가로·깊이·위치, 현관 ㄱ자 날개 길이·폭)에 포커스했을 때만 화살표를 표시.
-  const MG_STEP1_FOCUS_FIELDS = ['pillarW', 'pillarD', 'pillarPos', 'lwingLen', 'lwingW'];
   function mgArrow(c, x1, y1, x2, y2, color, lw, opt) {
     color = color || MG_RED; lw = lw || 12; opt = opt || {};
     if (mg.open) {
@@ -16219,6 +16264,7 @@
     } else if (mg.step === 2) {
       document.querySelectorAll('#mgKTilePresets button').forEach(function (b) { b.classList.toggle('active', Number(b.dataset.mgTw) === state.tileW && Number(b.dataset.mgTh) === state.tileH); });
       setInputIfIdle('mgKTileWInput', state.tileW); setInputIfIdle('mgKTileHInput', state.tileH);
+      mgSyncTileCustomUI('kitchen');
     } else if (mg.step === 3) {
       setInputIfIdle('mgKWidthInput', Math.round(k.width)); mgSetRange('mgKWidthRange', Math.round(k.width), 6000);
       const dF = mgEl('mgKDepthField'); if (dF) dF.style.display = k.layout === 'line' ? '' : 'none';
@@ -16442,6 +16488,7 @@
     } else if (mg.step === 2) {
       document.querySelectorAll('#mgETilePresets button').forEach(function (b) { b.classList.toggle('active', Number(b.dataset.mgTw) === state.tileW && Number(b.dataset.mgTh) === state.tileH); });
       setInputIfIdle('mgETileWInput', state.tileW); setInputIfIdle('mgETileHInput', state.tileH);
+      mgSyncTileCustomUI('entrance');
     } else if (mg.step === 3) {
       setInputIfIdle('mgEWidthInput', Math.round(en.width)); mgSetRange('mgEWidthRange', Math.round(en.width), 4000);
       setInputIfIdle('mgEDepthInput', Math.round(en.depth)); mgSetRange('mgEDepthRange', Math.round(en.depth), 4500);
@@ -17665,6 +17712,10 @@
   function drawMeasureGuideOverlay(c, W, H) {
     mgDbg = { space: mg.space, step: mg.step, field: mg.field, view: state.viewMode, W: W, H: H, arrows: [], badges: 0 };
     if (!mg.open) return;
+    // 1단계(구조 고르기)·2단계(타일 사이즈 고르기)는 줄자로 재는 단계가 아니라 모양·규격만 고르는 단계다.
+    // 베일·빨간 배지·줄자 화살표를 덮지 않아 선명한 도면 위 구조·메지선 변화가 그대로 보이게 한다.
+    // (1단계에서도 실제 치수 입력칸에 포커스했을 때만 도면 줄자 가이드를 그린다.)
+    if (mg.step < 3 && !(mg.step === 1 && MG_STEP1_FOCUS_FIELDS.indexOf(mg.field) >= 0)) return;
     // 가이드가 열렸을 때는 일반 치수 라벨을 살짝 죽여, 지금 재는 ●───→● 선이 또렷하게 보이게 함
     c.save();
     c.fillStyle = state.themeMode === 'white' ? 'rgba(248,250,252,0.58)' : 'rgba(17,19,24,0.52)';
@@ -18231,6 +18282,13 @@
 
     card.addEventListener('click', function (e) {
       const t = e.target;
+      const tileCustomBtn = t.closest && t.closest('.mg-tile-custom-toggle');
+      if (tileCustomBtn) {
+        const spC = tileCustomBtn.dataset.mgTileCustom || mg.space;
+        mg.tileCustom[spC] = !mg.tileCustom[spC];
+        mgSyncTileCustomUI(spC);
+        return;
+      }
       const stepBtn = t.closest && t.closest('.mg-step-btn');
       if (stepBtn) {
         const box = stepBtn.closest('.mg-field');
@@ -18256,7 +18314,7 @@
       const kPillarBtn = t.closest && t.closest('#mgKPillarOpts .mg-opt');
       if (kPillarBtn) { mgKSetPillar(kPillarBtn.dataset.mgKpil === 'on'); return; }
       const kTileBtn = t.closest && t.closest('#mgKTilePresets button');
-      if (kTileBtn) { mg.field = 'tile'; mgSetTile(kTileBtn.dataset.mgTw, kTileBtn.dataset.mgTh); return; }
+      if (kTileBtn) { mg.field = 'tile'; mg.tileCustom.kitchen = false; mgSetTile(kTileBtn.dataset.mgTw, kTileBtn.dataset.mgTh); return; }
       const kBhBtn = t.closest && t.closest('[data-mg-kbh]');
       if (kBhBtn) { mgKSetStartH(kBhBtn.dataset.mgKbh); return; }
       const kUpperBtn = t.closest && t.closest('#mgKUpperOpts .mg-opt');
@@ -18285,7 +18343,7 @@
       const eDendBtn = t.closest && t.closest('#mgEDidimEndOpts .mg-opt');
       if (eDendBtn) { mgESetDidimEnd(eDendBtn.dataset.mgEdend); return; }
       const eTileBtn = t.closest && t.closest('#mgETilePresets button');
-      if (eTileBtn) { mg.field = 'tile'; mgSetTile(eTileBtn.dataset.mgTw, eTileBtn.dataset.mgTh); return; }
+      if (eTileBtn) { mg.field = 'tile'; mg.tileCustom.entrance = false; mgSetTile(eTileBtn.dataset.mgTw, eTileBtn.dataset.mgTh); return; }
       const eDoBtn = t.closest && t.closest('#mgEDoorOutOpts .mg-opt');
       if (eDoBtn) { mgESetDoorOut(eDoBtn.dataset.mgEdo === '1'); return; }
       const eGtBtn = t.closest && t.closest('#mgEGateOpts .mg-opt');
@@ -18317,7 +18375,7 @@
       const quick = t.closest && t.closest('[data-mg-shower-quick]');
       if (quick) { mg.field = 'shower'; mgSetShowerW(quick.dataset.mgShowerQuick); return; }
       const tileBtn = t.closest && t.closest('#mgTilePresets button');
-      if (tileBtn) { mg.field = 'tile'; mgSetTile(tileBtn.dataset.mgTw, tileBtn.dataset.mgTh); return; }
+      if (tileBtn) { mg.field = 'tile'; mg.tileCustom.bath = false; mgSetTile(tileBtn.dataset.mgTw, tileBtn.dataset.mgTh); return; }
       const doorBtn = t.closest && t.closest('#mgDoorOpts button');
       if (doorBtn) { mgSetDoor(doorBtn.dataset.mgDp); return; }
       if (t.closest && t.closest('#mgDepthSplitBtn')) { mg.depthSplit = !mg.depthSplit; redraw(); return; }
