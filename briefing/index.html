@@ -16130,7 +16130,8 @@
     const b = mgJendaiSideBounds(eff);
     const apron = Math.max(b.lo, Math.min(b.hi, n));
     state.jendaiOn = true;
-    state.jendaiMode = 'custom';
+    // 끝까지(full) 프리셋에서 꺾임 치수만 고치면 길이는 정면 가로 폭 그대로 유지한다 (4단계 길이 칸 계속 숨김)
+    if (state.jendaiMode !== 'full') state.jendaiMode = 'custom';
     state.jendaiW = Math.max(300, Math.min(5000, eff));
     state.jendaiLegMm = Math.max(50, eff - apron);
     state.jendaiSplitMode = 'fixed';
