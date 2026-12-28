@@ -969,12 +969,12 @@
           </div>
           <div id="mgJendaiNoneNote" class="mg-note" style="display:none; margin-top:2px;">젠다이가 없으면 잴 치수가 없어요. 「다음 →」으로 넘어가세요.</div>
           <div id="mgJendaiFields" style="margin-top:8px;">
-            <div class="mg-field" data-mg-field="len">
+            <div class="mg-field" data-mg-field="len" id="mgJendaiLenField">
               <div class="mg-flabel"><span>젠다이 길이 ↔</span><small id="mgJendaiWSub">mm · 벽을 따라</small></div>
               <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-50">−50</button><input type="number" id="mgJendaiWInput" min="300" max="5000" step="50" value="1450" aria-label="젠다이 길이 (mm)"><button type="button" class="mg-step-btn" data-mg-step="50">+50</button></div>
               <input type="range" id="mgJendaiWRange" min="300" max="4000" step="50" value="1450" aria-label="젠다이 길이 조절">
             </div>
-            <!-- ㄱ자 젠다이 전용: 꺾임 기준(메지선 맞춤 | 직접 치수 재기) + 세면대쪽(날개 뺀 부분) / 변기쪽 날개(변기 자리) 길이 -->
+            <!-- ㄱ자 젠다이 전용: 꺾임 기준(메지선 맞춤 | 직접 치수 재기). 메지선 맞춤이면 한 줄 요약만, 직접 치수 재기일 때만 변기쪽 날개 길이 1칸 -->
             <div id="mgJendaiLBox" style="margin-top:8px; display:none; flex-direction:column; gap:8px;">
               <div class="mg-field" data-mg-field="split">
                 <div class="mg-flabel"><span>젠다이 꺾임 기준</span><small>ㄱ자 젠다이</small></div>
@@ -984,16 +984,12 @@
                 </div>
                 <div class="mg-note" id="mgJendaiSplitNote" style="margin-top:4px;"></div>
               </div>
-              <div class="mg-field" data-mg-field="leg">
-                <div class="mg-flabel"><span>세면대쪽 길이 ↔</span><small>mm · 날개 뺀 부분</small></div>
-                <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-10">−10</button><input type="number" id="mgJendaiLegInput" min="300" max="4000" step="10" value="830" aria-label="세면대쪽 길이 (날개 뺀 부분, mm)"><button type="button" class="mg-step-btn" data-mg-step="10">+10</button></div>
-                <input type="range" id="mgJendaiLegRange" min="300" max="4000" step="10" value="830" aria-label="세면대쪽 길이 조절">
-              </div>
-              <div class="mg-field" data-mg-field="apron">
+              <div class="mg-field" data-mg-field="apron" id="mgJendaiApronField" style="display:none;">
                 <div class="mg-flabel"><span>변기쪽 날개 길이 ↔</span><small>mm · 변기 자리</small></div>
                 <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-10">−10</button><input type="number" id="mgJendaiApronInput" min="300" max="4000" step="10" value="620" aria-label="변기쪽 날개 길이 (변기 자리, mm)"><button type="button" class="mg-step-btn" data-mg-step="10">+10</button></div>
                 <div class="mg-inline" style="margin-top:5px;"><button type="button" class="mg-quick" data-mg-jaq="700">700</button><button type="button" class="mg-quick" data-mg-jaq="750">750</button><button type="button" class="mg-quick" data-mg-jaq="800">800</button></div>
                 <input type="range" id="mgJendaiApronRange" min="300" max="4000" step="10" value="620" aria-label="변기쪽 날개 길이 조절">
+                <div class="mg-note" id="mgJendaiLegCalc" style="margin-top:4px;"></div>
                 <div class="mg-fit-tip danger" id="mgJendaiApronWarn" hidden style="margin-top:6px;"></div>
               </div>
             </div>
@@ -1002,12 +998,8 @@
                 <div class="mg-flabel"><span>젠다이 높이 ↕</span><small>mm · 바닥에서 젠다이 윗면까지</small></div>
                 <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-50">−50</button><input type="number" id="mgJendaiHInput" min="600" max="1500" step="50" value="1100" aria-label="젠다이 높이 (mm)"><button type="button" class="mg-step-btn" data-mg-step="50">+50</button></div>
               </div>
-              <div class="mg-field" data-mg-field="depth">
-                <div class="mg-flabel"><span>젠다이 깊이 ↗</span><small>mm · 벽에서 앞으로 나온 정도</small></div>
-                <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-10">−10</button><input type="number" id="mgJendaiDInput" min="80" max="600" step="10" value="180" aria-label="젠다이 깊이 (mm)"><button type="button" class="mg-step-btn" data-mg-step="10">+10</button></div>
-              </div>
             </div>
-            <div class="mg-note" id="mgJendaiShapeNote" style="margin-top:6px;">ㄱ자 젠다이는 꺾임 기준(메지선 맞춤 / 직접 치수 재기)과 세면대쪽·변기쪽 길이를 함께 맞춰요.</div>
+            <div class="mg-note" id="mgJendaiShapeNote" style="margin-top:6px;">ㄱ자 젠다이는 꺾임 기준부터 고르세요.</div>
           </div>
         </div>
 
@@ -15706,7 +15698,7 @@
       1: { name: '욕실 구조', hint: '우리 욕실 구조를 고르세요. 고르는 대로 도면에 바로 반영됩니다.' },
       2: { name: '타일 사이즈', hint: '타일 사이즈를 먼저 정해 두면 3단계부터 메지선이 실시간으로 맞춰집니다.' },
       3: { name: '가로·깊이·천장 높이', hint: '줄자로 세 치수를 재서 넣으세요. 지금 재는 곳을 도면에 빨간색으로 표시합니다.' },
-      4: { name: '젠다이', hint: '형태를 고르고, 있을 때만 길이·높이·깊이를 재서 넣으면 됩니다.' },
+      4: { name: '젠다이', hint: '형태를 고르고, 있을 때만 길이·높이를 재서 넣으면 됩니다. 끝까지는 3단계 가로 폭 그대로예요.' },
       5: { name: '샤워·변기·세면대', hint: '샤워(욕조) 폭, 양변기·세면대 중심, 출입문 위치를 재서 넣으세요.' }
     },
     kitchen: {
@@ -15761,10 +15753,8 @@
     'bath|4|shape': '젠다이 유무·형태를 고르면 아래 치수 입력칸이 그대로 바뀝니다. 프리셋 길이에서 어긋나면 4단계 길이로 미세 조정.',
     'bath|4|len': '줄자 0점 = 세면대 벽 왼쪽 모서리 → 젠다이 끝(파티션 안쪽 면·기둥 모서리)까지, 벽을 따라.',
     'bath|4|split': '메지선 맞춤 = 정면 세로 메지선에 꺾임을 자동으로 맞춤(변기쪽 날개 700mm 이상 지켜 고름) · 직접 치수 재기 = 현장에서 잰 치수 그대로 고정(선시공 젠다이).',
-    'bath|4|leg': '줄자 0점 = 젠다이 꺾임 모서리(단차 끝) → 세면대쪽 젠다이 끝까지 (날개 부분 제외).',
     'bath|4|apron': '줄자 0점 = 젠다이 꺾임 모서리(단차 끝) → 변기쪽 날개 끝까지 (변기 자리 폭 · 700mm 이상).',
     'bath|4|height': '줄자 0점 = 바닥 → 젠다이 윗면(상판 마감면)까지.',
-    'bath|4|depth': '줄자 0점 = 정면 벽면 → 젠다이 앞면까지 튀어나온 길이.',
     'bath|5|shower': function () {
       if (state.tubKind === 'tile') return '줄자 0점 = 욕조 쪽 벽 끝 모서리 → 욕조 반대쪽 끝(또는 파티션 면)까지.';
       if (state.roomType === 'pillar') return '줄자 0점 = 벽 끝 모서리 → 기둥 안쪽 면까지(기둥 폭과 자동 연동).';
@@ -15958,7 +15948,11 @@
     if (step === 1) return state.roomType === 'pillar' ? 'pillarW' : 'struct';
     if (step === 2) return 'tile';
     if (step === 3) return 'w';
-    if (step === 4) return state.jendaiOn ? 'len' : 'shape';
+    if (step === 4) {
+      if (!state.jendaiOn) return 'shape';
+      if (state.jendaiMode === 'full') return state.jendaiShape === 'L' ? 'split' : 'height';
+      return 'len';
+    }
     return 'shower';
   }
   function mgSetRange(id, v, max) {
@@ -16340,39 +16334,53 @@
       const jLbl = mgEl('mgJendaiStepLabel'); if (jLbl) jLbl.textContent = state.jendaiOn ? '4단계 · 젠다이 재기' : '4단계 · 젠다이 없음';
       if (state.jendaiOn) {
         const eff = Math.round(getEffectiveJendaiW());
-        setInputIfIdle('mgJendaiWInput', eff); mgSetRange('mgJendaiWRange', eff, Math.max(4000, eff));
+        const fullLen = state.jendaiMode === 'full';
+        // 끝까지(정면 전체 길이)면 3단계 가로 폭과 같아 4단계에서 젠다이 길이를 묻지 않는다
+        const lenF = mgEl('mgJendaiLenField'); if (lenF) lenF.style.display = fullLen ? 'none' : '';
+        if (!fullLen) { setInputIfIdle('mgJendaiWInput', eff); mgSetRange('mgJendaiWRange', eff, Math.max(4000, eff)); }
         setInputIfIdle('mgJendaiHInput', Math.round(state.jendaiH));
-        setInputIfIdle('mgJendaiDInput', Math.round(getJendaiDepth()));
-        // ㄱ자 젠다이 전용: 꺾임 기준(메지선 맞춤 | 직접 치수 재기) + 세면대쪽/변기쪽 길이
+        // ㄱ자 젠다이 전용: 꺾임 기준(메지선 맞춤 | 직접 치수 재기)
         const isL = state.jendaiShape === 'L';
         const lBox = mgEl('mgJendaiLBox'); if (lBox) lBox.style.display = isL ? 'flex' : 'none';
         const wSub = mgEl('mgJendaiWSub');
         if (wSub) { const wt = isL ? 'mm · 전체 = 변기쪽 + 세면대쪽' : 'mm · 벽을 따라'; if (wSub.textContent !== wt) wSub.textContent = wt; }
         const shpNote = mgEl('mgJendaiShapeNote');
         if (shpNote) {
-          const nt = isL
-            ? 'ㄱ자 젠다이는 꺾임 기준(메지선 맞춤 / 직접 치수 재기)과 세면대쪽·변기쪽 길이를 함께 맞춰요. 한 쪽을 바꾸면 전체 길이(변기쪽+세면대쪽) 안에서 반대쪽이 자동으로 연동돼요.'
-            : '일자 젠다이는 길이·높이·깊이만 재면 돼요.';
+          let nt;
+          if (isL) {
+            nt = fullLen
+              ? 'ㄱ자 젠다이는 꺾임 기준만 고르면 돼요. 길이는 정면 가로 폭 그대로예요.'
+              : 'ㄱ자 젠다이는 꺾임 기준부터 고르세요. 직접 치수 재기면 변기쪽 날개 길이만 재면 세면대쪽은 자동으로 계산돼요.';
+          } else {
+            nt = fullLen
+              ? '통젠다이 끝까지는 정면 가로 폭 그대로라 높이만 재면 돼요.'
+              : '일자 젠다이는 길이·높이만 재면 돼요.';
+          }
           if (shpNote.textContent !== nt) shpNote.textContent = nt;
         }
         if (isL) {
           const LS = getJendaiLSplit();
           const fixed = state.jendaiSplitMode === 'fixed';
           document.querySelectorAll('#mgJendaiSplitOpts .mg-opt').forEach(function (b) { b.classList.toggle('active', (b.dataset.mgJsm === 'fixed') === fixed); });
+          // 메지선 맞춤(snap)이면 입력칸 없이 한 줄 요약만, 직접 치수 재기(fixed)일 때만 변기쪽 날개 길이 1칸
+          const aprF = mgEl('mgJendaiApronField'); if (aprF) aprF.style.display = fixed ? '' : 'none';
           const note = mgEl('mgJendaiSplitNote');
           if (note) {
-            const nt = '변기쪽(날개) = ' + LS.apronMm + 'mm · 세면대쪽 = ' + LS.legMm + 'mm · 합계 ' + (LS.apronMm + LS.legMm) + 'mm'
-              + (fixed ? ' · 직접 잰 치수 그대로 고정(선시공 젠다이)' : (LS.snapped ? ' · 정면 세로 메지선 ' + LS.snapLineMm + 'mm에 자동 맞춤' : ' · 맞춰지는 메지선이 없어 기본 위치(변기쪽 최소 700mm 기준)'));
+            const nt = fixed ? '' : ((LS.snapped ? '메지선 자동 맞춤: ' : '기본 위치 기준: ') + '변기쪽 ' + LS.apronMm + 'mm · 세면대쪽 ' + LS.legMm + 'mm');
             if (note.textContent !== nt) note.textContent = nt;
+            const nd = nt ? '' : 'none';
+            if (note.style.display !== nd) note.style.display = nd;
           }
           const bnd = mgJendaiSideBounds(eff);
-          const li = mgEl('mgJendaiLegInput'), ai = mgEl('mgJendaiApronInput');
-          if (li) { li.min = String(bnd.lo); li.max = String(bnd.hi); }
+          const ai = mgEl('mgJendaiApronInput');
           if (ai) { ai.min = String(bnd.lo); ai.max = String(bnd.hi); }
-          setInputIfIdle('mgJendaiLegInput', LS.legMm); mgSetRange('mgJendaiLegRange', LS.legMm, bnd.hi);
-          const lr = mgEl('mgJendaiLegRange'); if (lr) lr.min = String(bnd.lo);
           setInputIfIdle('mgJendaiApronInput', LS.apronMm); mgSetRange('mgJendaiApronRange', LS.apronMm, bnd.hi);
           const ar = mgEl('mgJendaiApronRange'); if (ar) ar.min = String(bnd.lo);
+          const legCalc = mgEl('mgJendaiLegCalc');
+          if (legCalc) {
+            const lt = '세면대쪽(날개 뺀 부분) = ' + LS.legMm + 'mm';
+            if (legCalc.textContent !== lt) legCalc.textContent = lt;
+          }
           document.querySelectorAll('[data-mg-jaq]').forEach(function (b) { b.classList.toggle('active', Number(b.dataset.mgJaq) === Number(LS.apronMm)); });
         }
       }
