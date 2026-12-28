@@ -147,6 +147,14 @@
   /* ?to=업체명 전용 표시 배지 */
   .to-strip { display: flex; align-items: center; justify-content: center; gap: 6px; padding: 7px 12px; border-radius: 11px; background: var(--accent-bg); border: 1px solid var(--accent); color: #7c4713; font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; text-align: center; }
   .to-strip[hidden] { display: none; }
+  /* ===== 실무 점검 경고 (현장 시공 불가·간섭 치수 자동 감지) ===== */
+  .sanity-strip { display: flex; flex-direction: column; gap: 6px; }
+  .sanity-strip[hidden] { display: none; }
+  .sanity-item { padding: 9px 12px; border-radius: 11px; font-size: 12.5px; font-weight: 800; line-height: 1.45; word-break: keep-all; }
+  .sanity-item.warn { background: #fffbeb; border: 1px solid #fcd34d; color: #92400e; }
+  .sanity-item.danger { background: #fef2f2; border: 1px solid #fca5a5; color: #b91c1c; }
+  .mg-sanity { display: flex; flex-direction: column; gap: 6px; }
+  .mg-sanity[hidden] { display: none; }
   .to-share-note { align-self: flex-start; display: inline-flex; align-items: center; min-height: 28px; padding: 3px 11px; border-radius: 99px; background: var(--accent-bg); border: 1px solid var(--accent); color: #7c4713; font-size: 12.5px; font-weight: 700; letter-spacing: -0.01em; }
   .to-share-note[hidden] { display: none; }
   .confirm-btn-row { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; }
@@ -725,6 +733,7 @@
     <input type="file" id="fileInput" accept="image/*" hidden>
   </header>
   <div class="to-strip" id="toBadge" hidden></div>
+  <div class="sanity-strip" id="sanityStrip" hidden role="status" aria-live="polite" aria-label="실무 점검 경고"></div>
 
   <div class="main-grid">
     <div class="plan-col" id="planCol">
@@ -825,6 +834,7 @@
         <button type="button" class="mg-done" id="mgDone" hidden>✅ 도면 완성하기</button>
       </div>
       <div class="mg-hint" id="mgHint"></div>
+      <div class="mg-sanity" id="mgSanityWarn" hidden aria-live="polite"></div>
       <div class="mg-body" id="mgBody">
 
         <!-- 1단계 · 욕실 구조 -->
@@ -960,9 +970,32 @@
           <div id="mgJendaiNoneNote" class="mg-note" style="display:none; margin-top:2px;">젠다이가 없으면 잴 치수가 없어요. 「다음 →」으로 넘어가세요.</div>
           <div id="mgJendaiFields" style="margin-top:8px;">
             <div class="mg-field" data-mg-field="len">
-              <div class="mg-flabel"><span>젠다이 길이 ↔</span><small>mm · 벽을 따라</small></div>
+              <div class="mg-flabel"><span>젠다이 길이 ↔</span><small id="mgJendaiWSub">mm · 벽을 따라</small></div>
               <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-50">−50</button><input type="number" id="mgJendaiWInput" min="300" max="5000" step="50" value="1450" aria-label="젠다이 길이 (mm)"><button type="button" class="mg-step-btn" data-mg-step="50">+50</button></div>
               <input type="range" id="mgJendaiWRange" min="300" max="4000" step="50" value="1450" aria-label="젠다이 길이 조절">
+            </div>
+            <!-- ㄱ자 젠다이 전용: 꺾임 기준(메지선 맞춤 | 직접 치수 재기) + 세면대쪽(날개 뺀 부분) / 변기쪽 날개(변기 자리) 길이 -->
+            <div id="mgJendaiLBox" style="margin-top:8px; display:none; flex-direction:column; gap:8px;">
+              <div class="mg-field" data-mg-field="split">
+                <div class="mg-flabel"><span>젠다이 꺾임 기준</span><small>ㄱ자 젠다이</small></div>
+                <div class="mg-opts mg-opts-2" id="mgJendaiSplitOpts" role="group" aria-label="젠다이 꺾임 기준">
+                  <button type="button" class="mg-opt" data-mg-jsm="snap">메지선 맞춤</button>
+                  <button type="button" class="mg-opt" data-mg-jsm="fixed">직접 치수 재기</button>
+                </div>
+                <div class="mg-note" id="mgJendaiSplitNote" style="margin-top:4px;"></div>
+              </div>
+              <div class="mg-field" data-mg-field="leg">
+                <div class="mg-flabel"><span>세면대쪽 길이 ↔</span><small>mm · 날개 뺀 부분</small></div>
+                <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-10">−10</button><input type="number" id="mgJendaiLegInput" min="300" max="4000" step="10" value="830" aria-label="세면대쪽 길이 (날개 뺀 부분, mm)"><button type="button" class="mg-step-btn" data-mg-step="10">+10</button></div>
+                <input type="range" id="mgJendaiLegRange" min="300" max="4000" step="10" value="830" aria-label="세면대쪽 길이 조절">
+              </div>
+              <div class="mg-field" data-mg-field="apron">
+                <div class="mg-flabel"><span>변기쪽 날개 길이 ↔</span><small>mm · 변기 자리</small></div>
+                <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-10">−10</button><input type="number" id="mgJendaiApronInput" min="300" max="4000" step="10" value="620" aria-label="변기쪽 날개 길이 (변기 자리, mm)"><button type="button" class="mg-step-btn" data-mg-step="10">+10</button></div>
+                <div class="mg-inline" style="margin-top:5px;"><button type="button" class="mg-quick" data-mg-jaq="700">700</button><button type="button" class="mg-quick" data-mg-jaq="750">750</button><button type="button" class="mg-quick" data-mg-jaq="800">800</button></div>
+                <input type="range" id="mgJendaiApronRange" min="300" max="4000" step="10" value="620" aria-label="변기쪽 날개 길이 조절">
+                <div class="mg-fit-tip danger" id="mgJendaiApronWarn" hidden style="margin-top:6px;"></div>
+              </div>
             </div>
             <div style="margin-top:8px; display:flex; flex-direction:column; gap:8px;">
               <div class="mg-field" data-mg-field="height">
@@ -974,7 +1007,7 @@
                 <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-10">−10</button><input type="number" id="mgJendaiDInput" min="80" max="600" step="10" value="180" aria-label="젠다이 깊이 (mm)"><button type="button" class="mg-step-btn" data-mg-step="10">+10</button></div>
               </div>
             </div>
-            <div class="mg-note" style="margin-top:6px;">ㄱ자 젠다이는 세면대 쪽 다리 폭이 정면 세로 메지선에 자동으로 맞춰져요.</div>
+            <div class="mg-note" id="mgJendaiShapeNote" style="margin-top:6px;">ㄱ자 젠다이는 꺾임 기준(메지선 맞춤 / 직접 치수 재기)과 세면대쪽·변기쪽 길이를 함께 맞춰요.</div>
           </div>
         </div>
 
@@ -1642,6 +1675,7 @@
             </div>
             <input type="range" id="fixJendaiLegRange" min="50" max="1200" step="1" value="700" aria-label="젠다이 세면대쪽 폭 조절">
             <div class="intf-note" id="fixJendaiLegNote"></div>
+            <div class="mg-fit-tip danger" id="fixJendaiLegWarn" hidden style="margin-top:4px;"></div>
           </div>
               </div>
 
@@ -4091,7 +4125,9 @@
       const consultLine = getConsultSummaryNotes('kitchen').length ? `\n[협의] ${getConsultSummaryNotes('kitchen').join(' / ')}` : '';
       const foTxt = faceOrientSummary('kitchen');
       const foLine = foTxt ? `\n[면별 타일 방향] ${foTxt}` : '';
-      return `[주방 시공] 타일 ${state.tileW}×${state.tileH} | ${kl}${k.mirror ? '(좌우반전)' : ''} · ${dimTxt}\n[상부장·기준] ${upperTxt} · ${tileCalc} · ${ka}\n[옵션] ${kOpts.join(' · ')}${offLine}${foLine}${consultLine}\n${buildMaterialSummary()}`;
+      const sanityK = getSpaceSanityWarnings('kitchen').map(function (w) { return w.text; }).join(' / ');
+      const sanityLineK = sanityK ? `\n[실무 경고] ${sanityK}` : '';
+      return `[주방 시공] 타일 ${state.tileW}×${state.tileH} | ${kl}${k.mirror ? '(좌우반전)' : ''} · ${dimTxt}\n[상부장·기준] ${upperTxt} · ${tileCalc} · ${ka}\n[옵션] ${kOpts.join(' · ')}${offLine}${foLine}${consultLine}${sanityLineK}\n${buildMaterialSummary()}`;
     }
     if (state.spaceType === 'entrance') {
       const en = normalizeEntranceState(state.entrance);
@@ -4101,7 +4137,9 @@
       const consultLine = getConsultSummaryNotes('entrance').length ? `\n[협의] ${getConsultSummaryNotes('entrance').join(' / ')}` : '';
       const foTxtE = faceOrientSummary('entrance');
       const foLineE = foTxtE ? `\n[면별 타일 방향] ${foTxtE}` : '';
-      return `[현관 시공] 타일 ${state.tileW}×${state.tileH} | ${el}${en.mirror ? '(좌우반전)' : ''} · ${en.width}×${en.depth}mm\n[구성·기준] ${en.cabFloat ? `하부 띄움 ${en.cabFloatH}mm` : '바닥 밀착'} · ${egLine.baseLabel} · ${egLine.hasStep ? `디딤석 폭 ${Math.round(egLine.stepW)}mm` : '디딤석 없음'} · 거실 마루 두께 ${Math.round(en.floorThick)}mm · ${ea}\n[현관 구조] ${entranceExtraSummary(en)}${foLineE}${consultLine}\n${buildMaterialSummary()}`;
+      const sanityE = getSpaceSanityWarnings('entrance').map(function (w) { return w.text; }).join(' / ');
+      const sanityLineE = sanityE ? `\n[실무 경고] ${sanityE}` : '';
+      return `[현관 시공] 타일 ${state.tileW}×${state.tileH} | ${el}${en.mirror ? '(좌우반전)' : ''} · ${en.width}×${en.depth}mm\n[구성·기준] ${en.cabFloat ? `하부 띄움 ${en.cabFloatH}mm` : '바닥 밀착'} · ${egLine.baseLabel} · ${egLine.hasStep ? `디딤석 폭 ${Math.round(egLine.stepW)}mm` : '디딤석 없음'} · 거실 마루 두께 ${Math.round(en.floorThick)}mm · ${ea}\n[현관 구조] ${entranceExtraSummary(en)}${foLineE}${consultLine}${sanityLineE}\n${buildMaterialSummary()}`;
     }
     const fCfg = state.wallAlign.front, lCfg = state.wallAlign.left, rCfg = state.wallAlign.right;
     const fCuts = getCutSizes(state.wallW, state.tileW, fCfg.hAlign, fCfg.startTileMm, (state.partKind !== 'none' || state.roomType === 'pillar') ? getBathFrontSplitMm() : null, getWallOffsetShift('front'));
@@ -4145,7 +4183,9 @@
     const foTxtB = faceOrientSummary('bath');
     const foLineB = foTxtB ? `\n[면별 타일 방향] ${foTxtB}` : '';
     const fitTxtB = bathFitTipText();
-    return `[시공 설정] ${tileStr} | ${wallStr}\n[구조·기준] ${rtStr} · ${doorStr} · ${jendaiStr} · ${tubStr} · ${partStr} · ${alignStr}\n${cabStr}${foLineB}\n[실무 체크] ${fitTxtB}${consultLineBath}\n${buildMaterialSummary()}`;
+    const sanityB = getSpaceSanityWarnings('bath').map(function (w) { return w.text; }).join(' / ');
+    const sanityLineB = sanityB ? `\n[실무 경고] ${sanityB}` : '';
+    return `[시공 설정] ${tileStr} | ${wallStr}\n[구조·기준] ${rtStr} · ${doorStr} · ${jendaiStr} · ${tubStr} · ${partStr} · ${alignStr}\n${cabStr}${foLineB}\n[실무 체크] ${fitTxtB}${sanityLineB}${consultLineBath}\n${buildMaterialSummary()}`;
   }
 
   function syncMemoFromTags() {
@@ -4311,6 +4351,90 @@
     return { level: level, head: head, sub: subBits.join(' · '), rem: rem, maxShower600: maxShower600, toiletClear: toiletClear, basinAt: basinAt, pt: pt, wallW: wallW, showerW: showerW };
   }
   function bathFitTipText(t) { t = t || getBathFitTip(); return t.head + (t.sub ? (' — ' + t.sub) : ''); }
+  // ===== 실무 점검: 현장 시공 불가·간섭 치수 자동 감지 (욕실·주방·현관 공통) =====
+  // 정상이면 빈 배열. 문제가 있을 때만 {level:'warn'|'danger', key, text} 목록을 돌려준다.
+  // → 일반 화면 상단(#sanityStrip) · 실측 가이드 상단(#mgSanityWarn) · 자동 요약([실무 경고])에 표시
+  function getSpaceSanityWarnings(spaceArg) {
+    const sp = spaceArg || state.spaceType;
+    const out = [];
+    const pushW = function (level, key, text) { out.push({ level: level, key: key, text: text }); };
+    if (sp === 'bath') {
+      // 1) ㄱ자 젠다이: 변기쪽 날개 700mm 미만 → 변기 설치 불가 / 세면대쪽 600mm 미만 → 수전 확보 부족
+      if (state.jendaiOn && state.jendaiShape === 'L') {
+        const LS = getJendaiLSplit();
+        if (LS.apronMm < JENDAI_APRON_MIN_MM) {
+          pushW('danger', 'jendaiApron', `🚨 변기 설치 불가! 날개(변기쪽)가 700mm 미만(${LS.apronMm}mm)이라 변기가 안 들어갑니다 — 조적 치수를 확인하세요`);
+        }
+        if (LS.legMm < JENDAI_LEG_MIN_MM) {
+          pushW('warn', 'jendaiLeg', `⚠️ ㄱ자 젠다이 세면대쪽이 ${LS.legMm}mm로 ${JENDAI_LEG_MIN_MM}mm 미만입니다 — 세면대 수전 좌우 300mm 확보를 확인하세요`);
+        }
+      }
+      // 2) 세면대 남은 폭 (샤워폭·파티션 두께 제외) — 기존 실무 계산 팁과 같은 기준
+      const ft = getBathFitTip();
+      if (ft.level === 'danger' || ft.level === 'warn') pushW(ft.level, 'basinRem', ft.head);
+      // 3) 샤워장 폭 < 700mm (욕조 제외) → 샤워 공간 협소
+      if (state.tubKind !== 'tile' && state.roomType !== 'side_tub') {
+        const sw = Math.round(Number(state.showerW) || 0);
+        if (sw > 0 && sw < 700) pushW('warn', 'showerW', `⚠️ 샤워장 폭이 ${sw}mm로 좁습니다 — 최소 700~750mm 권장`);
+      }
+      // 4) 양변기 중심이 벽 모서리·파티션 경계와 350mm 미만 간섭
+      if ((state.interference.toilet || {}).on !== false) {
+        const wallW = Math.max(100, Math.round(Number(state.wallW) || 2200));
+        const showerW = Math.max(0, Math.round(Number(state.showerW) || 0));
+        const hasPart = state.partKind !== 'none';
+        const pt = hasPart ? Math.max(0, Math.round(Number(state.partThick) || (state.partKind === 'masonry' ? 100 : 10))) : 0;
+        const rem = Math.max(0, wallW - showerW - pt);
+        const z0 = state.mirror ? (wallW - rem) : 0;
+        const z1 = state.mirror ? wallW : rem;
+        const tx = Math.max(0, Math.min(wallW, Number((state.interference.toilet || {}).x) || 0));
+        const toiletClear = Math.round(Math.min((tx - TOILET_ZONE_HALF_MM) - z0, z1 - (tx + TOILET_ZONE_HALF_MM)));
+        if (toiletClear < 0) pushW('warn', 'toiletEdge', `⚠️ 양변기 중심(${tx}mm)이 벽 모서리·파티션 경계와 ${Math.abs(toiletClear)}mm 겹칩니다 — 좌우 350mm 확보 필요`);
+      }
+    } else if (sp === 'kitchen') {
+      const k = normalizeKitchenState(state.kitchen);
+      const dims = getKitchenDims(k);
+      const win = getKitchenWindowRect(k);
+      if (win) {
+        const ov = function (a0, a1, b0, b1) { return Math.max(0, Math.min(a1, b1) - Math.max(a0, b0)); };
+        const tall = getKitchenTallInfo(k, dims);
+        if (tall.kind === 'front') {
+          const o = ov(tall.x0, tall.x1, win.x0, win.x1);
+          if (o > 0.5) pushW('warn', 'winTall', `⚠️ 키큰장(또는 기둥)이 주방 창문을 가립니다 — 키큰장 ${Math.round(tall.x0)}~${Math.round(tall.x1)}mm · 창문 ${Math.round(win.x0)}~${Math.round(win.x1)}mm 겹침 ${Math.round(o)}mm`);
+        }
+        const pRect = getKitchenPillarRect(k, dims);
+        if (pRect && pRect.wall === 'front') {
+          const o = ov(pRect.x0, pRect.x1, win.x0, win.x1);
+          if (o > 0.5) pushW('warn', 'winPillar', `⚠️ 키큰장(또는 기둥)이 주방 창문을 가립니다 — 기둥 ${Math.round(pRect.x0)}~${Math.round(pRect.x1)}mm · 창문 ${Math.round(win.x0)}~${Math.round(win.x1)}mm 겹침 ${Math.round(o)}mm`);
+        }
+        // 창문이 천장 높이를 넘거나 바닥 아래로 내려가는지 (clamp 전 원래 치수로 계산)
+        const counterH = getKitchenCounterH(k);
+        const rawBottom = (k.windowBottom === null || k.windowBottom === undefined) ? null : Math.max(0, Math.min(1200, Math.round(Number(k.windowBottom) || 0)));
+        const z0raw = rawBottom === null ? win.z0 : counterH + rawBottom;
+        const z1raw = z0raw + win.h;
+        if (z1raw > dims.height + 0.5) pushW('warn', 'winTop', `⚠️ 주방 창문 상단(${Math.round(z1raw)}mm)이 천장(${Math.round(dims.height)}mm)보다 높습니다 — 창문 세로를 줄이세요`);
+        if (z0raw < -0.5) pushW('warn', 'winBottom', `⚠️ 주방 창문 하단이 바닥 아래로 내려갑니다 (${Math.round(z0raw)}mm)`);
+        if (Number(k.windowW) > dims.width + 0.5) pushW('warn', 'winWide', `⚠️ 주방 창문 가로(${Math.round(k.windowW)}mm)가 벽 폭(${Math.round(dims.width)}mm)보다 넓습니다`);
+      }
+    } else if (sp === 'entrance') {
+      const en = normalizeEntranceState(state.entrance);
+      const g = getEntranceGeom(en);
+      // 1) 양쪽 신발장 통로 폭 < 750mm
+      if (en.shoePos === 'both') {
+        const clear = g.eW - 2 * g.shoeDepth;
+        if (clear < 750) pushW('warn', 'shoeClear', `⚠️ 양쪽 신발장 사이 통로가 좁습니다(750mm 미만) — 통로 ${Math.round(clear)}mm (현관 폭 ${Math.round(g.eW)} − 신발장 ${Math.round(g.shoeDepth)}×2)`);
+      }
+      // 2) 중문 통행 개구부 < 700mm
+      if (en.midDoorOn) {
+        const open = g.eW - (g.midWL + g.midWR);
+        if (open < 700) pushW('danger', 'midOpen', `🚨 중문 통행 개구부가 700mm 미만입니다 — 개구부 ${Math.round(open)}mm (현관 폭 ${Math.round(g.eW)} − 보 ${Math.round(g.midWL)}+${Math.round(g.midWR)})`);
+      }
+      // 3) 모순 치수: 디딤석 깊이 ≥ 현관 깊이 / 현관문 폭 > 현관 폭
+      const stepD = en.layout === 'step' ? en.stepD : (Number(en.didimW) || 300);
+      if (g.hasStep && stepD >= en.depth) pushW('warn', 'stepDeep', `⚠️ 디딤석 깊이(${Math.round(stepD)}mm)가 현관 깊이(${Math.round(en.depth)}mm) 이상입니다 — 디딤석 깊이를 확인하세요`);
+      if (Number(en.doorW) > Number(en.width) + 0.5) pushW('warn', 'doorWide', `⚠️ 현관문 폭(${Math.round(en.doorW)}mm)이 현관 폭(${Math.round(en.width)}mm)보다 넓습니다`);
+    }
+    return out;
+  }
   function getWallFaceKey(wall) {
     if (state.spaceType === 'entrance') return 'wall';
     return (wall === 'left' || wall === 'right') ? wall : 'front';
@@ -4904,7 +5028,7 @@
 
   // ㄱ자 젠다이 꺾임 경계(변기쪽 상부선반 ↔ 세면대쪽 조적 다리)
   const JENDAI_LEG_MIN_MM = 600;    // 세면대쪽 최소 확보 폭 (수전 센터 좌우 300mm)
-  const JENDAI_APRON_MIN_MM = 300;  // 변기쪽 상부선반 최소 폭
+  const JENDAI_APRON_MIN_MM = 700;  // 변기쪽 상부선반(날개) 최소 폭 = 변기 설치 최소 폭 700mm (이보다 좁으면 변기가 안 들어간다)
   // 꺾임 경계를 정면 벽 세로 메지선에 스냅한다. 오프셋이 움직이면 메지선을 따라 경계도 같이 움직인다.
   // 고정 치수 모드(jendaiSplitMode='fixed')에서는 선시공된 젠다이처럼 꺾임 위치가 입력 치수 그대로 고정되고,
   // 정면 타일 오프셋을 아무리 이동해도 젠다이 크기(splitMm)는 움직이지 않는다.
@@ -4921,8 +5045,18 @@
     const j0 = mirror ? Math.max(0, wallW - eff) : 0; // 젠다이 시작 (정면 벽 왼쪽 모서리 0mm 기준)
     const j1 = Math.min(wallW, j0 + eff);
     const baseSplit = mirror ? (j1 - eff * 0.48) : (j0 + eff * 0.48); // 기본 꺾임 기준 (외벽 쪽 48%)
-    const minSplit = mirror ? (j0 + JENDAI_LEG_MIN_MM) : (j0 + JENDAI_APRON_MIN_MM);
-    const maxSplit = mirror ? (j1 - JENDAI_APRON_MIN_MM) : (j1 - JENDAI_LEG_MIN_MM);
+    // 메지선 맞춤(snap) 가드: 변기쪽 날개 ≥ 700mm(변기 설치 최소 폭) · 세면대쪽 ≥ 600mm.
+    // 단, 젠다이 전체 폭 eff 자체가 700+500mm보다 좁을 때만 비례 완화한다.
+    let apronMin = JENDAI_APRON_MIN_MM, legMin = JENDAI_LEG_MIN_MM;
+    const relaxW = JENDAI_APRON_MIN_MM + 500;
+    const effJ = Math.max(0, j1 - j0);
+    if (effJ < relaxW) {
+      const k = effJ / relaxW;
+      apronMin = Math.max(50, Math.round(JENDAI_APRON_MIN_MM * k));
+      legMin = Math.max(50, Math.round(500 * k));
+    }
+    const minSplit = mirror ? (j0 + legMin) : (j0 + apronMin);
+    const maxSplit = mirror ? (j1 - apronMin) : (j1 - legMin);
     const fixedMode = state.jendaiSplitMode === 'fixed';
     let splitMm = baseSplit, snapped = false, snapLineMm = null;
     if (fixedMode) {
@@ -4939,13 +5073,13 @@
       const inRange = [];
       if (minSplit <= maxSplit) xs.forEach(function (x) { if (x >= minSplit - 0.5 && x <= maxSplit + 0.5) inRange.push(x); });
       if (inRange.length) {
-        // 조건(세면대쪽 ≥600mm, 변기쪽 ≥300mm)을 만족하는 메지선 중 기본 위치에서 가장 가까운 선
+        // 조건(세면대쪽 ≥600mm, 변기쪽 ≥700mm — 좁은 젠다이는 비례 완화)을 만족하는 메지선 중 기본 위치에서 가장 가까운 선
         const b = pickNearest(inRange, baseSplit);
         splitMm = b.x; snapped = true; snapLineMm = b.x;
       } else {
-        // 세면대쪽 600mm를 지키는 메지선이 없으면: 변기쪽 최소폭(300mm)만 지키는 메지선에 스냅하고,
+        // 세면대쪽 600mm를 지키는 메지선이 없으면: 변기쪽 최소폭(700mm)만 지키는 메지선에 스냅하고,
         // 600mm 부족분은 간섭 체크 경고로 알린다. (그런 메지선도 없으면 기본 위치 유지)
-        const apronMinEdge = mirror ? (j1 - JENDAI_APRON_MIN_MM) : (j0 + JENDAI_APRON_MIN_MM);
+        const apronMinEdge = mirror ? (j1 - apronMin) : (j0 + apronMin);
         const fb = mirror ? xs.filter(function (x) { return x <= apronMinEdge + 0.5; }) : xs.filter(function (x) { return x >= apronMinEdge - 0.5; });
         if (fb.length) { const b = pickNearest(fb, baseSplit); splitMm = b.x; snapped = true; snapLineMm = b.x; }
         else splitMm = Math.max(j0, Math.min(j1, baseSplit));
@@ -10806,6 +10940,47 @@
     });
   }
 
+  // ===== 실무 점검 경고를 일반 화면 상단 · 실측 가이드 상단 · ㄱ자 젠다이 입력칸에 반영 =====
+  function syncSanityWarningsUI() {
+    const list = getSpaceSanityWarnings(state.spaceType);
+    const sig = list.map(function (it) { return it.level + '|' + it.text; }).join('\n');
+    const renderList = function (el) {
+      if (!el) return;
+      if (el.dataset.sig !== sig) {
+        el.innerHTML = '';
+        list.forEach(function (it) {
+          const d = document.createElement('div');
+          d.className = 'sanity-item ' + it.level;
+          d.textContent = it.text;
+          el.appendChild(d);
+        });
+        el.dataset.sig = sig;
+      }
+      if (el.hidden !== !list.length) el.hidden = !list.length;
+    };
+    renderList(document.getElementById('sanityStrip'));
+    renderList(document.getElementById('mgSanityWarn'));
+    // ㄱ자 젠다이 변기쪽 날개 700mm 미만 전용 빨간 배너 (가이드 4단계 입력칸 · [도기·젠다이] 패널)
+    const apronWarn = (state.jendaiOn && state.jendaiShape === 'L') ? list.filter(function (it) { return it.key === 'jendaiApron'; })[0] : null;
+    const awSig = apronWarn ? apronWarn.text : '';
+    ['mgJendaiApronWarn', 'fixJendaiLegWarn'].forEach(function (id) {
+      const el = document.getElementById(id);
+      if (!el) return;
+      if (el.dataset.sig !== awSig) {
+        el.innerHTML = '';
+        if (apronWarn) {
+          const LS = getJendaiLSplit();
+          const short = Math.max(0, JENDAI_APRON_MIN_MM - LS.apronMm);
+          const main = document.createElement('span'); main.className = 'fit-main'; main.textContent = apronWarn.text;
+          const sub = document.createElement('span'); sub.className = 'fit-sub'; sub.textContent = '⚠️ 양변기 설치 권장 폭(700mm)보다 ' + short + 'mm 좁아요';
+          el.appendChild(main); el.appendChild(sub);
+        }
+        el.dataset.sig = awSig;
+      }
+      if (el.hidden !== !apronWarn) el.hidden = !apronWarn;
+    });
+  }
+
   function redraw() {
     syncViewSwitchUI();
     syncDoorPosUI();
@@ -10824,6 +10999,7 @@
     syncPlanStructBar();
     syncFaceOrientUI();
     syncBathFitTips();
+    syncSanityWarningsUI();
     mgSyncUI();
   }
 
@@ -11307,12 +11483,13 @@
     if (showLeg) {
       const LS = getJendaiLSplit();
       const eff = Math.max(100, getEffectiveJendaiW());
-      const maxLeg = Math.max(50, eff - 50);
+      const lo = Math.min(300, Math.max(50, eff - 50));
+      const maxLeg = Math.max(lo, eff - 300);
       setEl('fixJendaiLegInput', LS.fixedLegMm); setEl('fixJendaiLegRange', LS.fixedLegMm);
-      const li = document.getElementById('fixJendaiLegInput'); if (li) { li.min = '50'; li.max = String(maxLeg); }
-      const lr = document.getElementById('fixJendaiLegRange'); if (lr) { lr.min = '50'; lr.max = String(maxLeg); }
+      const li = document.getElementById('fixJendaiLegInput'); if (li) { li.min = String(lo); li.max = String(maxLeg); }
+      const lr = document.getElementById('fixJendaiLegRange'); if (lr) { lr.min = String(lo); lr.max = String(maxLeg); }
       const ln = document.getElementById('fixJendaiLegNote');
-      if (ln) ln.textContent = `변기쪽 ${LS.apronMm}mm / 세면대쪽 ${LS.legMm}mm · 고정 치수(선시공)라 꺾임 위치가 이 값 그대로 고정됩니다`;
+      if (ln) ln.textContent = `변기쪽(날개) ${LS.apronMm}mm / 세면대쪽 ${LS.legMm}mm · 합계 ${LS.apronMm + LS.legMm}mm — 고정 치수(선시공)라 꺾임 위치가 이 값 그대로 고정됩니다`;
     }
   }
   // 젠다이 높이 변경 ([젠다이] 패널 · 구조 탭 jendaiHInput 공통)
@@ -11359,8 +11536,10 @@
   }
   function setBathFixJendaiLeg(v) {
     const eff = Math.max(100, getEffectiveJendaiW());
+    const lo = Math.min(300, Math.max(50, eff - 50));
+    const maxLeg = Math.max(lo, eff - 300);
     state.jendaiSplitMode = 'fixed';
-    state.jendaiLegMm = Math.max(50, Math.min(eff - 50, Math.round(Number(v) || 0)));
+    state.jendaiLegMm = Math.max(lo, Math.min(maxLeg, Math.round(Number(v) || 0)));
     redraw();
   }
 
@@ -15581,6 +15760,9 @@
     'bath|3|h': '줄자 0점 = 바닥 → 천장 마감면(텍스·석고보드)까지. 젠다이 위가 아니라 바닥에서부터 잽니다.',
     'bath|4|shape': '젠다이 유무·형태를 고르면 아래 치수 입력칸이 그대로 바뀝니다. 프리셋 길이에서 어긋나면 4단계 길이로 미세 조정.',
     'bath|4|len': '줄자 0점 = 세면대 벽 왼쪽 모서리 → 젠다이 끝(파티션 안쪽 면·기둥 모서리)까지, 벽을 따라.',
+    'bath|4|split': '메지선 맞춤 = 정면 세로 메지선에 꺾임을 자동으로 맞춤(변기쪽 날개 700mm 이상 지켜 고름) · 직접 치수 재기 = 현장에서 잰 치수 그대로 고정(선시공 젠다이).',
+    'bath|4|leg': '줄자 0점 = 젠다이 꺾임 모서리(단차 끝) → 세면대쪽 젠다이 끝까지 (날개 부분 제외).',
+    'bath|4|apron': '줄자 0점 = 젠다이 꺾임 모서리(단차 끝) → 변기쪽 날개 끝까지 (변기 자리 폭 · 700mm 이상).',
     'bath|4|height': '줄자 0점 = 바닥 → 젠다이 윗면(상판 마감면)까지.',
     'bath|4|depth': '줄자 0점 = 정면 벽면 → 젠다이 앞면까지 튀어나온 길이.',
     'bath|5|shower': function () {
@@ -15909,6 +16091,58 @@
     state.jendaiDepth = Math.max(80, Math.min(600, n));
     mgAfter();
   }
+  // ----- ㄱ자 젠다이 꺾임 기준 · 세면대쪽(날개 뺀 부분) · 변기쪽 날개(변기 자리) — 총 길이 = 변기쪽 + 세면대쪽 -----
+  // 젠다이 전체 길이(eff)는 벽 실측값이라 그대로 두고, 한 쪽을 바꾸면 나머지 쪽이 eff − 값으로 연동된다.
+  // 한 쪽이라도 직접 건드리면 jendaiSplitMode='fixed' (선시공 젠다이 치수 그대로 고정)로 전환된다.
+  function mgJendaiLEffMax() {
+    const lim = getBathJendaiPillarLimit();
+    return Math.max(600, Math.min(5000, Math.round(state.wallW) || 2200, lim !== null ? lim : 5000));
+  }
+  function mgJendaiSideBounds(eff) {
+    const e = Math.max(100, Math.round(eff));
+    const lo = Math.min(300, Math.max(50, e - 50));
+    const hi = Math.max(lo, e - 300);
+    return { lo: lo, hi: hi };
+  }
+  function mgSetJendaiSplitMode(next) {
+    const mode = next === 'fixed' ? 'fixed' : 'snap';
+    mg.field = 'split';
+    if (mode === 'fixed' && state.jendaiSplitMode !== 'fixed') {
+      // 지금 보이는 꺾임 치수를 그대로 고정값으로 가져와 도면이 튋지 않게 한다
+      const cur = getJendaiLSplit();
+      state.jendaiLegMm = Math.max(50, Math.round(cur.legMm));
+    }
+    state.jendaiSplitMode = mode;
+    mgAfter();
+  }
+  function mgSetJendaiLeg(v) {
+    const n = Math.round(Number(v)); if (!isFinite(n)) return;
+    const LS = getJendaiLSplit();
+    const eff = Math.max(100, Math.round(LS.effJendaiW));
+    const b = mgJendaiSideBounds(eff);
+    const leg = Math.max(b.lo, Math.min(b.hi, n));
+    state.jendaiOn = true;
+    state.jendaiMode = 'custom';
+    state.jendaiW = Math.max(300, Math.min(5000, eff));
+    state.jendaiLegMm = leg;
+    state.jendaiSplitMode = 'fixed';
+    mg.field = 'leg';
+    mgAfter();
+  }
+  function mgSetJendaiApron(v) {
+    const n = Math.round(Number(v)); if (!isFinite(n)) return;
+    const LS = getJendaiLSplit();
+    const eff = Math.max(100, Math.round(LS.effJendaiW));
+    const b = mgJendaiSideBounds(eff);
+    const apron = Math.max(b.lo, Math.min(b.hi, n));
+    state.jendaiOn = true;
+    state.jendaiMode = 'custom';
+    state.jendaiW = Math.max(300, Math.min(5000, eff));
+    state.jendaiLegMm = Math.max(50, eff - apron);
+    state.jendaiSplitMode = 'fixed';
+    mg.field = 'apron';
+    mgAfter();
+  }
   function mgSetShowerW(v) {
     const n = Math.round(Number(v)); if (!isFinite(n)) return;
     const maxS = Math.max(400, Math.min(2000, state.wallW - 100));
@@ -15950,6 +16184,8 @@
       case 'mgRightDepthInput': mg.field = 'd'; mgSetRightDepth(v); break;
       case 'mgCeilInput': mg.field = 'h'; mgSetCeil(v); break;
       case 'mgJendaiWInput': mg.field = 'len'; mgSetJendaiLen(v); break;
+      case 'mgJendaiLegInput': mg.field = 'leg'; mgSetJendaiLeg(v); break;
+      case 'mgJendaiApronInput': mg.field = 'apron'; mgSetJendaiApron(v); break;
       case 'mgJendaiHInput': mg.field = 'height'; mgSetJendaiH(v); break;
       case 'mgJendaiDInput': mg.field = 'depth'; mgSetJendaiD(v); break;
       case 'mgShowerWInput': mg.field = 'shower'; mgSetShowerW(v); break;
@@ -16107,6 +16343,38 @@
         setInputIfIdle('mgJendaiWInput', eff); mgSetRange('mgJendaiWRange', eff, Math.max(4000, eff));
         setInputIfIdle('mgJendaiHInput', Math.round(state.jendaiH));
         setInputIfIdle('mgJendaiDInput', Math.round(getJendaiDepth()));
+        // ㄱ자 젠다이 전용: 꺾임 기준(메지선 맞춤 | 직접 치수 재기) + 세면대쪽/변기쪽 길이
+        const isL = state.jendaiShape === 'L';
+        const lBox = mgEl('mgJendaiLBox'); if (lBox) lBox.style.display = isL ? 'flex' : 'none';
+        const wSub = mgEl('mgJendaiWSub');
+        if (wSub) { const wt = isL ? 'mm · 전체 = 변기쪽 + 세면대쪽' : 'mm · 벽을 따라'; if (wSub.textContent !== wt) wSub.textContent = wt; }
+        const shpNote = mgEl('mgJendaiShapeNote');
+        if (shpNote) {
+          const nt = isL
+            ? 'ㄱ자 젠다이는 꺾임 기준(메지선 맞춤 / 직접 치수 재기)과 세면대쪽·변기쪽 길이를 함께 맞춰요. 한 쪽을 바꾸면 전체 길이(변기쪽+세면대쪽) 안에서 반대쪽이 자동으로 연동돼요.'
+            : '일자 젠다이는 길이·높이·깊이만 재면 돼요.';
+          if (shpNote.textContent !== nt) shpNote.textContent = nt;
+        }
+        if (isL) {
+          const LS = getJendaiLSplit();
+          const fixed = state.jendaiSplitMode === 'fixed';
+          document.querySelectorAll('#mgJendaiSplitOpts .mg-opt').forEach(function (b) { b.classList.toggle('active', (b.dataset.mgJsm === 'fixed') === fixed); });
+          const note = mgEl('mgJendaiSplitNote');
+          if (note) {
+            const nt = '변기쪽(날개) = ' + LS.apronMm + 'mm · 세면대쪽 = ' + LS.legMm + 'mm · 합계 ' + (LS.apronMm + LS.legMm) + 'mm'
+              + (fixed ? ' · 직접 잰 치수 그대로 고정(선시공 젠다이)' : (LS.snapped ? ' · 정면 세로 메지선 ' + LS.snapLineMm + 'mm에 자동 맞춤' : ' · 맞춰지는 메지선이 없어 기본 위치(변기쪽 최소 700mm 기준)'));
+            if (note.textContent !== nt) note.textContent = nt;
+          }
+          const bnd = mgJendaiSideBounds(eff);
+          const li = mgEl('mgJendaiLegInput'), ai = mgEl('mgJendaiApronInput');
+          if (li) { li.min = String(bnd.lo); li.max = String(bnd.hi); }
+          if (ai) { ai.min = String(bnd.lo); ai.max = String(bnd.hi); }
+          setInputIfIdle('mgJendaiLegInput', LS.legMm); mgSetRange('mgJendaiLegRange', LS.legMm, bnd.hi);
+          const lr = mgEl('mgJendaiLegRange'); if (lr) lr.min = String(bnd.lo);
+          setInputIfIdle('mgJendaiApronInput', LS.apronMm); mgSetRange('mgJendaiApronRange', LS.apronMm, bnd.hi);
+          const ar = mgEl('mgJendaiApronRange'); if (ar) ar.min = String(bnd.lo);
+          document.querySelectorAll('[data-mg-jaq]').forEach(function (b) { b.classList.toggle('active', Number(b.dataset.mgJaq) === Number(LS.apronMm)); });
+        }
       }
     } else if (mg.step === 5) {
       setInputIfIdle('mgShowerWInput', Math.round(state.showerW));
@@ -17930,10 +18198,28 @@
         const a = mgMid(bTL, bTR), b = mgMid(fTLp, fTRp);
         mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 10);
         mgBadge(c, W, H, b.x, b.y + 150, '📍 지금 재는 곳', '젠다이 깊이 ' + Math.round(jd) + 'mm');
+      } else if ((fld === 'leg' || fld === 'apron') && state.jendaiShape === 'L') {
+        // ㄱ자 젠다이: 세면대쪽(다리)·변기쪽(날개) 구간만 ● 시작(꺾임) ───→ ● 끝(그 쪽 끝) 화살표 (좌우 반전 포함)
+        const LS = getJendaiLSplit();
+        const spanJ = Math.max(1, LS.j1Mm - LS.j0Mm);
+        const uAt = function (xmm) { return uS + (uE - uS) * Math.max(0, Math.min(1, (xmm - LS.j0Mm) / spanJ)); };
+        const atF = function (u) { const t = (u - uS) / Math.max(1e-6, uE - uS); return { x: fTLp.x + (fTRp.x - fTLp.x) * t, y: fTLp.y + (fTRp.y - fTLp.y) * t }; };
+        const atB = function (u) { const t = (u - uS) / Math.max(1e-6, uE - uS); return { x: bTL.x + (bTR.x - bTL.x) * t, y: bTL.y + (bTR.y - bTL.y) * t }; };
+        const isLeg = fld === 'leg';
+        const sA = isLeg ? (state.mirror ? LS.j0Mm : LS.splitMm) : (state.mirror ? LS.splitMm : LS.j0Mm);
+        const sB = isLeg ? (state.mirror ? LS.splitMm : LS.j1Mm) : (state.mirror ? LS.j1Mm : LS.splitMm);
+        const endX = isLeg ? (state.mirror ? LS.j0Mm : LS.j1Mm) : (state.mirror ? LS.j1Mm : LS.j0Mm);
+        const uLo = uAt(Math.min(sA, sB)), uHi = uAt(Math.max(sA, sB));
+        mgFillPoly(c, [atB(uLo), atB(uHi), atF(uHi), atF(uLo)], 'rgba(239,68,68,0.18)');
+        const a = atF(uAt(LS.splitMm)), b = atF(uAt(endX));
+        mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 12);
+        mgBadge(c, W, H, (a.x + b.x) / 2, Math.min(a.y, b.y) - 92, '📍 지금 재는 곳', isLeg ? ('세면대쪽 길이 ' + LS.legMm + 'mm (날개 뺀 부분)') : ('변기쪽 날개 ' + LS.apronMm + 'mm (변기 자리)'));
       } else {
         // 젠다이 길이: 젠다이 윗면 앞쪽 모서리(앞-왼 → 앞-오)를 따라
         mgArrow(c, fTLp.x, fTLp.y, fTRp.x, fTRp.y, MG_RED, 12);
-        mgBadge(c, W, H, (bTL.x + bTR.x) / 2, bTL.y - 96, '📍 지금 재는 곳', '젠다이 길이 ' + Math.round(effW) + 'mm');
+        let jTxt = '젠다이 길이 ' + Math.round(effW) + 'mm';
+        if (fld === 'split' && state.jendaiShape === 'L') { const LSs = getJendaiLSplit(); jTxt = '변기쪽(날개) ' + LSs.apronMm + 'mm · 세면대쪽 ' + LSs.legMm + 'mm'; }
+        mgBadge(c, W, H, (bTL.x + bTR.x) / 2, bTL.y - 96, '📍 지금 재는 곳', jTxt);
       }
       return;
     }
@@ -18169,10 +18455,22 @@
       } else if (fld === 'height') {
         vArrow(state.jendaiH / state.wallH);
         mgBadge(c, W, H, (x0 + x1) / 2, y1 + 260, '📍 지금 재는 곳', '젠다이 높이 ' + Math.round(state.jendaiH) + 'mm');
+      } else if ((fld === 'leg' || fld === 'apron') && state.jendaiShape === 'L') {
+        // ㄱ자 젠다이: 세면대쪽(다리)·변기쪽(날개) 구간만 ● 시작(꺾임) ───→ ● 끝(그 쪽 끝) 화살표 (좌우 반전 포함)
+        const LS = getJendaiLSplit();
+        const isLeg = fld === 'leg';
+        const sA = isLeg ? (state.mirror ? LS.j0Mm : LS.splitMm) : (state.mirror ? LS.splitMm : LS.j0Mm);
+        const sB = isLeg ? (state.mirror ? LS.splitMm : LS.j1Mm) : (state.mirror ? LS.j1Mm : LS.splitMm);
+        const endX = isLeg ? (state.mirror ? LS.j0Mm : LS.j1Mm) : (state.mirror ? LS.j1Mm : LS.j0Mm);
+        c.save(); c.fillStyle = 'rgba(239,68,68,0.18)'; c.fillRect(X(Math.min(sA, sB)), y0, Math.abs(X(sB) - X(sA)), y1 - y0); c.restore();
+        mgArrow(c, X(LS.splitMm), y1, X(endX), y1, MG_RED, 9);
+        mgBadge(c, W, H, (X(sA) + X(sB)) / 2, y1 + 260, '📍 지금 재는 곳', isLeg ? ('세면대쪽 길이 ' + LS.legMm + 'mm (날개 뺀 부분)') : ('변기쪽 날개 ' + LS.apronMm + 'mm (변기 자리)'));
       } else {
         // 젠다이 길이: 젠다이 앞면 모서리(y1)를 따라 왼쪽 → 오른쪽
         mgArrow(c, x0, y1, x1, y1, MG_RED, 9);
-        mgBadge(c, W, H, (x0 + x1) / 2, y1 + 260, '📍 지금 재는 곳', '젠다이 길이 ' + Math.round(eff) + 'mm');
+        let jTxt = '젠다이 길이 ' + Math.round(eff) + 'mm';
+        if (fld === 'split' && state.jendaiShape === 'L') { const LSs = getJendaiLSplit(); jTxt = '변기쪽(날개) ' + LSs.apronMm + 'mm · 세면대쪽 ' + LSs.legMm + 'mm'; }
+        mgBadge(c, W, H, (x0 + x1) / 2, y1 + 260, '📍 지금 재는 곳', jTxt);
       }
       return;
     }
@@ -18368,6 +18666,10 @@
       if (jshapeBtn) { mgSetBathJendaiShape(jshapeBtn.dataset.mgJ); return; }
       const jOptBtn = t.closest && t.closest('#mgJendaiOpts .mg-opt');
       if (jOptBtn) { mgSetJendaiMode(jOptBtn.dataset.mgJ, 'shape'); return; }
+      const jsmBtn = t.closest && t.closest('#mgJendaiSplitOpts .mg-opt');
+      if (jsmBtn) { mgSetJendaiSplitMode(jsmBtn.dataset.mgJsm); return; }
+      const jaqBtn = t.closest && t.closest('[data-mg-jaq]');
+      if (jaqBtn) { mg.field = 'apron'; mgSetJendaiApron(Number(jaqBtn.dataset.mgJaq)); return; }
       const pfitBtn = t.closest && t.closest('#mgPillarFitOpts .mg-opt');
       if (pfitBtn) { mgSetPillarFit(pfitBtn.dataset.mgPfit === '1'); return; }
       const skirtBtn = t.closest && t.closest('#mgTubSkirtOpts .mg-opt');
@@ -18381,7 +18683,7 @@
       if (t.closest && t.closest('#mgDepthSplitBtn')) { mg.depthSplit = !mg.depthSplit; redraw(); return; }
     });
 
-    ['mgPillarWInput', 'mgPillarDInput', 'mgPillarPosInput', 'mgPartDepthInput', 'mgPartThickInput', 'mgTileWInput', 'mgTileHInput', 'mgWallWInput', 'mgDepthInput', 'mgLeftDepthInput', 'mgRightDepthInput', 'mgCeilInput', 'mgJendaiWInput', 'mgJendaiHInput', 'mgJendaiDInput', 'mgShowerWInput', 'mgToiletInput', 'mgVanityInput'].forEach(function (id) {
+    ['mgPillarWInput', 'mgPillarDInput', 'mgPillarPosInput', 'mgPartDepthInput', 'mgPartThickInput', 'mgTileWInput', 'mgTileHInput', 'mgWallWInput', 'mgDepthInput', 'mgLeftDepthInput', 'mgRightDepthInput', 'mgCeilInput', 'mgJendaiWInput', 'mgJendaiLegInput', 'mgJendaiApronInput', 'mgJendaiHInput', 'mgJendaiDInput', 'mgShowerWInput', 'mgToiletInput', 'mgVanityInput'].forEach(function (id) {
       const el = mgEl(id); if (!el) return;
       el.addEventListener('input', function () { mgHandleNumber(id, el.value); });
       el.addEventListener('change', function () { mgHandleNumber(id, el.value); redraw(); });
@@ -18392,6 +18694,8 @@
       mgDepthRange: function (v) { mg.field = 'd'; mgSetDepth(v); },
       mgCeilRange: function (v) { mg.field = 'h'; mgSetCeil(v); },
       mgJendaiWRange: function (v) { mg.field = 'len'; mgSetJendaiLen(v); },
+      mgJendaiLegRange: function (v) { mg.field = 'leg'; mgSetJendaiLeg(v); },
+      mgJendaiApronRange: function (v) { mg.field = 'apron'; mgSetJendaiApron(v); },
       mgToiletRange: function (v) { mg.field = 'toilet'; mgSetToilet(v); },
       mgVanityRange: function (v) { mg.field = 'vanity'; mgSetVanity(v); },
       mgKWidthRange: function (v) { mgKSetNum('width', v, 800, 10000, 'w'); },
@@ -18597,6 +18901,7 @@
       handleTileTap: handleTileTap,
       getBathGroutModel: getBathGroutModel,
       getBathFitTip: getBathFitTip,
+      getSpaceSanityWarnings: getSpaceSanityWarnings,
       packCurrentStateS: packCurrentStateS,
       unpackConfirmState: unpackConfirmState,
       computeLayoutSheetCount: computeLayoutSheetCount,
