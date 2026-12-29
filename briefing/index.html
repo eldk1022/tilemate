@@ -742,6 +742,66 @@
   .mg-fit-tip.warn { border-color: #fde68a; background: #fffbeb; color: #92400e; }
   .mg-fit-tip.danger { border-color: #fecaca; background: #fef2f2; color: #b91c1c; }
   .mg-fit-tip .fit-sub { display: block; margin-top: 2px; font-weight: 600; opacity: 0.92; }
+
+  /* ===== [시안] 실장님 화면(?role=pm) 단순화 · 자동저장 · 컨펌 전 경고 ===== */
+  .pm-start { display: none; }
+  html.pm-mode .pm-start { display: flex; flex-direction: column; gap: 8px; background: var(--surface); border: 1.5px solid var(--accent); border-radius: var(--radius); padding: 10px 12px; }
+  .pm-start-top { display: flex; align-items: center; justify-content: space-between; gap: 8px; }
+  .pm-start-title { font-size: 14px; font-weight: 800; color: var(--ink); line-height: 1.3; }
+  .pm-start-title small { display: block; font-size: 11px; font-weight: 600; color: var(--ink-muted); margin-top: 1px; }
+  .pm-status-badge { flex: 0 0 auto; padding: 4px 9px; border-radius: 99px; font-size: 11.5px; font-weight: 800; background: #fff7ed; border: 1px solid #fdba74; color: #9a3412; white-space: nowrap; }
+  .pm-status-badge.danger { background: #fef2f2; border-color: #f87171; color: #b91c1c; }
+  .pm-status-badge.ok { background: #f0fdf4; border-color: #86efac; color: #166534; }
+  .pm-site-row input { width: 100%; min-height: 44px; padding: 8px 12px; border-radius: 11px; border: 1.5px solid var(--line); background: #fff; color: var(--ink); font-family: var(--font); font-size: 15px; font-weight: 700; }
+  .pm-site-row input::placeholder { font-weight: 500; color: #9a978f; }
+  .pm-steps { list-style: none; margin: 0; padding: 0; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 6px; }
+  .pm-step { width: 100%; min-height: 68px; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 2px; padding: 6px 3px; border-radius: 11px; border: 1.5px solid var(--line); background: var(--surface-sub); color: var(--ink); font-family: var(--font); cursor: pointer; text-align: center; }
+  .pm-step b { display: inline-flex; align-items: center; justify-content: center; width: 20px; height: 20px; border-radius: 99px; background: var(--ink); color: #fff; font-size: 11px; font-weight: 800; }
+  .pm-step span { font-size: 12.5px; font-weight: 800; line-height: 1.2; white-space: nowrap; }
+  .pm-step small { font-size: 10px; font-weight: 600; color: var(--ink-muted); line-height: 1.2; word-break: keep-all; }
+  .pm-step-confirm { border-color: var(--accent); background: var(--accent-bg); }
+  .pm-step-confirm b { background: var(--accent); }
+  .pm-step:active { transform: scale(0.98); }
+  .pm-warn-mini { font-size: 11.5px; font-weight: 700; line-height: 1.45; color: #b91c1c; background: #fef2f2; border: 1px solid #fca5a5; border-radius: 10px; padding: 7px 9px; word-break: keep-all; }
+  .pm-warn-mini[hidden] { display: none; }
+  .pm-flash { animation: pmFlash 1.2s ease; }
+  @keyframes pmFlash { 0%, 100% { box-shadow: none; } 30% { box-shadow: 0 0 0 3px rgba(184,115,51,0.55); } }
+
+  .autosave-notice { display: flex; align-items: center; justify-content: space-between; gap: 8px; background: #f0f9ff; border: 1px solid #7dd3fc; color: #075985; border-radius: 12px; padding: 8px 10px; font-size: 12px; font-weight: 700; line-height: 1.4; }
+  .autosave-notice[hidden] { display: none; }
+  .autosave-notice .as-text { flex: 1 1 auto; min-width: 0; }
+  .autosave-notice .as-btns { display: flex; gap: 5px; flex: 0 0 auto; }
+  .autosave-notice .mini-btn { min-height: 34px; padding: 0 9px; font-size: 11.5px; }
+
+  .reset-saved-row { display: flex; justify-content: center; }
+  .reset-saved-btn { min-height: 40px; padding: 0 12px; border-radius: 10px; border: 1px dashed var(--line); background: var(--surface-sub); color: var(--ink-muted); font-family: var(--font); font-size: 12px; font-weight: 700; cursor: pointer; }
+  .reset-saved-btn.armed { border-color: #f87171; background: #fef2f2; color: #b91c1c; font-weight: 800; }
+
+  /* ?role=pm 실장님 화면: 부수 옵션 숨김 (일반 모드는 영향 없음) */
+  html.pm-mode .plan-tool-row { display: none; }
+  html.pm-mode .view-note { display: none; }
+  html.pm-mode .plan-struct-bar { display: none; }
+  html.pm-mode #spaceTypeBar { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  html.pm-mode #spaceTypeBar [data-sp="veranda"] { display: none; }
+  html.pm-mode #ctrlTabBar [data-ctab="qty"] { display: none; }
+  html.pm-mode #ctrlTabBar.tabs-5 { grid-template-columns: repeat(4, minmax(0, 1fr)); }
+  html.pm-mode #shareRoleSwitch { display: none; }
+  html.pm-mode #confirmSiteField { display: none; }
+  html.pm-mode #btnSaveABCompare, html.pm-mode #saveABHint, html.pm-mode #btnModalSaveAB { display: none; }
+  html.pm-mode #consultSectionWrap { display: none; }
+  html.pm-mode .bottom-panel #memoSection { gap: 8px; }
+
+  /* 컨펌 뷰 경고 박스 · 모달 경고 */
+  .cv-hazard-box { display: flex; flex-direction: column; gap: 5px; background: #fef2f2; border: 1.5px solid #f87171; border-radius: 12px; padding: 9px 11px; font-size: 12.5px; font-weight: 800; color: #b91c1c; line-height: 1.45; word-break: keep-all; }
+  .cv-hazard-box[hidden] { display: none; }
+  .cv-hazard-box .cv-hz-head { font-size: 13px; }
+  .cv-hazard-box .cv-hz-item { font-weight: 700; }
+  .cv-modal-warn { display: flex; flex-direction: column; gap: 6px; background: #fef2f2; border: 1.5px solid #f87171; border-radius: 11px; padding: 9px 11px; font-size: 12.5px; font-weight: 700; color: #b91c1c; line-height: 1.45; text-align: left; word-break: keep-all; }
+  .cv-modal-warn[hidden] { display: none; }
+  .cv-modal-ack { display: flex; align-items: flex-start; gap: 6px; margin-top: 2px; font-size: 12px; font-weight: 700; color: #7f1d1d; text-align: left; cursor: pointer; }
+  .cv-modal-ack[hidden] { display: none; }
+  .cv-modal-ack input { margin-top: 2px; flex: 0 0 auto; }
+  .cv-modal-ok:disabled { opacity: 0.42; cursor: not-allowed; }
 </style>
 </head>
 <body>
@@ -756,6 +816,33 @@
   </header>
   <div class="to-strip" id="toBadge" hidden></div>
   <div class="sanity-strip" id="sanityStrip" hidden role="status" aria-live="polite" aria-label="실무 점검 경고"></div>
+
+  <!-- 자동저장에서 복원했을 때만 보이는 안내 -->
+  <div class="autosave-notice" id="autosaveNotice" hidden role="status" aria-live="polite">
+    <span class="as-text" id="autosaveNoticeText"></span>
+    <span class="as-btns">
+      <button type="button" class="mini-btn" id="btnAutosaveReset">초기화</button>
+      <button type="button" class="mini-btn" id="btnAutosaveClose">닫기</button>
+    </span>
+  </div>
+
+  <!-- [시안] 실장님 화면(?role=pm) 전용: 실측 → 타일 방향 → 오프셋 → 컨펌 4단계 바로가기 -->
+  <section class="pm-start" id="pmStart" aria-label="실장님 도면 입력 순서">
+    <div class="pm-start-top">
+      <div class="pm-start-title">실장님 도면 입력<small>1번부터 순서대로 누르면 돼요 · 입력값은 자동 저장됩니다</small></div>
+      <span class="pm-status-badge" id="pmStatusBadge">미확정 · 컨펌 전</span>
+    </div>
+    <div class="pm-site-row">
+      <input type="text" id="pmSiteNameInput" placeholder="현장명 (예: 노원구 중계동 ○○아파트 102동)" autocomplete="off" aria-label="현장명">
+    </div>
+    <ol class="pm-steps">
+      <li><button type="button" class="pm-step" id="pmStepMeasure" data-pmstep="measure"><b>1</b><span>실측</span><small>순서대로 재기</small></button></li>
+      <li><button type="button" class="pm-step" id="pmStepTile" data-pmstep="tile"><b>2</b><span>타일 방향</span><small id="pmStepTileSub">600×600</small></button></li>
+      <li><button type="button" class="pm-step" id="pmStepOffset" data-pmstep="offset"><b>3</b><span>오프셋</span><small id="pmStepOffsetSub">정면 0mm</small></button></li>
+      <li><button type="button" class="pm-step pm-step-confirm" id="pmStepConfirm" data-pmstep="confirm"><b>4</b><span>컨펌</span><small>타일메이트 전달</small></button></li>
+    </ol>
+    <div class="pm-warn-mini" id="pmWarnMini" hidden></div>
+  </section>
 
   <div class="main-grid">
     <div class="plan-col" id="planCol">
@@ -2635,7 +2722,7 @@
           <button type="button" class="role-btn active" data-role="team" aria-pressed="true"><span>시공팀 → 실장님</span><small>컨펌 요청</small></button>
           <button type="button" class="role-btn" data-role="director" aria-pressed="false"><span>실장님 → 타일메이트</span><small>도면 전달·문의</small></button>
         </div>
-        <div class="field">
+        <div class="field" id="confirmSiteField">
           <label for="siteNameInput">현장명</label>
           <input type="text" id="siteNameInput" placeholder="예: 노원구 중계동 ○○아파트 102동" autocomplete="off">
         </div>
@@ -2670,6 +2757,9 @@
         <button type="button" class="save-btn" id="btnSavePng">📤 사진+도면 공유 / 저장 (카톡 전송용)</button>
         <button type="button" class="save-btn compare" id="btnSaveABCompare" disabled>📤⚖️ A·B안 비교 공유 / 저장</button>
         <div class="save-hint" id="saveABHint">A안을 먼저 담아두면 지금 화면(B안)과 위아래로 비교한 한 장을 저장합니다.</div>
+        <div class="reset-saved-row">
+          <button type="button" class="reset-saved-btn" id="btnResetSavedInputs">↺ 입력 전체 초기화 (자동 저장값 삭제)</button>
+        </div>
       </div>
     </section>
   </div>
@@ -2808,6 +2898,7 @@
       <div class="cv-shift-note" id="cvShiftNote"></div>
       <label for="cvComment" id="cvCommentLabel">실장님 확인 코멘트</label>
       <textarea class="cv-comment" id="cvComment" placeholder="예: 좌측 쪽타일이 100mm가 되게 옆으로 15mm만 옮겨주세요"></textarea>
+      <div class="cv-hazard-box" id="cvHazardBox" hidden aria-live="polite"></div>
       <button type="button" class="cv-confirm-btn" id="cvConfirmBtn">이 도면대로 시공 확정하기</button>
     </div>
   </div>
@@ -2817,6 +2908,8 @@
       <div class="cv-modal-title" id="cvModalTitle">시공 확정 확인</div>
       <div class="cv-modal-summary" id="cvModalSummary"></div>
       <p class="cv-modal-q" id="cvModalQ">선택한 도면(A안 또는 B안)과 코멘트로 시공을 확정할까요?</p>
+      <div class="cv-modal-warn" id="cvModalWarn" hidden></div>
+      <label class="cv-modal-ack" id="cvModalAckWrap" hidden><input type="checkbox" id="cvModalAck"><span>위 빨간 경고를 확인했고, 그래도 확정합니다</span></label>
       <div class="cv-modal-btns">
         <button type="button" class="cv-modal-cancel" id="cvModalCancel">취소</button>
         <button type="button" class="cv-modal-ok" id="cvModalOk">확정하기</button>
@@ -3001,6 +3094,11 @@
   let confirmBaseOverlay = false;
   const SPACE_LABELS = { bath: '욕실', kitchen: '주방', entrance: '현관', veranda: '베란다' };
   const ownerMeta = { siteName: '', spaceName: '욕실', spaceNameTouched: false, contact: '010-2613-7989', directorContact: '', to: '' };
+
+  // [시안] 자동저장(localStorage) 상태 — 실측 중 전화·화면 꺼짐으로 입력이 날아가지 않게
+  const PM_AUTOSAVE_KEY = 'tilemate.briefing.autosave.v1';
+  let autosaveTimer = 0, autosaveRestoring = false, autosaveHasSaved = false, autosaveSavedAt = 0, autosaveArmed = false;
+  let confirmLinkHazardAckSig = ''; // 컨펌 링크 복사 시 경고를 한 번 더 눌러 무시했는지(같은 경고에 한해)
 
   // 메지 라인 배열을 타일 한 장 주기로 재배치해 shiftMm 만큼 민 결과를 돌려준다.
   // dir: +1 = pos 값이 커지는 방향, -1 = 작아지는 방향
@@ -4890,6 +4988,10 @@
       if (g.hasStep && stepD >= en.depth) pushW('warn', 'stepDeep', `⚠️ 디딤석 깊이(${Math.round(stepD)}mm)가 현관 깊이(${Math.round(en.depth)}mm) 이상입니다 — 디딤석 깊이를 확인하세요`);
       if (Number(en.doorW) > Number(en.width) + 0.5) pushW('warn', 'doorWide', `⚠️ 현관문 폭(${Math.round(en.doorW)}mm)이 현관 폭(${Math.round(en.width)}mm)보다 넓습니다`);
     }
+    // [시안] 치수 0mm(미입력) · 쪽타일 최소 기준 미만 → 빨간 경고로 함께 올린다
+    try {
+      getDraftHazards(sp).forEach(function (h) { out.push(h); });
+    } catch (err) { /* noop */ }
     return out;
   }
   function getWallFaceKey(wall) {
@@ -7444,8 +7546,8 @@
     // 정면 벽 잘림 + 출발
     const cuts = getCutSizes(wallW, fW, fCfg.hAlign, fCfg.startTileMm, splitMm, offFront);
     const cutY = frontY1 - 13;
-    drawPill(c, '좌끝 ' + cuts.leftMm, fx0 + 34, cutY, '', cuts.leftMm === fW ? '#4ade80' : '#fbbf24', 11.5);
-    drawPill(c, '우끝 ' + cuts.rightMm, fx1 - 34, cutY, '', cuts.rightMm === fW ? '#4ade80' : '#fbbf24', 11.5);
+    drawPill(c, '좌끝 ' + cuts.leftMm + (cuts.leftMm === fW ? ' 온장' : ' 쪽'), fx0 + 44, cutY, '', cuts.leftMm === fW ? '#4ade80' : '#fbbf24', 13.5);
+    drawPill(c, '우끝 ' + cuts.rightMm + (cuts.rightMm === fW ? ' 온장' : ' 쪽'), fx1 - 44, cutY, '', cuts.rightMm === fW ? '#4ade80' : '#fbbf24', 13.5);
     {
       const vFrac = state.vAlign === 'top' ? 0.2 : (state.vAlign === 'bottom' ? 0.8 : (state.jendaiOn ? 0.34 : 0.5));
       const sy = frontY0 + vFrac * frontH;
@@ -7487,8 +7589,8 @@
     }
     drawTag(c, '왼쪽 벽  ' + leftDepth + '×' + wallH, lx0 + 4, frontY0 + 13, 'left', tagBg, tagFg, 11.5);
     const leftSideCuts = getCutSizes(leftDepth, lW, lCfg.hAlign, lCfg.startTileMm, null, offLeft);
-    drawPill(c, '문 ' + leftSideCuts.leftMm, lx0 + 30, cutY, '', leftSideCuts.leftMm === lW ? '#4ade80' : '#fbbf24', 11);
-    drawPill(c, '안 ' + leftSideCuts.rightMm, lx0 + leftW - 30, cutY, '', leftSideCuts.rightMm === lW ? '#4ade80' : '#fbbf24', 11);
+    drawPill(c, '문 ' + leftSideCuts.leftMm, lx0 + 34, cutY, '', leftSideCuts.leftMm === lW ? '#4ade80' : '#fbbf24', 13);
+    drawPill(c, '안 ' + leftSideCuts.rightMm, lx0 + leftW - 34, cutY, '', leftSideCuts.rightMm === lW ? '#4ade80' : '#fbbf24', 13);
     {
       const sy = frontY0 + 0.34 * frontH;
       if (lCfg.hAlign === 'left') drawPill(c, '출발', lX(leftSideCuts.leftMm * 0.5), sy, 'rgba(24,24,27,0.86)', '#4ade80', 11);
@@ -7523,8 +7625,8 @@
     }
     drawTag(c, '오른쪽 벽  ' + rightDepth + '×' + wallH, rx0 + 4, frontY0 + 13, 'left', tagBg, tagFg, 11.5);
     const rightSideCuts = getCutSizes(rightDepth, rW, rCfg.hAlign, rCfg.startTileMm, null, offRight);
-    drawPill(c, '안 ' + rightSideCuts.leftMm, rx0 + 30, cutY, '', rightSideCuts.leftMm === rW ? '#4ade80' : '#fbbf24', 11);
-    drawPill(c, '문 ' + rightSideCuts.rightMm, rx0 + rightW - 30, cutY, '', rightSideCuts.rightMm === rW ? '#4ade80' : '#fbbf24', 11);
+    drawPill(c, '안 ' + rightSideCuts.leftMm, rx0 + 34, cutY, '', rightSideCuts.leftMm === rW ? '#4ade80' : '#fbbf24', 13);
+    drawPill(c, '문 ' + rightSideCuts.rightMm, rx0 + rightW - 34, cutY, '', rightSideCuts.rightMm === rW ? '#4ade80' : '#fbbf24', 13);
     {
       const sy = frontY0 + 0.34 * frontH;
       if (rCfg.hAlign === 'left') drawPill(c, '출발', rX(rightSideCuts.leftMm * 0.5), sy, 'rgba(24,24,27,0.86)', '#4ade80', 11);
@@ -10952,11 +11054,11 @@
 
     const la1 = project(hF, 0, 0.14), la2 = project(hF, uLeftEnd, 0.14);
     drawArrowLine(c, la1.x, la1.y, la2.x, la2.y, cuts.leftMm === fW ? '#4ade80' : '#fbbf24', 2.5);
-    drawPill(c, `${cuts.leftMm}mm`, (la1.x + la2.x) / 2, la1.y - 18, 'rgba(24,24,27,0.88)', cuts.leftMm === fW ? '#4ade80' : '#fbbf24', 12.5);
+    drawPill(c, `${cuts.leftMm}mm`, (la1.x + la2.x) / 2, la1.y - 18, 'rgba(24,24,27,0.88)', cuts.leftMm === fW ? '#4ade80' : '#fbbf24', 15);
 
     const ra1 = project(hF, uRightStart, 0.14), ra2 = project(hF, 1, 0.14);
     drawArrowLine(c, ra1.x, ra1.y, ra2.x, ra2.y, cuts.rightMm === fW ? '#4ade80' : '#fbbf24', 2.5);
-    drawPill(c, `${cuts.rightMm}mm`, (ra1.x + ra2.x) / 2, ra1.y - 18, 'rgba(24,24,27,0.88)', cuts.rightMm === fW ? '#4ade80' : '#fbbf24', 12.5);
+    drawPill(c, `${cuts.rightMm}mm`, (ra1.x + ra2.x) / 2, ra1.y - 18, 'rgba(24,24,27,0.88)', cuts.rightMm === fW ? '#4ade80' : '#fbbf24', 15);
 
     // Side walls: front & inner corner cut callouts just like front wall! (좌·우벽은 그 벽의 면 방향 타일 폭)
     const leftSideCuts = getCutSizes(state.leftDepth, lW, lCfg.hAlign, lCfg.startTileMm, null, offLeft);
@@ -10966,21 +11068,21 @@
     const luBackStart = Math.max(0.55, 1 - leftSideCuts.rightMm / state.leftDepth);
     const lf1 = project(hL, 0, 0.14), lf2 = project(hL, luFrontEnd, 0.14);
     drawArrowLine(c, lf1.x, lf1.y, lf2.x, lf2.y, leftSideCuts.leftMm === lW ? '#4ade80' : '#fbbf24', 2.2);
-    drawPill(c, `${leftSideCuts.leftMm}mm`, (lf1.x + lf2.x) / 2, lf1.y - 18, 'rgba(24,24,27,0.88)', leftSideCuts.leftMm === lW ? '#4ade80' : '#fbbf24', 11.5);
+    drawPill(c, `${leftSideCuts.leftMm}mm`, (lf1.x + lf2.x) / 2, lf1.y - 18, 'rgba(24,24,27,0.88)', leftSideCuts.leftMm === lW ? '#4ade80' : '#fbbf24', 13.5);
 
     const lb1 = project(hL, luBackStart, 0.14), lb2 = project(hL, 1, 0.14);
     drawArrowLine(c, lb1.x, lb1.y, lb2.x, lb2.y, leftSideCuts.rightMm === lW ? '#4ade80' : '#fbbf24', 2.2);
-    drawPill(c, `${leftSideCuts.rightMm}mm`, (lb1.x + lb2.x) / 2, lb1.y - 18, 'rgba(24,24,27,0.88)', leftSideCuts.rightMm === lW ? '#4ade80' : '#fbbf24', 11.5);
+    drawPill(c, `${leftSideCuts.rightMm}mm`, (lb1.x + lb2.x) / 2, lb1.y - 18, 'rgba(24,24,27,0.88)', leftSideCuts.rightMm === lW ? '#4ade80' : '#fbbf24', 13.5);
 
     const ruBackEnd = Math.min(0.45, rightSideCuts.leftMm / state.rightDepth);
     const ruFrontStart = Math.max(0.55, 1 - rightSideCuts.rightMm / state.rightDepth);
     const rb1 = project(hR, 0, 0.14), rb2 = project(hR, ruBackEnd, 0.14);
     drawArrowLine(c, rb1.x, rb1.y, rb2.x, rb2.y, rightSideCuts.leftMm === rW ? '#4ade80' : '#fbbf24', 2.2);
-    drawPill(c, `${rightSideCuts.leftMm}mm`, (rb1.x + rb2.x) / 2, rb1.y - 18, 'rgba(24,24,27,0.88)', rightSideCuts.leftMm === rW ? '#4ade80' : '#fbbf24', 11.5);
+    drawPill(c, `${rightSideCuts.leftMm}mm`, (rb1.x + rb2.x) / 2, rb1.y - 18, 'rgba(24,24,27,0.88)', rightSideCuts.leftMm === rW ? '#4ade80' : '#fbbf24', 13.5);
 
     const rf1 = project(hR, ruFrontStart, 0.14), rf2 = project(hR, 1, 0.14);
     drawArrowLine(c, rf1.x, rf1.y, rf2.x, rf2.y, rightSideCuts.rightMm === rW ? '#4ade80' : '#fbbf24', 2.2);
-    drawPill(c, `${rightSideCuts.rightMm}mm`, (rf1.x + rf2.x) / 2, rf1.y - 18, 'rgba(24,24,27,0.88)', rightSideCuts.rightMm === rW ? '#4ade80' : '#fbbf24', 11.5);
+    drawPill(c, `${rightSideCuts.rightMm}mm`, (rf1.x + rf2.x) / 2, rf1.y - 18, 'rgba(24,24,27,0.88)', rightSideCuts.rightMm === rW ? '#4ade80' : '#fbbf24', 13.5);
 
     // Floor step (단낮춤) & partition-split line highlight
     if (fCfg.hAlign === 'partition') {
@@ -11039,7 +11141,7 @@
     }
 
     // Top spec bar inside plan
-    drawPill(c, `타일 ${state.tileW}×${state.tileH}${isBathFloorSeparate() ? ` (바닥 ${faceTileDims('bath', 'floor').w}×${faceTileDims('bath', 'floor').h})` : ''}  |  정면 ${state.wallW}×${state.wallH}  |  좌끝 ${cuts.leftMm} / 우끝 ${cuts.rightMm}mm  |  출입문 ${DOOR_POS_LABELS[getDoorPos()]}`, W / 2, 24, 'rgba(24,24,27,0.88)', '#f4f4f5', 14);
+    drawPill(c, `타일 ${state.tileW}×${state.tileH}${isBathFloorSeparate() ? ` (바닥 ${faceTileDims('bath', 'floor').w}×${faceTileDims('bath', 'floor').h})` : ''}  |  정면 ${state.wallW}×${state.wallH}  |  좌끝 ${cuts.leftMm}(${cuts.leftMm === fW ? '온장' : '쪽'}) / 우끝 ${cuts.rightMm}(${cuts.rightMm === fW ? '온장' : '쪽'})  |  출입문 ${DOOR_POS_LABELS[getDoorPos()]}`, W / 2, 24, 'rgba(24,24,27,0.88)', '#f4f4f5', 14);
 
     // 간섭 체크 오버레이 (사장님 화면에서 켰을 때만)
     if (state.interference && state.interference.on) drawInterferenceOverlay(c, hF, hL, hR, W, H);
@@ -11864,6 +11966,8 @@
     syncSanityWarningsUI();
     mgSyncUI();
     applyVerandaModeUI();
+    try { syncPmBarUI(); } catch (err) { /* noop */ }
+    scheduleAutosave();
   }
 
   // ===== 도면 캔버스 바로 아래 1줄 슬림 구조 바 (욕실구조 / 주방구조 / 현관구조 + ↔ 좌우 반전) =====
@@ -14605,10 +14709,17 @@
     const footerLines = wrappedLines.length + specialWrapped.length;
     const footerH = footerLines > 0 ? (78 + footerLines * lineH + 24) : 96;
     const viewsH = viewDefs.length * (planH + bandH);
+    // [시안] 이미지 맨 위 한 장 요약: 현장명 · 오늘 날짜 · 미확정 상태 · 핵심 요소 · 온장/쪽타일 + 빨간 경고
+    let sumBlock = null;
+    try { sumBlock = buildImageSummaryBlock({ confirmed: false, hazards: getDraftHazards(state.spaceType) }); } catch (err) { sumBlock = null; }
+    const sumH = sumBlock ? sumBlock.totalH : 0;
 
     const outCanvas = document.createElement('canvas');
-    outCanvas.width = outW; outCanvas.height = photoH + viewsH + footerH;
+    outCanvas.width = outW; outCanvas.height = sumH + photoH + viewsH + footerH;
     const octx = outCanvas.getContext('2d');
+    if (sumBlock) { drawImageSummaryBlock(octx, sumBlock); }
+    octx.save();
+    octx.translate(0, sumH);
 
     if (photoH > 0) {
       const imgAspect = state.photoImg.naturalWidth / state.photoImg.naturalHeight;
@@ -14654,7 +14765,8 @@
       octx.fillStyle = '#a1a1aa'; octx.font = '500 20px Pretendard, sans-serif';
       octx.fillText('현장 사진 · 메지라인 배치 브리핑', 32, fy + 74);
     }
-    return { canvas: outCanvas, outW: outW, outH: outCanvas.height, photoH: photoH, viewsH: viewsH, bandH: bandH, footerH: footerH, viewDefs: viewDefs.map(function (d) { return d.label; }) };
+    octx.restore();
+    return { canvas: outCanvas, outW: outW, outH: outCanvas.height, photoH: photoH, viewsH: viewsH, bandH: bandH, footerH: footerH, sumH: sumH, viewDefs: viewDefs.map(function (d) { return d.label; }) };
   }
 
   // ===== PNG 내보내기 공통: 모바일 공유 시트(카톡 등) 우선 → 미지원·실패 시 파일 저장 폴백 =====
@@ -15008,11 +15120,18 @@
     const bandH = 66;
     const dividerH = 16;
     const footerH = 86;
-    const totalH = titleH + bandH + planH + sumH(aLines) + dividerH + bandH + planH + sumH(bLines) + footerH;
+    // [시안] A·B안 비교 이미지에도 현장명·날짜·미확정·핵심 요소 요약을 맨 위에 붙인다
+    let sumBlockAB = null;
+    try { sumBlockAB = buildImageSummaryBlock({ confirmed: false, hazards: getDraftHazards(snapA.spaceType || state.spaceType) }); } catch (err) { sumBlockAB = null; }
+    const sumHAB = sumBlockAB ? sumBlockAB.totalH : 0;
+    const totalH = sumHAB + titleH + bandH + planH + sumH(aLines) + dividerH + bandH + planH + sumH(bLines) + footerH;
     const outCanvas = document.createElement('canvas');
     outCanvas.width = outW; outCanvas.height = totalH;
     const octx = outCanvas.getContext('2d');
     const pad = 32;
+    if (sumBlockAB) { drawImageSummaryBlock(octx, sumBlockAB); }
+    octx.save();
+    octx.translate(0, sumHAB);
 
     // 1) 타이틀 (네이비)
     const g = octx.createLinearGradient(0, 0, outW, titleH);
@@ -15081,6 +15200,7 @@
     octx.textAlign = 'right';
     octx.fillText('TILEMATE 시공 전용 · 외부 공유 금지', outW - pad, y + 58);
     octx.textAlign = 'left';
+    octx.restore();
 
     return outCanvas;
   }
@@ -15299,6 +15419,7 @@
     s.mw = state.material.wastePct; s.mp = state.material.perBox; s.mb = (state.material.doorWallOn === false) ? 0 : 1;
     s.adh = state.material.adh || 'wall_epoxy_floor_cement'; s.tr = state.material.trowel || 15;
     s.gm = Math.max(1, Math.min(20, Number(state.groutMm) || 3));
+    s.mc = Math.max(0, Math.round(Number(state.minCutMm) || 150)); // 최소 쪽타일 기준(컨펌 화면 경고에도 같은 기준 적용)
     s.sn = getEffectiveSpecialNote(); // 기타 특이사항 + 협의 자동 특이사항
     s.wo = [state.wallOffset.front || 0, state.wallOffset.left || 0, state.wallOffset.right || 0];
     if (state.spaceType === 'veranda') {
@@ -15481,7 +15602,7 @@
       },
       wallOffset: { front: num(wo[0], 0), left: num(wo[1], 0), right: num(wo[2], 0) },
       wallLock: { front: false, left: false, right: false },
-      minCutMm: 150,
+      minCutMm: num(s.mc, 150),
       material: { wastePct: num(s.mw, 10), perBox: mp > 0 ? Math.min(500, mp) : getDefaultSheetsPerBox(tw, th), doorWallOn: s.mb === undefined ? true : !!s.mb, adh: (s.adh === 'epoxy_only' || s.adh === 'cement_only') ? s.adh : 'wall_epoxy_floor_cement', trowel: (s.tr === 10 || s.tr === 20) ? s.tr : 15 },
       interference: { on: false, thresholdMm: 15, toilet: { on: true, x: 350 }, vanity: { on: true, center: 900 }, shower: { on: true, wall: 'side', frontBasis: 'shower', sideDist: 450, frontDist: 450, y: 1050 } },
       vAlign: s.va || 'jendai', startVTileMm: s.sv || '', matchFloor: s.mf === undefined ? true : !!s.mf,
@@ -15857,6 +15978,8 @@
         shiftNote.classList.remove('show');
       }
     }
+    // [시안] 컨펌 전 빨간 경고 박스(치수 0mm · 쪽타일 최소 기준 미만)
+    try { syncConfirmHazardsUI(); } catch (err) { /* noop */ }
   }
 
   function openConfirmView(payload, fromPreview) {
@@ -15953,6 +16076,33 @@
 
   function openConfirmModal() {
     if (!confirmData) return;
+    // [시안] 경고 항목이 있으면 모달에 빨간 경고를 띄우고, 확인 체크 전까지 확정 버튼을 잠근다
+    let hzModal = [];
+    try { hzModal = getConfirmViewHazards(); } catch (err) { hzModal = []; }
+    const warnEl = cvEl('cvModalWarn');
+    if (warnEl) {
+      warnEl.innerHTML = '';
+      if (hzModal.length) {
+        const head = document.createElement('div');
+        head.textContent = '🚨 컨펌 전에 확인할 항목이 ' + hzModal.length + '건 있어요';
+        warnEl.appendChild(head);
+        hzModal.forEach(function (h) {
+          const d = document.createElement('div');
+          d.textContent = '· ' + h.text.replace(/^🚨\s*/, '');
+          warnEl.appendChild(d);
+        });
+        warnEl.hidden = false;
+      } else { warnEl.hidden = true; }
+    }
+    const ackWrap = cvEl('cvModalAckWrap');
+    if (ackWrap) ackWrap.hidden = !hzModal.length;
+    const ackEl = cvEl('cvModalAck');
+    if (ackEl) ackEl.checked = false;
+    const okBtn = cvEl('cvModalOk');
+    if (okBtn) {
+      okBtn.disabled = hzModal.length > 0;
+      okBtn.textContent = hzModal.length ? '⚠️ 확인 후 확정하기' : '확정하기';
+    }
     const comment = (confirmData.comment || '').trim();
     const summary = cvEl('cvModalSummary');
     summary.innerHTML = '';
@@ -15978,6 +16128,13 @@
 
   function runConfirm() {
     if (!confirmData) return;
+    // [시안] 경고가 남아 있으면 모달의 '확인' 체크 없이는 확정 금지
+    let hzRun = [];
+    try { hzRun = getConfirmViewHazards(); } catch (err) { hzRun = []; }
+    if (hzRun.length) {
+      const ackChk = cvEl('cvModalAck');
+      if (!ackChk || !ackChk.checked) { openConfirmModal(); return; }
+    }
     cvEl('cvConfirmModal').classList.remove('open');
     const ts = stampNow(new Date());
     const comment = (confirmData.comment || '').trim();
@@ -15989,7 +16146,7 @@
       specialNote: String(((confirmData.dual && confirmData.plan === 'B' && confirmData.stB ? confirmData.stB : confirmData.st) || {}).specialNote || '').trim()
     };
     const planLabel = confirmPlanLabel();
-    generateConfirmImage(info, function (url, fileName) {
+    generateConfirmImage(info, function (url, fileName, blob) {
       if (!confirmData) return;
       confirmData.resultUrl = url;
       const meta = cvEl('cvResultMeta');
@@ -16047,6 +16204,7 @@
     const bandH = multiView ? BRIEFING_BAND_H : 0;
     const viewCanvases = [];
     let summaryText = '';
+    let confirmKeyTxt = '', confirmCutTxt = '';
     confirmBaseOverlay = isB && !dual && confirmData && confirmData.showA !== false;
     const prevViewMode = state.viewMode;
     const prevImgIsoYaw = isoView.yaw, prevImgIsoPitch = isoView.pitch;
@@ -16060,6 +16218,8 @@
           viewCanvases.push(vc);
           if (idx === 0) { try { summaryText = buildAutoSummary(); } catch (err) { summaryText = ''; } }
         });
+        try { confirmKeyTxt = buildImageKeyElements().join(' · '); } catch (err) { confirmKeyTxt = ''; }
+        try { confirmCutTxt = buildImageCutSummary(); } catch (err) { confirmCutTxt = ''; }
       });
     } finally {
       confirmBaseOverlay = false;
@@ -16083,10 +16243,12 @@
         : (isDirector ? 'A안 (실장님 전달안)' : 'A안 (시공팀 기본 제안)'));
     const metaRows = [
       ['확정 일시', info.ts],
-      ['현장명', info.site || '-'],
+      ['현장명', info.site || '현장명 미입력'],
       ['공간명', info.space || '-'],
       ['선택 도면', planSummary]
     ];
+    if (confirmKeyTxt) metaRows.push(['핵심 요소', confirmKeyTxt]);
+    if (confirmCutTxt) metaRows.push(['온장·쪽타일', confirmCutTxt]);
     if (isB && !dual) metaRows.push(['B안 조정', confirmShiftDetail(info.shift)]);
     if (isDirector) {
       metaRows.push(['발신 실장님 연락처', info.tel || '-']);
@@ -16094,7 +16256,16 @@
     } else {
       metaRows.push(['시공팀 연락처', info.tel || '-']);
     }
-    const metaH = 18 + metaRows.length * 48;
+    // [시안] 핵심 요소·온장/쪽타일처럼 긴 값은 줄바꿈해서 행 높이를 늘린다
+    const metaValX = pad + 170;
+    const metaMaxW = outW - pad - metaValX;
+    measureCtx.font = '600 20px Pretendard, sans-serif';
+    const metaLayout = metaRows.map(function (r) {
+      const lines = wrapText(measureCtx, String(r[1]), metaMaxW);
+      const h = Math.max(48, lines.length * 30 + 18);
+      return { label: r[0], lines: lines, h: h };
+    });
+    const metaH = 14 + metaLayout.reduce(function (acc, r) { return acc + r.h; }, 0) + 8;
     const commentBoxH = Math.max(58, commentLines.length * 32 + 26);
     const commentH = 14 + 24 + 8 + commentBoxH + 14;
     const specialBoxH = specialLines.length ? Math.max(52, specialLines.length * 30 + 24) : 0;
@@ -16126,17 +16297,33 @@
     roundRect(octx, outW - pad - bw, 42, bw, 64, 14); octx.fill();
     octx.fillStyle = isB ? '#0f2744' : '#ffffff';
     octx.fillText(badgeTxt, outW - pad - bw / 2, 74);
+    // [시안] 확정 상태 배지(초록) — 이 이미지는 확정서라는 것을 한눈에
+    octx.font = '800 26px Pretendard, sans-serif';
+    const okBadgeTxt = '✔ 확정';
+    const okBw = octx.measureText(okBadgeTxt).width + 36;
+    octx.fillStyle = '#16a34a';
+    roundRect(octx, outW - pad - bw - 12 - okBw, 48, okBw, 52, 13); octx.fill();
+    octx.fillStyle = '#ffffff';
+    octx.fillText(okBadgeTxt, outW - pad - bw - 12 - okBw / 2, 75);
 
     // 2) 확정 정보
     let y = headerH;
     octx.fillStyle = '#ffffff'; octx.fillRect(0, y, outW, metaH);
     octx.textAlign = 'left'; octx.textBaseline = 'middle';
-    for (let i = 0; i < metaRows.length; i++) {
-      const ry = y + 18 + i * 48 + 24;
+    let metaY = y + 14;
+    for (let i = 0; i < metaLayout.length; i++) {
+      const row = metaLayout[i];
+      const ry = metaY + 15;
       octx.fillStyle = '#64748b'; octx.font = '700 19px Pretendard, sans-serif';
-      octx.fillText(metaRows[i][0], pad, ry);
+      octx.fillText(row.label, pad, ry);
       octx.fillStyle = '#0f2744';
-      fillTextFit(octx, String(metaRows[i][1]), pad + 170, ry, outW - pad - (pad + 170), 23, '700');
+      if (row.lines.length === 1) {
+        fillTextFit(octx, row.lines[0], metaValX, ry, metaMaxW, 23, '700');
+      } else {
+        octx.font = '600 20px Pretendard, sans-serif';
+        row.lines.forEach(function (ln, li) { octx.fillText(ln, metaValX, ry + li * 30); });
+      }
+      metaY += row.h;
     }
     y += metaH;
     octx.strokeStyle = '#dbe3ec'; octx.lineWidth = 2; octx.beginPath(); octx.moveTo(pad, y); octx.lineTo(outW - pad, y); octx.stroke();
@@ -16357,6 +16544,14 @@
     cvEl('cvConfirmBtn').addEventListener('click', openConfirmModal);
     cvEl('cvModalCancel').addEventListener('click', function () { cvEl('cvConfirmModal').classList.remove('open'); });
     cvEl('cvModalOk').addEventListener('click', runConfirm);
+    const cvAckEl = cvEl('cvModalAck');
+    if (cvAckEl) cvAckEl.addEventListener('change', function () {
+      const okB = cvEl('cvModalOk');
+      if (!okB) return;
+      let hzA = [];
+      try { hzA = getConfirmViewHazards(); } catch (err) { hzA = []; }
+      okB.disabled = (hzA.length > 0) && !cvAckEl.checked;
+    });
     cvEl('cvConfirmModal').addEventListener('click', function (e) {
       if (e.target === cvEl('cvConfirmModal')) cvEl('cvConfirmModal').classList.remove('open');
     });
@@ -16416,6 +16611,7 @@
       if (roleParam === 'pm') {
         state.shareRole = 'director';
         pmEntryFromUrl = true;
+        document.documentElement.classList.add('pm-mode');
         return true;
       }
     } catch (err) { /* noop */ }
@@ -16461,8 +16657,27 @@
     });
 
     document.getElementById('btnCopyConfirmLink').addEventListener('click', function () {
-      const longUrl = buildConfirmUrl(packConfirmPayload());
       const box = document.getElementById('confirmLinkStatus');
+      // [시안] 치수 0mm · 쪽타일 최소 기준 미만이면 빨간 경고로 먼저 막는다 (같은 경고에서 한 번 더 누르면 그대로 복사)
+      let hzCopy = [];
+      try { hzCopy = getDraftHazards(state.spaceType); } catch (err) { hzCopy = []; }
+      if (hzCopy.length) {
+        const sig = hzCopy.map(function (h) { return h.key + ':' + h.text; }).join('|');
+        if (confirmLinkHazardAckSig !== sig) {
+          confirmLinkHazardAckSig = sig;
+          if (box) {
+            box.classList.add('show'); box.classList.remove('ok');
+            box.style.color = '#b91c1c';
+            box.innerHTML = '';
+            const t = document.createElement('div');
+            t.textContent = '🚨 컨펌 전에 고칠 항목 ' + hzCopy.length + '건 — ' + hzCopy.slice(0, 3).map(function (h) { return h.text.replace(/^🚨\s*/, ''); }).join(' / ') + (hzCopy.length > 3 ? (' … 외 ' + (hzCopy.length - 3) + '건') : '') + ' · 고친 뒤 다시 누르거나, 한 번 더 누르면 경고를 무시하고 링크를 복사합니다.';
+            box.appendChild(t);
+          }
+          return;
+        }
+      } else { confirmLinkHazardAckSig = ''; }
+      if (box) box.style.color = '';
+      const longUrl = buildConfirmUrl(packConfirmPayload());
       const d = state.shareRole === 'director';
       const dualLink = hasDualPlans();
       const seq = ++confirmLinkCopySeq;
@@ -16569,6 +16784,564 @@
         box.textContent = '불러온 컨펌 링크가 손상되어 화면을 열 수 없어요. 팀장님께 링크를 다시 받아 주세요.';
       }
     }
+  }
+
+  // =====================================================================
+  //  [시안] 실장님 화면(?role=pm) 단순화 · 자동저장 · 컨펌 전 빨간 경고 · 이미지 한 장 요약
+  // =====================================================================
+  // 1) 컨펌 전 치수 0mm(미입력) · 쪽타일 최소 기준 미만 검출 (모든 공간 공통)
+  function getDraftHazards(spaceArg) {
+    const sp = spaceArg || state.spaceType;
+    const out = [];
+    const add = function (level, key, text) { out.push({ level: level, key: key, text: text }); };
+    const zero = function (label, v, key) {
+      if (!(Number(v) > 0)) add('danger', 'zero_' + key, '🚨 ' + label + ' 치수가 0mm입니다 — 실측값을 입력하세요');
+    };
+    if (sp === 'veranda') {
+      const v = normalizeVerandaState(state.veranda);
+      zero('베란다 가로', v.widthMm, 'vw');
+      zero('베란다 세로', v.heightMm, 'vh');
+      zero('타일 가로', v.tileW, 'vtw');
+      zero('타일 세로', v.tileH, 'vth');
+      return out;
+    }
+    if (sp === 'kitchen') {
+      const k = normalizeKitchenState(state.kitchen);
+      const dims = getKitchenDims(k);
+      zero('주방 가로', dims.width, 'kw');
+      zero('주방 높이', dims.height, 'kh');
+      if (dims.layout === 'L') zero('주방 측면 길이', dims.sideLen, 'ks');
+      if (dims.layout === 'U') { zero('주방 좌측 길이', dims.leftLen, 'kl'); zero('주방 우측 길이', dims.rightLen, 'kr'); }
+      if (dims.layout === 'line') zero('주방 깊이', dims.roomD, 'kd');
+      if (k.windowOn) { zero('주방 창문 가로', k.windowW, 'kww'); zero('주방 창문 세로', k.windowH, 'kwh'); }
+    } else if (sp === 'entrance') {
+      const en = normalizeEntranceState(state.entrance);
+      zero('현관 가로', en.width, 'ew'); zero('현관 깊이', en.depth, 'ed'); zero('현관 높이', en.height, 'eh');
+      zero('현관문 폭', en.doorW, 'edw');
+    } else {
+      zero('정면 벽 가로', state.wallW, 'ww');
+      zero('천장 높이', state.wallH, 'wh');
+      zero('왼쪽 벽 깊이', state.leftDepth, 'ld');
+      zero('오른쪽 벽 깊이', state.rightDepth, 'rd');
+      if (state.jendaiOn) { zero('젠다이 가로', getEffectiveJendaiW(), 'jw'); zero('젠다이 높이', state.jendaiH, 'jh'); }
+      if (state.partKind !== 'none') { zero('샤워장 폭', state.showerW, 'sw'); zero('파티션 길이', state.partDepth, 'pd'); zero('파티션 두께', state.partThick, 'pt'); }
+    }
+    zero('타일 가로', state.tileW, 'tw');
+    zero('타일 세로', state.tileH, 'th');
+    if (sp === 'bath' && isBathFloorSeparate()) { zero('바닥 타일 가로', state.floorTileW, 'ftw'); zero('바닥 타일 세로', state.floorTileH, 'fth'); }
+    // 쪽타일 최소 기준(state.minCutMm) 미만 검사 — 0mm 경고가 있으면 계산이 왜곡되므로 건너뛴다
+    const M = Math.max(0, Math.round(Number(state.minCutMm) || 0));
+    const hasZero = out.some(function (o) { return o.key.indexOf('zero_') === 0; });
+    if (M > 0 && !hasZero) {
+      try {
+        if (sp === 'bath') {
+          ['front', 'left', 'right'].forEach(function (w) {
+            const c = getWallCuts(w);
+            const nm = { front: '정면 벽', left: '왼쪽 벽', right: '오른쪽 벽' }[w];
+            const lNm = (w === 'left') ? '문쪽' : (w === 'right' ? '안쪽' : '좌끝');
+            const rNm = (w === 'left') ? '안쪽' : (w === 'right' ? '문쪽' : '우끝');
+            if (c.leftMm > 0 && c.leftMm < M) add('danger', 'cut_' + w + '_l', '🚨 ' + nm + ' ' + lNm + ' 쪽타일 ' + c.leftMm + 'mm — 최소 기준 ' + M + 'mm 미만 (오프셋·출발 조정 필요)');
+            if (c.rightMm > 0 && c.rightMm < M) add('danger', 'cut_' + w + '_r', '🚨 ' + nm + ' ' + rNm + ' 쪽타일 ' + c.rightMm + 'mm — 최소 기준 ' + M + 'mm 미만 (오프셋·출발 조정 필요)');
+          });
+          const gm = getBathGroutModel(false);
+          const cc = getBathFloorColCuts(gm), dc = getBathFloorDepthCuts(gm);
+          const fM = Math.min(M, Math.round(faceTileDims('bath', 'floor').w));
+          if (cc.leftMm > 0 && cc.leftMm < fM) add('danger', 'cut_floor_l', '🚨 바닥 좌 쪽타일 ' + cc.leftMm + 'mm — 최소 기준 ' + fM + 'mm 미만');
+          if (cc.rightMm > 0 && cc.rightMm < fM) add('danger', 'cut_floor_r', '🚨 바닥 우 쪽타일 ' + cc.rightMm + 'mm — 최소 기준 ' + fM + 'mm 미만');
+          if (dc.frontMm > 0 && dc.frontMm < fM) add('danger', 'cut_floor_f', '🚨 바닥 앞(정면쪽) 쪽타일 ' + dc.frontMm + 'mm — 최소 기준 ' + fM + 'mm 미만');
+          if (dc.backMm > 0 && dc.backMm < fM) add('danger', 'cut_floor_b', '🚨 바닥 뒤(입구쪽) 쪽타일 ' + dc.backMm + 'mm — 최소 기준 ' + fM + 'mm 미만');
+        } else if (sp === 'kitchen') {
+          // 현관은 출발 기준(6종)·오프셋 방식이 따로 있어 쪽타일 계산이 달라지므로 제외(0mm 경고만 적용)
+          ['front', 'left', 'right'].forEach(function (w) {
+            const W = getWallWidth(w);
+            if (!(W > 0)) return;
+            const c = getWallCuts(w);
+            const nm = { front: '정면 벽', left: '왼쪽 벽', right: '오른쪽 벽' }[w];
+            if (c.leftMm > 0 && c.leftMm < M) add('danger', 'cut_' + w + '_l', '🚨 ' + nm + ' 좌끝 쪽타일 ' + c.leftMm + 'mm — 최소 기준 ' + M + 'mm 미만');
+            if (c.rightMm > 0 && c.rightMm < M) add('danger', 'cut_' + w + '_r', '🚨 ' + nm + ' 우끝 쪽타일 ' + c.rightMm + 'mm — 최소 기준 ' + M + 'mm 미만');
+          });
+        }
+      } catch (err) { /* noop */ }
+    }
+    return out;
+  }
+
+  // 컨펌 뷰(실장님 링크 화면)에서 현재 선택한 안(A/B·이동값) 기준 위험 항목
+  function getConfirmViewHazards() {
+    if (!confirmData) return [];
+    const dual = !!confirmData.dual;
+    const useAltB = dual && confirmData.plan === 'B';
+    const planState = useAltB && confirmData.stB ? confirmData.stB : confirmData.st;
+    const shift = (!dual && confirmData.plan === 'B') ? { x: confirmData.shift.x, y: confirmData.shift.y } : { x: 0, y: 0 };
+    try {
+      return withConfirmState(planState, shift, function () { return getDraftHazards(planState.spaceType); });
+    } catch (err) { return []; }
+  }
+  function syncConfirmHazardsUI() {
+    const box = cvEl('cvHazardBox');
+    if (!box) return;
+    let hz = [];
+    try { hz = getConfirmViewHazards(); } catch (err) { hz = []; }
+    if (!hz.length) {
+      box.hidden = true; box.innerHTML = ''; box.dataset.sig = '';
+      return;
+    }
+    const sig = hz.map(function (h) { return h.key + '|' + h.text; }).join('\n');
+    if (box.dataset.sig !== sig) {
+      box.innerHTML = '';
+      const head = document.createElement('div');
+      head.className = 'cv-hz-head';
+      head.textContent = '🚨 이 도면은 컨펌 전에 고칠 항목이 ' + hz.length + '개 있어요';
+      box.appendChild(head);
+      hz.forEach(function (h) {
+        const d = document.createElement('div');
+        d.className = 'cv-hz-item';
+        d.textContent = h.text;
+        box.appendChild(d);
+      });
+      box.dataset.sig = sig;
+    }
+    box.hidden = false;
+  }
+
+  // 2) 이미지 한 장 요약(현장명·날짜·확정/미확정·핵심 요소·온장/쪽타일)
+  function imageTodayLabel(d) {
+    const x = d || new Date();
+    const p = function (n) { return String(n).padStart(2, '0'); };
+    return x.getFullYear() + '.' + p(x.getMonth() + 1) + '.' + p(x.getDate());
+  }
+  function imageSiteLabel() {
+    const s = String(ownerMeta.siteName || '').trim();
+    return s || '현장명 미입력';
+  }
+  function cutLabelText(mm, tileAcross) {
+    const n = Math.round(Number(mm) || 0);
+    const full = Math.round(Number(tileAcross) || 0);
+    return n + ((full > 0 && Math.abs(n - full) < 0.5) ? '(온장)' : '(쪽)');
+  }
+  function consultItemTextByTitle(space, keyword) {
+    try {
+      const items = getConsultItems(space);
+      for (let i = 0; i < items.length; i++) {
+        if (String(items[i].title || '').indexOf(keyword) >= 0) {
+          const txt = getConsultItemDisplayText(items[i]);
+          if (txt) return txt;
+        }
+      }
+    } catch (err) { /* noop */ }
+    return '';
+  }
+  // 유가·젠다이·파티션·수전/콘센트 등 핵심 요소 구분 요약
+  function buildImageKeyElements() {
+    const out = [];
+    try {
+      if (state.spaceType === 'bath') {
+        out.push('젠다이 ' + (state.jendaiOn ? ((state.jendaiShape === 'L' ? 'ㄱ자 ' : '일자 ') + getEffectiveJendaiW() + '×' + state.jendaiH) : '없음'));
+        out.push('파티션 ' + (state.partKind === 'none' ? '없음' : ((state.partKind === 'masonry' ? '조적' : '유리') + ' ' + (state.partStyle === 'half' ? '하프' : '풀') + ' ' + state.showerW)));
+        out.push('유가 ' + (consultItemTextByTitle('bath', '유가') || '미정'));
+        const intf = state.interference || {};
+        const vOn = (intf.vanity || {}).on !== false;
+        const sOn = (intf.shower || {}).on !== false;
+        let shTxt = '-'; let shWall = '';
+        if (sOn) {
+          const sf = getShowerFaucetMm(intf);
+          if (sf && sf.surface === 'front') { shTxt = String(Math.round(sf.x)); shWall = '(정면)'; }
+          else if (sf) { shTxt = String(Math.round(sf.depth)); shWall = '(' + (getShowerSideWall() === 'left' ? '좌벽' : '우벽') + ')'; }
+        }
+        out.push('수전 세면대 ' + (vOn ? String(Math.round(Number((intf.vanity || {}).center) || 0)) : '-') + ' · 샤워 ' + shTxt + shWall);
+      } else if (state.spaceType === 'kitchen') {
+        const k = normalizeKitchenState(state.kitchen);
+        const dims = getKitchenDims(k);
+        const win = getKitchenWindowRect(k);
+        const kw = getKitchenWingInfo(k, dims);
+        out.push('콘센트 ' + (consultItemTextByTitle('kitchen', '콘센트') || '미정'));
+        out.push('창문 ' + (win ? (Math.round(win.w) + '×' + Math.round(win.h)) : '없음'));
+        out.push('날개벽 ' + (kw.sides.length ? kw.sides.map(function (sg) { return (sg.isRight ? '우' : '좌') + Math.round(sg.w); }).join('·') + 'mm' : '없음'));
+        out.push('상부장 ' + (k.upperMode === 'midway' ? ('미드웨이 ' + k.midwayH) : '천장까지'));
+      } else if (state.spaceType === 'entrance') {
+        const en = normalizeEntranceState(state.entrance);
+        const eg = getEntranceGeom(en);
+        out.push('구조 ' + entranceLayoutLabel(en.layout));
+        out.push('디딤석 ' + (eg.hasStep ? (Math.round(eg.stepW) + 'mm') : '없음'));
+        out.push('중문 ' + (en.midDoorOn ? '있음' : '없음'));
+        out.push('신발장 ' + ({ left: '좌측', right: '우측', both: '양쪽', none: '없음' }[en.shoePos] || en.shoePos));
+      } else {
+        const v = normalizeVerandaState(state.veranda);
+        out.push('바닥 ' + Math.round(v.widthMm) + '×' + Math.round(v.heightMm));
+        out.push('유가 ' + ({ none: '없음', '1': '1개', '2': '2개', '3': '3개 이상' }[v.drainCount] || v.drainCount));
+      }
+    } catch (err) { /* noop */ }
+    return out;
+  }
+  // 온장/쪽타일 치수 요약 (벽별 좌끝·우끝 + 욕실 바닥 앞뒤/좌우)
+  function buildImageCutSummary() {
+    if (state.spaceType === 'veranda' || state.spaceType === 'entrance') return '';
+    const bits = [];
+    try {
+      const wNames = { front: '정면', left: '좌벽', right: '우벽' };
+      ['front', 'left', 'right'].forEach(function (w) {
+        const W = getWallWidth(w);
+        if (!(W > 0)) return;
+        const c = getWallCuts(w);
+        const tw = faceTileDims(state.spaceType, w).w;
+        if (state.spaceType === 'bath') {
+          const lNm = (w === 'left') ? '문' : (w === 'right' ? '안' : '좌끝');
+          const rNm = (w === 'left') ? '안' : (w === 'right' ? '문' : '우끝');
+          bits.push(wNames[w] + ' ' + lNm + ' ' + cutLabelText(c.leftMm, tw) + ' / ' + rNm + ' ' + cutLabelText(c.rightMm, tw));
+        } else {
+          bits.push(wNames[w] + ' 좌 ' + cutLabelText(c.leftMm, tw) + ' / 우 ' + cutLabelText(c.rightMm, tw));
+        }
+      });
+      if (state.spaceType === 'bath') {
+        const gm = getBathGroutModel(false);
+        const cc = getBathFloorColCuts(gm), dc = getBathFloorDepthCuts(gm);
+        const fb = getBathFloorTileBase();
+        bits.push('바닥 좌 ' + cutLabelText(cc.leftMm, fb.w) + ' / 우 ' + cutLabelText(cc.rightMm, fb.w) + ' · 앞 ' + cutLabelText(dc.frontMm, fb.h) + ' / 뒤 ' + cutLabelText(dc.backMm, fb.h));
+      }
+    } catch (err) { /* noop */ }
+    return bits.join(' · ');
+  }
+  // 이미지 상단 요약 블록 레이아웃 계산 (높이를 먼저 알아야 캔버스 높이를 잡는다)
+  function buildImageSummaryBlock(o) {
+    const outW = 1080, pad = 32;
+    const confirmed = !!(o && o.confirmed);
+    const hazards = (o && o.hazards) ? o.hazards : [];
+    const site = (o && o.site) ? o.site : imageSiteLabel();
+    const date = (o && o.date) ? o.date : imageTodayLabel();
+    const statusTxt = confirmed ? '확정' : '미확정 · 컨펌 전';
+    const keyTxt = (o && o.keyText !== undefined) ? o.keyText : buildImageKeyElements().join(' · ');
+    const cutTxt = (o && o.cutText !== undefined) ? o.cutText : buildImageCutSummary();
+    const mc = document.createElement('canvas').getContext('2d');
+    mc.font = '600 21px Pretendard, sans-serif';
+    const maxW = outW - pad * 2 - 118;
+    const keyLines = keyTxt ? wrapCanvasLines(mc, keyTxt, maxW) : [];
+    const cutLines = cutTxt ? wrapCanvasLines(mc, cutTxt, maxW) : [];
+    const hzText = hazards.length ? hazards.map(function (h) { return h.text.replace(/^🚨\s*/, ''); }).join(' / ') : '';
+    const hzLines = hzText ? wrapCanvasLines(mc, hzText, outW - pad * 2 - 44) : [];
+    const lineH = 30;
+    const headH = 64, siteH = 64;
+    const bodyH = (keyLines.length + cutLines.length) * lineH + 14;
+    const hzH = hzLines.length ? (hzLines.length * lineH + 18) : 0;
+    const totalH = headH + siteH + bodyH + hzH + 12;
+    return { outW: outW, pad: pad, confirmed: confirmed, hazards: hazards, site: site, date: date, statusTxt: statusTxt, keyLines: keyLines, cutLines: cutLines, hzLines: hzLines, lineH: lineH, headH: headH, siteH: siteH, bodyH: bodyH, hzH: hzH, totalH: totalH };
+  }
+  function drawImageSummaryBlock(ctx, b) {
+    const outW = b.outW, pad = b.pad;
+    // 배경 (타이틀 바 아래는 흰색 — 투명으로 두면 뷰어에서 검게 보인다)
+    ctx.fillStyle = '#ffffff'; ctx.fillRect(0, b.headH, outW, b.totalH - b.headH);
+    // 1) 타이틀 바 (네이비) + 확정/미확정 배지
+    const g = ctx.createLinearGradient(0, 0, outW, b.headH);
+    g.addColorStop(0, '#0c2138'); g.addColorStop(1, '#1d4e82');
+    ctx.fillStyle = g; ctx.fillRect(0, 0, outW, b.headH);
+    ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+    ctx.fillStyle = '#ffffff'; ctx.font = '800 26px Pretendard, sans-serif';
+    ctx.fillText('TILEMATE 타일브리핑 도면', pad, b.headH / 2 + 1);
+    ctx.font = '800 22px Pretendard, sans-serif';
+    const stTxt = b.confirmed ? '✔ 확정' : ('● ' + b.statusTxt);
+    const bw = ctx.measureText(stTxt).width + 40;
+    ctx.fillStyle = b.confirmed ? '#16a34a' : '#dc2626';
+    roundRect(ctx, outW - pad - bw, b.headH / 2 - 21, bw, 42, 12); ctx.fill();
+    ctx.fillStyle = '#ffffff'; ctx.textAlign = 'center';
+    ctx.fillText(stTxt, outW - pad - bw / 2, b.headH / 2 + 1);
+    ctx.textAlign = 'left';
+
+    // 2) 현장명 · 날짜 · 공간 · 타일
+    const y1 = b.headH + 32;
+    ctx.textBaseline = 'middle';
+    const siteMissing = (b.site === '현장명 미입력');
+    ctx.fillStyle = siteMissing ? '#b91c1c' : '#0f2744';
+    ctx.font = '800 29px Pretendard, sans-serif';
+    fillTextFit(ctx, '현장명 · ' + b.site, pad, y1, outW - pad * 2 - 300, 29, '800');
+    ctx.textAlign = 'right';
+    ctx.fillStyle = '#475569'; ctx.font = '700 21px Pretendard, sans-serif';
+    ctx.fillText(b.date + ' · ' + (SPACE_LABELS[state.spaceType] || '') + ' · 타일 ' + state.tileW + '×' + state.tileH, outW - pad, y1);
+    ctx.textAlign = 'left';
+
+    // 3) 핵심 요소 / 온장·쪽타일
+    let y = b.headH + b.siteH + 4;
+    const drawRow = function (label, lines, labelColor) {
+      if (!lines.length) return;
+      ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      ctx.fillStyle = labelColor; ctx.font = '800 18px Pretendard, sans-serif';
+      ctx.fillText(label, pad, y + b.lineH / 2);
+      ctx.fillStyle = '#1e293b'; ctx.font = '600 21px Pretendard, sans-serif';
+      lines.forEach(function (ln, i) { ctx.fillText(ln, pad + 106, y + i * b.lineH + b.lineH / 2); });
+      y += lines.length * b.lineH;
+    };
+    drawRow('핵심 요소', b.keyLines, '#0f2744');
+    drawRow('온장·쪽타일', b.cutLines, '#b45309');
+
+    // 4) 빨간 경고
+    if (b.hzLines.length) {
+      const hx = pad, hy = y + 4, hh = b.hzLines.length * b.lineH + 10;
+      ctx.fillStyle = '#fef2f2'; roundRect(ctx, hx, hy, outW - pad * 2, hh, 10); ctx.fill();
+      ctx.strokeStyle = '#f87171'; ctx.lineWidth = 2; roundRect(ctx, hx, hy, outW - pad * 2, hh, 10); ctx.stroke();
+      ctx.fillStyle = '#b91c1c'; ctx.font = '800 19px Pretendard, sans-serif'; ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
+      b.hzLines.forEach(function (ln, i) { ctx.fillText('🚨 ' + ln, hx + 14, hy + 5 + i * b.lineH + b.lineH / 2); });
+    }
+    ctx.strokeStyle = '#dbe3ec'; ctx.lineWidth = 2;
+    ctx.beginPath(); ctx.moveTo(0, b.totalH - 1); ctx.lineTo(outW, b.totalH - 1); ctx.stroke();
+  }
+
+  // 3) 자동저장(localStorage) — 입력 변화(디바운스 350ms) · 화면 꺼짐/이탈 시 즉시 저장
+  function isConfirmUrlOpen() {
+    try {
+      if (/[?&](c|d)=/.test(String(location.search || ''))) return true;
+    } catch (err) { /* noop */ }
+    return !!confirmData;
+  }
+  function collectAutosavePayload() {
+    const snap = {};
+    CONFIRM_STATE_KEYS.forEach(function (k) {
+      try { snap[k] = JSON.parse(JSON.stringify(state[k])); } catch (err) { snap[k] = state[k]; }
+    });
+    ['groutMm', 'viewMode', 'offsetScope', 'bathTubSkirtMode', 'activeWallTab'].forEach(function (k) {
+      try { snap[k] = JSON.parse(JSON.stringify(state[k])); } catch (err) { snap[k] = state[k]; }
+    });
+    const memoEl = document.getElementById('memoInput');
+    return {
+      v: 1, savedAt: Date.now(), state: snap,
+      memoCustom: (memoEl && memoEl.dataset.custom) || '',
+      meta: {
+        siteName: ownerMeta.siteName || '', spaceName: ownerMeta.spaceName || '', spaceNameTouched: !!ownerMeta.spaceNameTouched,
+        contact: ownerMeta.contact || '', directorContact: ownerMeta.directorContact || '', to: ownerMeta.to || ''
+      }
+    };
+  }
+  function saveAutosaveNow() {
+    if (autosaveRestoring) return;
+    if (!autosaveArmed) return; // 사용자가 실제로 입력·조작하기 전에는 저장하지 않는다(빈 방문으로 덮어쓰지 않게)
+    if (confirmData) return; // ?c=·?d= 공유 링크 화면에서는 공유 링크 상태를 덮어쓰지 않는다
+    try {
+      const p = collectAutosavePayload();
+      localStorage.setItem(PM_AUTOSAVE_KEY, JSON.stringify(p));
+      autosaveHasSaved = true; autosaveSavedAt = p.savedAt;
+    } catch (err) { /* 저장 공간 없음·시크릿 모드는 무시 */ }
+  }
+  function scheduleAutosave() {
+    if (autosaveRestoring) return;
+    if (!autosaveArmed) return;
+    if (confirmData) return;
+    if (autosaveTimer) clearTimeout(autosaveTimer);
+    autosaveTimer = setTimeout(function () { autosaveTimer = 0; saveAutosaveNow(); }, 350);
+  }
+  function flushAutosave() {
+    if (autosaveTimer) { clearTimeout(autosaveTimer); autosaveTimer = 0; }
+    saveAutosaveNow();
+  }
+  function clearAutosaveStorage() {
+    try { localStorage.removeItem(PM_AUTOSAVE_KEY); } catch (err) { /* noop */ }
+    autosaveHasSaved = false; autosaveSavedAt = 0;
+  }
+  function fmtAutosaveTime(ts) {
+    const d = new Date(ts || Date.now());
+    const p = function (n) { return String(n).padStart(2, '0'); };
+    const t = new Date();
+    const same = d.getFullYear() === t.getFullYear() && d.getMonth() === t.getMonth() && d.getDate() === t.getDate();
+    return (same ? '오늘 ' : ((d.getMonth() + 1) + '/' + d.getDate() + ' ')) + p(d.getHours()) + ':' + p(d.getMinutes());
+  }
+  function showAutosaveNotice(ts) {
+    const box = document.getElementById('autosaveNotice');
+    const txt = document.getElementById('autosaveNoticeText');
+    if (!box || !txt) return;
+    txt.textContent = '💾 이전 작업을 불러왔어요 (' + fmtAutosaveTime(ts) + ' 저장) — 입력값은 계속 자동 저장됩니다';
+    box.hidden = false;
+  }
+  function restoreAutosaveIfAny() {
+    if (isConfirmUrlOpen()) return false; // ?c=·?d= 공유 링크가 우선
+    let p = null;
+    try {
+      const raw = localStorage.getItem(PM_AUTOSAVE_KEY);
+      if (!raw) return false;
+      p = JSON.parse(raw);
+    } catch (err) { p = null; }
+    if (!p || !p.state) return false;
+    autosaveRestoring = true;
+    try {
+      CONFIRM_STATE_KEYS.forEach(function (k) {
+        if (p.state[k] === undefined) return;
+        try { state[k] = JSON.parse(JSON.stringify(p.state[k])); } catch (err) { state[k] = p.state[k]; }
+      });
+      ['groutMm', 'viewMode', 'offsetScope', 'bathTubSkirtMode', 'activeWallTab'].forEach(function (k) {
+        if (p.state[k] !== undefined) state[k] = p.state[k];
+      });
+      if (p.meta) {
+        if (typeof p.meta.siteName === 'string') ownerMeta.siteName = p.meta.siteName;
+        if (typeof p.meta.spaceName === 'string') ownerMeta.spaceName = p.meta.spaceName;
+        ownerMeta.spaceNameTouched = !!p.meta.spaceNameTouched;
+        if (typeof p.meta.contact === 'string') ownerMeta.contact = p.meta.contact;
+        if (typeof p.meta.directorContact === 'string') ownerMeta.directorContact = p.meta.directorContact;
+        if (typeof p.meta.to === 'string') ownerMeta.to = p.meta.to;
+      }
+      normalizeKitchenState(state.kitchen);
+      normalizeEntranceState(state.entrance);
+      normalizeVerandaState(state.veranda);
+      const memoEl = document.getElementById('memoInput');
+      if (memoEl) memoEl.dataset.custom = p.memoCustom || '';
+      const siteEl = document.getElementById('siteNameInput'); if (siteEl) siteEl.value = ownerMeta.siteName || '';
+      const spaceEl = document.getElementById('spaceNameInput'); if (spaceEl) spaceEl.value = ownerMeta.spaceName || '';
+      const contactEl = document.getElementById('contactInput'); if (contactEl) contactEl.value = (state.shareRole === 'director' ? (ownerMeta.directorContact || '') : (ownerMeta.contact || ''));
+      const specialEl = document.getElementById('specialNoteInput'); if (specialEl) specialEl.value = state.specialNote || '';
+      const pmSite = document.getElementById('pmSiteNameInput'); if (pmSite) pmSite.value = ownerMeta.siteName || '';
+      refreshUiAfterPlanSwitch();
+      syncTopViewControls();
+      syncSpecialAutoPreview();
+    } catch (err) { try { console.warn('[autosave] restore sync failed', err); } catch (e) { /* noop */ } }
+    finally { autosaveRestoring = false; }
+    autosaveHasSaved = true; autosaveSavedAt = p.savedAt || 0;
+    autosaveArmed = true; // 복원 뒤부터는 입력할 때마다 자동 저장
+    showAutosaveNotice(p.savedAt || 0);
+    return true;
+  }
+  // 전체 초기화: 저장값 삭제 + 모든 공간 기본값으로 되돌림
+  function resetAllSavedInputs() {
+    const D = SPACE_DEFAULTS;
+    Object.keys(D.bath).forEach(function (k) { state[k] = JSON.parse(JSON.stringify(D.bath[k])); });
+    state.kitchen = JSON.parse(JSON.stringify(D.kitchen));
+    state.entrance = JSON.parse(JSON.stringify(D.entrance));
+    state.veranda = JSON.parse(JSON.stringify(D.veranda));
+    state.spaceType = 'bath'; state.themeMode = 'white'; state.viewMode = 'persp';
+    state.offsetScope = 'front'; state.activeWallTab = 'front';
+    state.selectedTags = []; state.memo = ''; state.specialNote = ''; state.groutMm = 3;
+    state.consult = { bath: null, kitchen: null, entrance: null };
+    state.interference.on = false;
+    state.faceOrient = { bath: { front: 'V', left: 'V', right: 'V', floor: 'V', part: 'V' }, kitchen: { front: 'V', left: 'V', right: 'V' }, entrance: { floor: 'V', wall: 'V' } };
+    ownerMeta.siteName = ''; ownerMeta.spaceName = '욕실'; ownerMeta.spaceNameTouched = false; ownerMeta.directorContact = '';
+    const memoEl = document.getElementById('memoInput'); if (memoEl) memoEl.dataset.custom = '';
+    const snEl = document.getElementById('specialNoteInput'); if (snEl) snEl.value = '';
+    const siteEl = document.getElementById('siteNameInput'); if (siteEl) siteEl.value = '';
+    const spEl = document.getElementById('spaceNameInput'); if (spEl) spEl.value = '욕실';
+    const pmSite = document.getElementById('pmSiteNameInput'); if (pmSite) pmSite.value = '';
+    const notice = document.getElementById('autosaveNotice'); if (notice) notice.hidden = true;
+    autosaveRestoring = true;
+    try {
+      syncSpaceTypeUI();
+      refreshUiAfterPlanSwitch();
+      syncSpecialAutoPreview();
+    } finally { autosaveRestoring = false; }
+    clearAutosaveStorage();
+    autosaveArmed = false;
+    try { showFaceTapToast('입력을 초기화했어요'); } catch (err) { /* noop */ }
+  }
+  function wireResetSavedButton(btn) {
+    if (!btn) return;
+    let armTimer = 0;
+    btn.addEventListener('click', function () {
+      if (btn.classList.contains('armed')) {
+        clearTimeout(armTimer);
+        btn.classList.remove('armed');
+        if (btn.dataset.label) btn.textContent = btn.dataset.label;
+        resetAllSavedInputs();
+        return;
+      }
+      btn.dataset.label = btn.textContent;
+      btn.classList.add('armed');
+      btn.textContent = '한 번 더 누르면 초기화됩니다';
+      armTimer = setTimeout(function () { btn.classList.remove('armed'); if (btn.dataset.label) btn.textContent = btn.dataset.label; }, 3200);
+    });
+  }
+
+  // 4) 실장님 화면(?role=pm) 4단계 바로가기 바
+  function syncPmBarUI() {
+    if (!pmEntryFromUrl) return;
+    const bar = document.getElementById('pmStart');
+    if (!bar) return;
+    const pmSite = document.getElementById('pmSiteNameInput');
+    if (pmSite && document.activeElement !== pmSite) pmSite.value = ownerMeta.siteName || '';
+    let hazards = [];
+    try { hazards = getDraftHazards(state.spaceType); } catch (err) { hazards = []; }
+    const badge = document.getElementById('pmStatusBadge');
+    if (badge) {
+      if (hazards.length) { badge.textContent = '⚠️ 경고 ' + hazards.length + '건'; badge.className = 'pm-status-badge danger'; }
+      else { badge.textContent = '미확정 · 컨펌 전'; badge.className = 'pm-status-badge'; }
+    }
+    const warn = document.getElementById('pmWarnMini');
+    if (warn) {
+      if (hazards.length) {
+        warn.hidden = false;
+        warn.textContent = hazards.slice(0, 2).map(function (h) { return h.text; }).join('  ') + (hazards.length > 2 ? ('  … 외 ' + (hazards.length - 2) + '건') : '');
+      } else { warn.hidden = true; warn.textContent = ''; }
+    }
+    const tileSub = document.getElementById('pmStepTileSub');
+    if (tileSub) {
+      let t = state.tileW + '×' + state.tileH;
+      if (isRectTile()) {
+        const spKey = (state.spaceType === 'kitchen' || state.spaceType === 'entrance') ? state.spaceType : 'bath';
+        const fo = state.faceOrient && state.faceOrient[spKey];
+        if (fo) {
+          const hs = (FACE_ORIENT_FACES[spKey] || []).filter(function (f) { return fo[f] === 'H'; });
+          t = (hs.length ? '가로↔ ' : '세로↕ ') + t;
+        }
+      }
+      tileSub.textContent = t;
+    }
+    const offSub = document.getElementById('pmStepOffsetSub');
+    if (offSub) {
+      const o = state.wallOffset || { front: 0, left: 0, right: 0 };
+      offSub.textContent = (state.spaceType === 'bath' || state.spaceType === 'kitchen') ? ('정면 ' + fmtSigned(Math.round(Number(o.front) || 0))) : '치수·구조 조정';
+    }
+  }
+  function wirePmStart() {
+    const bar = document.getElementById('pmStart');
+    if (!bar) return;
+    const pmSite = document.getElementById('pmSiteNameInput');
+    if (pmSite) pmSite.addEventListener('input', function () {
+      ownerMeta.siteName = pmSite.value.trim();
+      const siteEl = document.getElementById('siteNameInput');
+      if (siteEl && siteEl.value !== pmSite.value) siteEl.value = pmSite.value;
+      scheduleAutosave();
+    });
+    bar.addEventListener('click', function (e) {
+      const btn = e.target && e.target.closest ? e.target.closest('[data-pmstep]') : null;
+      if (!btn) return;
+      const step = btn.dataset.pmstep;
+      if (step === 'measure') {
+        try { if (mg && !mg.open) mgOpen(); } catch (err) { /* noop */ }
+        try {
+          const g = document.getElementById('measureGuide');
+          if (g && !g.hidden) g.scrollIntoView({ behavior: 'smooth', block: 'start' });
+        } catch (err) { /* noop */ }
+        return;
+      }
+      if (step === 'tile' || step === 'offset') {
+        if (state.spaceType === 'veranda') { setCtrlTab('offset'); return; }
+        try { setCtrlTab(step); } catch (err) { /* noop */ }
+        const cc = document.getElementById('ctrlCard');
+        if (cc) {
+          try { cc.scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { /* noop */ }
+          cc.classList.remove('pm-flash'); void cc.offsetWidth; cc.classList.add('pm-flash');
+        }
+        return;
+      }
+      if (step === 'confirm') {
+        const block = document.getElementById('ownerConfirmBlock');
+        if (block) {
+          try { block.scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { /* noop */ }
+          block.classList.remove('pm-flash'); void block.offsetWidth; block.classList.add('pm-flash');
+        }
+        const btnCopy = document.getElementById('btnCopyConfirmLink');
+        if (btnCopy) { try { btnCopy.focus({ preventScroll: true }); } catch (err) { /* noop */ } }
+      }
+    });
+  }
+  function initPmDraft() {
+    wirePmStart();
+    wireResetSavedButton(document.getElementById('btnResetSavedInputs'));
+    const bReset = document.getElementById('btnAutosaveReset');
+    if (bReset) bReset.addEventListener('click', function () { resetAllSavedInputs(); });
+    const bClose = document.getElementById('btnAutosaveClose');
+    if (bClose) bClose.addEventListener('click', function () { const n = document.getElementById('autosaveNotice'); if (n) n.hidden = true; });
+    document.addEventListener('input', function () { autosaveArmed = true; scheduleAutosave(); }, true);
+    document.addEventListener('change', function () { autosaveArmed = true; scheduleAutosave(); }, true);
+    document.addEventListener('click', function (e) {
+      const t = e.target && e.target.closest ? e.target.closest('button, .seg-btn, .tab-btn, .wall-chip, .detail-chip, .mg-opt, .orient-chip, .intf-seg-btn, input[type="checkbox"]') : null;
+      if (!t) return;
+      autosaveArmed = true; scheduleAutosave();
+    }, true);
+    window.addEventListener('pagehide', function () { flushAutosave(); });
+    document.addEventListener('visibilitychange', function () { if (document.visibilityState === 'hidden') flushAutosave(); });
+    restoreAutosaveIfAny();
+    try { syncPmBarUI(); } catch (err) { /* noop */ }
   }
 
   wireConfirmView();
@@ -20130,6 +20903,7 @@
   loadPhoto('sample-bath.jpg');
   syncMemoFromTags();
   syncWallTabUI();
+  initPmDraft(); // [시안] PM 바로가기 · 자동저장 복원/안내 · 초기화 버튼 (mg 등 초기화가 끝난 뒤 실행)
   redraw();
 
   // 검증·디버깅용 훅 (화면 동작에는 영향 없음)
@@ -20303,6 +21077,12 @@
       getBathGroutModel: getBathGroutModel,
       getBathFitTip: getBathFitTip,
       getSpaceSanityWarnings: getSpaceSanityWarnings,
+      getDraftHazards: getDraftHazards,
+      getConfirmViewHazards: getConfirmViewHazards,
+      buildImageKeyElements: buildImageKeyElements,
+      buildImageCutSummary: buildImageCutSummary,
+      buildImageSummaryBlock: buildImageSummaryBlock,
+      resetAllSavedInputs: resetAllSavedInputs,
       packCurrentStateS: packCurrentStateS,
       unpackConfirmState: unpackConfirmState,
       computeLayoutSheetCount: computeLayoutSheetCount,
