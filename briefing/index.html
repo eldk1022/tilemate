@@ -837,6 +837,45 @@
   .cv-modal-ack[hidden] { display: none; }
   .cv-modal-ack input { margin-top: 2px; flex: 0 0 auto; }
   .cv-modal-ok:disabled { opacity: 0.42; cursor: not-allowed; }
+
+  /* ===== [시안] 실측 가이드 「메지라인 · 오프셋 정하기」 단계 + 메지라인 미확정 표시 ===== */
+  .mg-grout-intro { font-size: 12.5px; line-height: 1.55; color: var(--ink-muted); font-weight: 600; margin-bottom: 8px; word-break: keep-all; }
+  .mg-grout-intro b { color: #b91c1c; }
+  .mg-grout-choices { display: flex; flex-direction: column; gap: 8px; }
+  .mg-grout-choice { display: flex; flex-direction: column; gap: 3px; width: 100%; text-align: left; padding: 11px 13px; border-radius: 12px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-family: var(--font); cursor: pointer; }
+  .mg-grout-choice b { font-size: 14px; font-weight: 800; }
+  .mg-grout-choice span { font-size: 11.5px; font-weight: 600; color: var(--ink-muted); line-height: 1.4; }
+  .mg-grout-choice[data-mg-grout-choice="later"].active { border-color: #f87171; background: #fef2f2; }
+  .mg-grout-choice[data-mg-grout-choice="later"].active b { color: #b91c1c; }
+  .mg-grout-choice[data-mg-grout-choice="now"].active { border-color: var(--accent); background: var(--accent-bg); }
+  .mg-grout-status { margin-top: 8px; font-size: 12.5px; font-weight: 800; line-height: 1.45; padding: 9px 11px; border-radius: 10px; border: 1.5px solid var(--line); background: var(--surface-sub); color: var(--ink); word-break: keep-all; }
+  .mg-grout-status.unconfirmed { background: #fef2f2; border-color: #f87171; color: #b91c1c; }
+  .mg-grout-status.confirmed { background: #f0fdf4; border-color: #86efac; color: #166534; }
+  .mg-grout-panel { margin-top: 10px; display: flex; flex-direction: column; gap: 10px; border: 1.5px solid var(--accent); border-radius: 12px; padding: 10px; background: var(--surface); }
+  .mg-grout-panel[hidden] { display: none; }
+  .mg-grout-sub { font-size: 11.5px; font-weight: 800; color: var(--ink-muted); }
+  .mg-grout-label { font-size: 12.5px; font-weight: 800; color: var(--ink); margin-bottom: 4px; }
+  .mg-grout-chips { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 5px; }
+  .mg-grout-chips.g5 { grid-template-columns: repeat(5, minmax(0, 1fr)); }
+  .mg-grout-chips.g3 { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .mg-grout-chips.g2 { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+  .mg-grout-chip { min-height: 40px; padding: 4px 3px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--surface-sub); color: var(--ink); font-family: var(--font); font-size: 11.5px; font-weight: 800; cursor: pointer; white-space: nowrap; line-height: 1.2; }
+  .mg-grout-chips.g5 .mg-grout-chip { font-size: 11px; padding: 4px 1px; }
+  .mg-grout-chip.active { border-color: var(--accent); background: var(--accent-bg); color: var(--accent); }
+  .mg-grout-row { display: flex; align-items: center; gap: 5px; }
+  .mg-grout-nudge { min-width: 44px; min-height: 40px; padding: 0 5px; border-radius: 9px; border: 1.5px solid var(--line); background: var(--surface); color: var(--ink); font-family: var(--font); font-size: 12px; font-weight: 800; cursor: pointer; flex: 0 0 auto; }
+  .mg-grout-row input[type="range"] { flex: 1 1 auto; min-width: 0; accent-color: var(--accent); }
+  .mg-grout-val { min-width: 56px; text-align: right; font-size: 13px; font-weight: 800; color: var(--accent); font-variant-numeric: tabular-nums; flex: 0 0 auto; }
+  .mg-grout-reset { align-self: flex-start; min-height: 36px; padding: 0 9px; border-radius: 8px; border: 1.5px solid var(--line); background: var(--surface-sub); color: var(--ink-muted); font-family: var(--font); font-size: 11.5px; font-weight: 800; cursor: pointer; }
+  .mg-grout-reset:disabled { opacity: .4; }
+  .mg-grout-cuts { font-size: 11.5px; line-height: 1.45; font-weight: 700; color: var(--ink-muted); font-variant-numeric: tabular-nums; word-break: keep-all; }
+  .mg-sum-row.mg-sum-row-warn { background: #fef2f2; border-radius: 8px; padding: 7px 6px; border-bottom: 0; }
+  .mg-sum-row.mg-sum-row-warn .mg-sum-k { color: #b91c1c; }
+  .mg-sum-row.mg-sum-row-warn .mg-sum-v { color: #b91c1c; font-weight: 800; }
+  .grout-unconfirmed-badge { display: flex; align-items: center; justify-content: center; gap: 6px; margin: 6px 10px 0; padding: 8px 10px; border-radius: 11px; background: #dc2626; color: #fff; font-size: 12.5px; font-weight: 800; line-height: 1.35; text-align: center; word-break: keep-all; box-shadow: 0 2px 8px rgba(220,38,38,.28); }
+  .grout-unconfirmed-badge[hidden] { display: none; }
+  .cv-grout-banner { margin: 8px 14px 0; padding: 10px 12px; border-radius: 12px; background: #dc2626; color: #fff; font-size: 13.5px; font-weight: 800; line-height: 1.4; text-align: center; word-break: keep-all; }
+  .cv-grout-banner[hidden] { display: none; }
 </style>
 </head>
 <body>
@@ -946,6 +985,8 @@
         </div>
         <button type="button" class="plan-struct-mirror" id="btnPlanStructMirror" aria-pressed="false" aria-label="욕실구조 좌우 반전">↔ 좌우</button>
       </div>
+      <!-- [시안] 메지라인 미확정 배지: groutUnconfirmed=true일 때 도면 바로 아래에 표시 -->
+      <div class="grout-unconfirmed-badge" id="groutUnconfirmedBadge" hidden role="status" aria-live="polite">⚠️ 메지라인 미확정 (타일메이트 협의 필요)</div>
       <!-- 📐 순서대로 실측하기: 욕실 모드 진입 버튼 / 가이드 진행 바 (도면 바로 아래 sticky) -->
       <div class="mg-entry" id="mgEntry" hidden>
         <button type="button" class="mg-entry-btn" id="btnMeasureGuide">
@@ -956,7 +997,7 @@
         <div class="mg-bar-row">
           <span class="mg-count" id="mgCount">1/5</span>
           <span class="mg-name" id="mgName">욕실 구조</span>
-          <span class="mg-segs" id="mgSegs"><i data-s="1"></i><i data-s="2"></i><i data-s="3"></i><i data-s="4"></i><i data-s="5"></i><i data-s="6"></i><i data-s="7"></i></span>
+          <span class="mg-segs" id="mgSegs"><i data-s="1"></i><i data-s="2"></i><i data-s="3"></i><i data-s="4"></i><i data-s="5"></i><i data-s="6"></i><i data-s="7"></i><i data-s="8"></i></span>
           <button type="button" class="mg-close" id="mgClose" aria-label="실측 가이드 닫기">✕ 닫기</button>
         </div>
       </div>
@@ -1204,9 +1245,21 @@
           <div class="mg-note">고른 문 위치가 위 평면도에 바로 표시돼요.</div>
         </div>
 
-        <!-- 7단계 · 도면 만들기 (요약) -->
-        <div class="mg-step" data-mg-step="7" hidden>
-          <div class="mg-label">7단계 · 도면 만들기</div>
+        <!-- 7단계 · 메지라인 · 오프셋 정하기 [시안] -->
+        <div class="mg-step" data-mg-space="bath" data-mg-grout-step="bath" data-mg-step="7" hidden>
+          <div class="mg-label">7단계 · 메지라인 · 오프셋 정하기</div>
+          <div class="mg-grout-intro">메지라인 시작 위치를 지금 정할까요? 바쁜 현장에서 치수만 먼저 보낼 때는 「① 아직 안 정함」을 눌러 넘기면 도면·공유 이미지·요약에 <b>⚠️ 메지라인 미확정 (타일메이트 협의 필요)</b>이 표시됩니다.</div>
+          <div class="mg-grout-choices" role="group" aria-label="메지라인 정하기">
+            <button type="button" class="mg-grout-choice" data-mg-grout-choice="later" aria-pressed="false"><b>① 아직 안 정함</b><span>메지라인 미확정으로 넘기기 · 치수만 먼저 보낼 때</span></button>
+            <button type="button" class="mg-grout-choice" data-mg-grout-choice="now" aria-pressed="false"><b>② 지금 바로 맞추기</b><span>정면·좌·우·바닥 출발·오프셋을 도면 보며 바로 맞추기</span></button>
+          </div>
+          <div class="mg-grout-status" data-mg-grout-status></div>
+          <div class="mg-grout-panel" data-mg-grout-panel="bath" hidden></div>
+        </div>
+
+        <!-- 8단계 · 도면 만들기 (요약) -->
+        <div class="mg-step" data-mg-step="8" hidden>
+          <div class="mg-label">8단계 · 도면 만들기</div>
           <div class="mg-summary" data-mg-sum="bath"></div>
           <div class="mg-note">아래 「✅ 도면 만들기」를 누르면 가이드가 닫히고 완성된 도면이 열려요.</div>
         </div>
@@ -1426,9 +1479,21 @@
           </div>
         </div>
 
-        <!-- 6단계 · 도면 만들기 (요약) -->
-        <div class="mg-step" data-mg-space="kitchen" data-mg-step="6" hidden>
-          <div class="mg-label">6단계 · 도면 만들기</div>
+        <!-- 6단계 · 메지라인 · 오프셋 정하기 [시안] -->
+        <div class="mg-step" data-mg-space="kitchen" data-mg-grout-step="kitchen" data-mg-step="6" hidden>
+          <div class="mg-label">6단계 · 메지라인 · 오프셋 정하기</div>
+          <div class="mg-grout-intro">메지라인 시작 위치를 지금 정할까요? 바쁜 현장에서 치수만 먼저 보낼 때는 「① 아직 안 정함」을 눌러 넘기면 도면·공유 이미지·요약에 <b>⚠️ 메지라인 미확정 (타일메이트 협의 필요)</b>이 표시됩니다.</div>
+          <div class="mg-grout-choices" role="group" aria-label="메지라인 정하기">
+            <button type="button" class="mg-grout-choice" data-mg-grout-choice="later" aria-pressed="false"><b>① 아직 안 정함</b><span>메지라인 미확정으로 넘기기 · 치수만 먼저 보낼 때</span></button>
+            <button type="button" class="mg-grout-choice" data-mg-grout-choice="now" aria-pressed="false"><b>② 지금 바로 맞추기</b><span>정면·좌·우 출발·오프셋을 도면 보며 바로 맞추기</span></button>
+          </div>
+          <div class="mg-grout-status" data-mg-grout-status></div>
+          <div class="mg-grout-panel" data-mg-grout-panel="kitchen" hidden></div>
+        </div>
+
+        <!-- 7단계 · 도면 만들기 (요약) -->
+        <div class="mg-step" data-mg-space="kitchen" data-mg-step="7" hidden>
+          <div class="mg-label">7단계 · 도면 만들기</div>
           <div class="mg-summary" data-mg-sum="kitchen"></div>
           <div class="mg-note">아래 「✅ 도면 만들기」를 누르면 가이드가 닫히고 완성된 도면이 열려요.</div>
         </div>
@@ -1677,9 +1742,21 @@
           </div>
         </div>
 
-        <!-- 6단계 · 도면 만들기 (요약) -->
-        <div class="mg-step" data-mg-space="entrance" data-mg-step="6" hidden>
-          <div class="mg-label">6단계 · 도면 만들기</div>
+        <!-- 6단계 · 메지라인 · 오프셋 정하기 [시안] -->
+        <div class="mg-step" data-mg-space="entrance" data-mg-grout-step="entrance" data-mg-step="6" hidden>
+          <div class="mg-label">6단계 · 메지라인 · 오프셋 정하기</div>
+          <div class="mg-grout-intro">현관 바닥 메지라인의 출발 기준과 가로·세로 오프셋을 지금 정할까요? 바쁜 현장에서 치수만 먼저 보낼 때는 「① 아직 안 정함」을 눌러 넘기면 도면·공유 이미지·요약에 <b>⚠️ 메지라인 미확정 (타일메이트 협의 필요)</b>이 표시됩니다.</div>
+          <div class="mg-grout-choices" role="group" aria-label="메지라인 정하기">
+            <button type="button" class="mg-grout-choice" data-mg-grout-choice="later" aria-pressed="false"><b>① 아직 안 정함</b><span>메지라인 미확정으로 넘기기 · 치수만 먼저 보낼 때</span></button>
+            <button type="button" class="mg-grout-choice" data-mg-grout-choice="now" aria-pressed="false"><b>② 지금 바로 맞추기</b><span>현관 바닥 출발 기준·가로·세로 오프셋을 도면 보며 바로 맞추기</span></button>
+          </div>
+          <div class="mg-grout-status" data-mg-grout-status></div>
+          <div class="mg-grout-panel" data-mg-grout-panel="entrance" hidden></div>
+        </div>
+
+        <!-- 7단계 · 도면 만들기 (요약) -->
+        <div class="mg-step" data-mg-space="entrance" data-mg-step="7" hidden>
+          <div class="mg-label">7단계 · 도면 만들기</div>
           <div class="mg-summary" data-mg-sum="entrance"></div>
           <div class="mg-note">아래 「✅ 도면 만들기」를 누르면 가이드가 닫히고 완성된 도면이 열려요.</div>
         </div>
@@ -2847,6 +2924,7 @@
       <a class="cv-tel" id="cvTelDirector" href="tel:01026137989" style="display:none;"></a>
     </div>
     <div class="cv-guide" id="cvGuide">메지 라인 및 시공 기준을 확인해 주세요. 도면을 확대해 라인을 자세히 보실 수 있고, 수정이 필요하면 <b>B안</b>에서 시작점을 직접 조정해 보실 수 있습니다.</div>
+    <div class="cv-grout-banner" id="cvGroutBanner" hidden role="status" aria-live="polite">⚠️ 메지라인 미확정 (타일메이트 협의 필요)</div>
   </div>
 
   <div class="cv-body">
@@ -3031,6 +3109,7 @@
     memo: '',
     specialNote: '', // 4. 메모 탭 '기타 특이사항' — 자동 요약(memo)과 별개로 사용자가 적은 값은 덮어쓰지 않는다
     groutMm: 3, // 협의 질문 문구 요약에 쓰는 메지 간격(mm)
+    groutUnconfirmed: false, // [시안] 메지라인 미확정(타일메이트 협의 필요) — 실측 가이드 「아직 안 정함」으로 전달했을 때 true
     consult: { bath: null, kitchen: null, entrance: null } // 공간별 시공 협의 목록(null이면 기본 프리셋)
   };
   // 기본값 초기화용 스냅숏 — 앱 시작 시점의 기본 치수·구조값을 그대로 보관한다.
@@ -4590,6 +4669,13 @@
   }
 
   function buildAutoSummary() {
+    const s = buildAutoSummaryCore();
+    // [시안] 메지라인 미확정 상태면 자동 요약(컨펌 이미지 치수 요약·메모 포함) 맨 앞에 표시
+    return (state.groutUnconfirmed && state.spaceType !== 'veranda')
+      ? ('⚠️ [메지라인 미확정] 타일메이트 협의 필요 — 메지라인 시작 위치는 컨펌 시 함께 확정\n' + s)
+      : s;
+  }
+  function buildAutoSummaryCore() {
     if (state.spaceType === 'kitchen') {
       const k = normalizeKitchenState(state.kitchen);
       const dims = getKitchenDims(k), zones = getKitchenZones(k, state.tileH);
@@ -10383,7 +10469,29 @@
     c.restore();
   }
 
+  // [시안] 메지라인 미확정 배지 — 도면 캔버스 맨 위에 빨간 띠로 표시 (1점 투시·평면도·전개도·3D·컨펌 화면·브리핑 이미지 공통)
+  function drawGroutUnconfirmedBanner(c, W, H) {
+    const txt = '⚠️ 메지라인 미확정 (타일메이트 협의 필요)';
+    c.save();
+    const fs = 26;
+    c.font = '800 ' + fs + 'px Pretendard, sans-serif';
+    const tw = c.measureText(txt).width;
+    const bw = Math.min(W - 24, tw + 48), bh = 52;
+    const bx = (W - bw) / 2, by = 10;
+    c.shadowColor = 'rgba(0,0,0,0.28)'; c.shadowBlur = 12; c.shadowOffsetY = 3;
+    c.fillStyle = '#dc2626';
+    roundRect(c, bx, by, bw, bh, 14); c.fill();
+    c.shadowColor = 'transparent'; c.shadowBlur = 0; c.shadowOffsetY = 0;
+    c.strokeStyle = 'rgba(255,255,255,0.95)'; c.lineWidth = 3; roundRect(c, bx, by, bw, bh, 14); c.stroke();
+    c.fillStyle = '#ffffff'; c.textAlign = 'center'; c.textBaseline = 'middle';
+    c.fillText(txt, W / 2, by + bh / 2 + 1);
+    c.restore();
+  }
   function renderPlan(c, W, H) {
+    renderPlanCore(c, W, H);
+    if (state.groutUnconfirmed && state.spaceType !== 'veranda' && c && typeof c.save === 'function') drawGroutUnconfirmedBanner(c, W, H);
+  }
+  function renderPlanCore(c, W, H) {
     resetTileHitFaces(c);
     if (state.spaceType === 'veranda') { renderVerandaSheet(c, W, H); return; }
     if (state.spaceType === 'kitchen') {
@@ -11898,8 +12006,15 @@
   }
 
   // ===== 실무 점검 경고를 일반 화면 상단 · 실측 가이드 상단 · ㄱ자 젠다이 입력칸에 반영 =====
+  // [시안] 실측 가이드 진행 중(「메지라인·오프셋」 단계 이전)에는 오프셋/쪽타일 최소 기준 미만 경고(cut_*)만 숨긴다.
+  // 구조·치수 간섭 경고(젠다이 700mm 미만·세면대 폭·창문·0mm 치수 등)는 가이드 중에도 그대로 보여 준다.
+  function mgFilterGuideCutWarns(list) {
+    if (!list) return list;
+    if (!(mg.open && mg.step < mgGroutStepOf(mg.space))) return list;
+    return list.filter(function (it) { return !(it && it.key && it.key.indexOf('cut_') === 0); });
+  }
   function syncSanityWarningsUI() {
-    const list = getSpaceSanityWarnings(state.spaceType);
+    const list = mgFilterGuideCutWarns(getSpaceSanityWarnings(state.spaceType));
     const sig = list.map(function (it) { return it.level + '|' + it.text; }).join('\n');
     const renderList = function (el) {
       if (!el) return;
@@ -12016,6 +12131,7 @@
     syncAutoSliders();
     syncConsultUI();
     syncPlanStructBar();
+    syncGroutUnconfirmedBadge();
     syncFaceOrientUI();
     syncFloorTileUI();
     syncBathFitTips();
@@ -12027,6 +12143,12 @@
   }
 
   // ===== 도면 캔버스 바로 아래 1줄 슬림 구조 바 (욕실구조 / 주방구조 / 현관구조 + ↔ 좌우 반전) =====
+  function syncGroutUnconfirmedBadge() {
+    const b = document.getElementById('groutUnconfirmedBadge');
+    if (!b) return;
+    const show = !!state.groutUnconfirmed && state.spaceType !== 'veranda';
+    if (b.hidden !== !show) b.hidden = !show;
+  }
   function syncPlanStructBar() {
     const bar = document.getElementById('planStructBar');
     if (!bar) return;
@@ -15402,7 +15524,7 @@
   //  실장님·고객용 비대면 브리핑 & 컨펌 뷰  (?c=... 로 열림 / 미리보기 버튼)
   // =====================================================================
   const CONFIRM_BASE_URL = 'https://tilemate.co.kr/briefing/';
-  const CONFIRM_STATE_KEYS = ['spaceType', 'themeMode', 'doorPos', 'kitchen', 'entrance', 'veranda', 'tileW', 'tileH', 'floorTileMode', 'floorTileW', 'floorTileH', 'floorGroutAlign', 'floorDepthAlign', 'floorDepthOffset', 'faceOrient', 'wallW', 'jendaiToCeil', 'wallH', 'leftDepth', 'rightDepth', 'roomType', 'mirror', 'pillarDepth', 'pillarDepthSplit', 'pillarFitShower', 'pillarW', 'pillarPos', 'jendaiOn', 'jendaiMode', 'jendaiShape', 'jendaiW', 'jendaiH', 'jendaiSplitMode', 'jendaiLegMm', 'tubKind', 'partKind', 'partStyle', 'showerW', 'partDepth', 'partThick', 'wallAlign', 'wallOffset', 'wallLock', 'minCutMm', 'material', 'interference', 'vAlign', 'startVTileMm', 'matchFloor', 'selectedTags', 'memo', 'specialNote', 'consult'];
+  const CONFIRM_STATE_KEYS = ['spaceType', 'themeMode', 'doorPos', 'kitchen', 'entrance', 'veranda', 'tileW', 'tileH', 'floorTileMode', 'floorTileW', 'floorTileH', 'floorGroutAlign', 'floorDepthAlign', 'floorDepthOffset', 'faceOrient', 'wallW', 'jendaiToCeil', 'wallH', 'leftDepth', 'rightDepth', 'roomType', 'mirror', 'pillarDepth', 'pillarDepthSplit', 'pillarFitShower', 'pillarW', 'pillarPos', 'jendaiOn', 'jendaiMode', 'jendaiShape', 'jendaiW', 'jendaiH', 'jendaiSplitMode', 'jendaiLegMm', 'tubKind', 'partKind', 'partStyle', 'showerW', 'partDepth', 'partThick', 'wallAlign', 'wallOffset', 'wallLock', 'minCutMm', 'material', 'interference', 'vAlign', 'startVTileMm', 'matchFloor', 'selectedTags', 'memo', 'specialNote', 'consult', 'groutUnconfirmed'];
   let confirmData = null;
   let confirmFromPreview = false;
   let confirmResultBlob = null, confirmResultFileName = '';
@@ -15631,6 +15753,7 @@
     s.mc = Math.max(0, Math.round(Number(state.minCutMm) || 150)); // 최소 쪽타일 기준(컨펌 화면 경고에도 같은 기준 적용)
     s.sn = getEffectiveSpecialNote(); // 기타 특이사항 + 협의 자동 특이사항
     s.wo = [state.wallOffset.front || 0, state.wallOffset.left || 0, state.wallOffset.right || 0];
+    if (state.groutUnconfirmed) s.gu = 1; // [시안] 메지라인 미확정 상태도 컨펌 링크(?c=)에 유지
     if (state.spaceType === 'veranda') {
       const vv = normalizeVerandaState(state.veranda);
       // 베란다: [타일모드, 타일가로, 타일세로, 바닥가로, 바닥세로, 걸레받이유무, 걸레받이높이, 세탁단, 터닝도어턱, 유가개수, 특이사항메모]
@@ -15811,6 +15934,7 @@
       },
       wallOffset: { front: num(wo[0], 0), left: num(wo[1], 0), right: num(wo[2], 0) },
       wallLock: { front: false, left: false, right: false },
+      groutUnconfirmed: (s.gu === 1 || s.gu === true || s.gu === '1'),
       minCutMm: num(s.mc, 150),
       material: { wastePct: num(s.mw, 10), perBox: mp > 0 ? Math.min(500, mp) : getDefaultSheetsPerBox(tw, th), doorWallOn: s.mb === undefined ? true : !!s.mb, adh: (s.adh === 'epoxy_only' || s.adh === 'cement_only') ? s.adh : 'wall_epoxy_floor_cement', trowel: (s.tr === 10 || s.tr === 20) ? s.tr : 15 },
       interference: { on: false, thresholdMm: 15, toilet: { on: true, x: 350 }, vanity: { on: true, center: 900 }, shower: { on: true, wall: 'side', frontBasis: 'shower', sideDist: 450, frontDist: 450, y: 1050 } },
@@ -16291,6 +16415,13 @@
     }
     // [시안] 컨펌 전 빨간 경고 박스(치수 0mm · 쪽타일 최소 기준 미만)
     try { syncConfirmHazardsUI(); } catch (err) { /* noop */ }
+    // [시안] 메지라인 미확정 배너 (?c= 컨펌 링크에도 상태 유지)
+    const gb = cvEl('cvGroutBanner');
+    if (gb) {
+      const curSt = (confirmData.dual && confirmData.plan === 'B' && confirmData.stB) ? confirmData.stB : (confirmData.st || {});
+      const showG = !!curSt.groutUnconfirmed && curSt.spaceType !== 'veranda';
+      if (gb.hidden !== !showG) gb.hidden = !showG;
+    }
   }
 
   function openConfirmView(payload, fromPreview) {
@@ -16440,6 +16571,10 @@
       ['선택 도면', confirmPlanLabel()]
     ];
     if (confirmData.plan === 'B' && !confirmData.dual) rows.push(['B안 조정', confirmShiftDetail(confirmData.shift)]);
+    {
+      const curStM = (confirmData.dual && confirmData.plan === 'B' && confirmData.stB) ? confirmData.stB : (confirmData.st || {});
+      if (curStM.groutUnconfirmed && curStM.spaceType !== 'veranda') rows.push(['메지라인', '⚠️ 메지라인 미확정 (타일메이트 협의 필요)']);
+    }
     rows.push(['확인자', normalizeConfirmerName((cvEl('cvConfirmerName') || {}).value)]);
     rows.push([confirmRole() === 'director' ? '타일메이트 메모' : '실장님 코멘트', comment || '(코멘트 없음)']);
     const snModal = String((confirmData.st && confirmData.st.specialNote) || '').trim();
@@ -16576,6 +16711,7 @@
       ['선택 도면', planSummary]
     ];
     if (confirmKeyTxt) metaRows.push(['핵심 요소', confirmKeyTxt]);
+    if (planState && planState.groutUnconfirmed && planState.spaceType !== 'veranda') metaRows.push(['메지라인', '⚠️ 메지라인 미확정 (타일메이트 협의 필요)']);
     if (confirmCutTxt) metaRows.push(['온장·쪽타일', confirmCutTxt]);
     if (isB && !dual) metaRows.push(['B안 조정', confirmShiftDetail(info.shift)]);
     if (isDirector) {
@@ -17340,7 +17476,8 @@
     const hazards = (o && o.hazards) ? o.hazards : [];
     const site = (o && o.site) ? o.site : imageSiteLabel();
     const date = (o && o.date) ? o.date : imageTodayLabel();
-    const statusTxt = confirmed ? '확정' : '미확정 · 컨펌 전';
+    const groutWarn = !!(state.groutUnconfirmed && state.spaceType !== 'veranda');
+    const statusTxt = confirmed ? '확정' : (groutWarn ? '메지라인 미확정' : '미확정 · 컨펌 전');
     const keyTxt = (o && o.keyText !== undefined) ? o.keyText : buildImageKeyElements().join(' · ');
     const cutTxt = (o && o.cutText !== undefined) ? o.cutText : buildImageCutSummary();
     const mc = document.createElement('canvas').getContext('2d');
@@ -17354,8 +17491,9 @@
     const headH = 64, siteH = 64;
     const bodyH = (keyLines.length + cutLines.length) * lineH + 14;
     const hzH = hzLines.length ? (hzLines.length * lineH + 18) : 0;
-    const totalH = headH + siteH + bodyH + hzH + 12;
-    return { outW: outW, pad: pad, confirmed: confirmed, hazards: hazards, site: site, date: date, statusTxt: statusTxt, keyLines: keyLines, cutLines: cutLines, hzLines: hzLines, lineH: lineH, headH: headH, siteH: siteH, bodyH: bodyH, hzH: hzH, totalH: totalH };
+    const gwH = groutWarn ? 58 : 0;
+    const totalH = headH + siteH + bodyH + hzH + gwH + 12;
+    return { outW: outW, pad: pad, confirmed: confirmed, hazards: hazards, site: site, date: date, statusTxt: statusTxt, keyLines: keyLines, cutLines: cutLines, hzLines: hzLines, lineH: lineH, headH: headH, siteH: siteH, bodyH: bodyH, hzH: hzH, gwH: gwH, groutWarn: groutWarn, totalH: totalH };
   }
   function drawImageSummaryBlock(ctx, b) {
     const outW = b.outW, pad = b.pad;
@@ -17391,6 +17529,15 @@
 
     // 3) 핵심 요소 / 온장·쪽타일
     let y = b.headH + b.siteH + 4;
+    // [시안] 메지라인 미확정이면 요약 맨 위에 빨간 배너
+    if (b.groutWarn) {
+      const gh = b.gwH - 8;
+      ctx.fillStyle = '#dc2626'; roundRect(ctx, pad, y, outW - pad * 2, gh, 12); ctx.fill();
+      ctx.fillStyle = '#ffffff'; ctx.font = '800 25px Pretendard, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle';
+      ctx.fillText('⚠️ 메지라인 미확정 (타일메이트 협의 필요)', outW / 2, y + gh / 2 + 1);
+      ctx.textAlign = 'left';
+      y += b.gwH;
+    }
     const drawRow = function (label, lines, labelColor) {
       if (!lines.length) return;
       ctx.textAlign = 'left'; ctx.textBaseline = 'middle';
@@ -17534,7 +17681,7 @@
     state.veranda = JSON.parse(JSON.stringify(D.veranda));
     state.spaceType = 'bath'; state.themeMode = 'white'; state.viewMode = 'persp';
     state.offsetScope = 'front'; state.activeWallTab = 'front';
-    state.selectedTags = []; state.memo = ''; state.specialNote = ''; state.groutMm = 3;
+    state.selectedTags = []; state.memo = ''; state.specialNote = ''; state.groutMm = 3; state.groutUnconfirmed = false;
     state.consult = { bath: null, kitchen: null, entrance: null };
     state.interference.on = false;
     state.faceOrient = { bath: { front: 'V', left: 'V', right: 'V', floor: 'V', part: 'V' }, kitchen: { front: 'V', left: 'V', right: 'V' }, entrance: { floor: 'V', wall: 'V' } };
@@ -17581,10 +17728,11 @@
     const pmSite = document.getElementById('pmSiteNameInput');
     if (pmSite && document.activeElement !== pmSite) pmSite.value = ownerMeta.siteName || '';
     let hazards = [];
-    try { hazards = getDraftHazards(state.spaceType); } catch (err) { hazards = []; }
+    try { hazards = mgFilterGuideCutWarns(getDraftHazards(state.spaceType)); } catch (err) { hazards = []; }
     const badge = document.getElementById('pmStatusBadge');
     if (badge) {
       if (hazards.length) { badge.textContent = '⚠️ 경고 ' + hazards.length + '건'; badge.className = 'pm-status-badge danger'; }
+      else if (state.groutUnconfirmed && state.spaceType !== 'veranda') { badge.textContent = '⚠️ 메지라인 미확정'; badge.className = 'pm-status-badge danger'; }
       else { badge.textContent = '미확정 · 컨펌 전'; badge.className = 'pm-status-badge'; }
     }
     const warn = document.getElementById('pmWarnMini');
@@ -17902,7 +18050,8 @@
       4: { name: '젠다이', hint: '형태를 고르고, 있을 때만 길이·높이를 재서 넣으면 됩니다. 끝까지는 3단계 가로 폭 그대로예요.' },
       5: { name: '샤워·변기·세면대', hint: '샤워(욕조) 폭, 양변기·세면대 중심을 재서 넣으세요. 출입문 위치는 다음 6단계에서 골라요.' },
       6: { name: '출입문 위치', hint: '출입문이 달린 벽과 위치를 고르세요. 도면이 평면도로 바뀌어 문 위치를 위에서 내려다보며 바로 확인할 수 있어요.' },
-      7: { name: '도면 만들기', hint: '지금까지 잰 내용을 한눈에 확인하고, 완성된 도면을 여세요.' }
+      7: { name: '메지라인·오프셋 정하기', hint: '메지라인 시작을 지금 맞출지, 아니면 미확정으로 넘길지 고르세요. 「아직 안 정함」으로 넘기면 도면·공유 이미지·요약에 ⚠️ 메지라인 미확정이 찍힙니다.' },
+      8: { name: '도면 만들기', hint: '지금까지 잰 내용을 한눈에 확인하고, 완성된 도면을 여세요.' }
     },
     kitchen: {
       1: { name: '주방 구조', hint: '주방 구조(일자·ㄱ자·ㄷ자)와 날개벽·기둥 유무를 고르세요. 고르는 대로 도면에 바로 반영됩니다.' },
@@ -17910,7 +18059,8 @@
       3: { name: '가로·벽 길이·높이', hint: '정면 가로 폭과 벽 길이, 타일 시작·시공 높이를 재서 넣으세요. 지금 재는 곳을 도면에 빨간색으로 표시합니다.' },
       4: { name: '창문·키큰장·기둥', hint: '창문·키큰장은 있을 때만 재면 됩니다. 1단계에서 기둥을 켰다면 기둥 위치·가로·깊이도 여기서 재세요.' },
       5: { name: '날개벽·콘센트·마무리', hint: '날개벽 폭을 조절하고, 콘센트 특이사항을 골라 메모하세요.' },
-      6: { name: '도면 만들기', hint: '지금까지 잰 내용을 한눈에 확인하고, 완성된 도면을 여세요.' }
+      6: { name: '메지라인·오프셋 정하기', hint: '메지라인 시작을 지금 맞출지, 아니면 미확정으로 넘길지 고르세요. 「아직 안 정함」으로 넘기면 도면·공유 이미지·요약에 ⚠️ 메지라인 미확정이 찍힙니다.' },
+      7: { name: '도면 만들기', hint: '지금까지 잰 내용을 한눈에 확인하고, 완성된 도면을 여세요.' }
     },
     entrance: {
       1: { name: '현관 구조', hint: '현관 구조를 고르세요. ㄱ자는 「직진 끝 / 거실 쪽」으로 디딤석 위치를 바로 고르고 꺾임 길이·폭을 잴 수 있어요.' },
@@ -17918,12 +18068,15 @@
       3: { name: '폭·깊이·천장 높이', hint: '현관 폭·깊이·천장 높이를 재서 넣으세요. 지금 재는 곳을 도면에 빨간색으로 표시합니다.' },
       4: { name: '현관문·게이트·중문 기둥', hint: '현관문·중간 게이트·중문 기둥 폭을 재세요(상단 보는 그리지 않아요). 중문 항목을 누르면 중문(거실) 보기로 자동으로 돌려 드립니다.' },
       5: { name: '디딤석·신발장·걸레받이', hint: '디딤석 단차·깊이, 신발장 위치·띄움, 걸레받이 위치·높이를 재세요.' },
-      6: { name: '도면 만들기', hint: '지금까지 잰 내용을 한눈에 확인하고, 완성된 도면을 여세요.' }
+      6: { name: '메지라인·오프셋 정하기', hint: '현관 바닥 메지라인의 출발 기준·가로·세로 오프셋을 지금 맞출지, 아니면 미확정으로 넘길지 고르세요.' },
+      7: { name: '도면 만들기', hint: '지금까지 잰 내용을 한눈에 확인하고, 완성된 도면을 여세요.' }
     }
   };
-  // 마지막 단계는 입력이 아니라 「도면 만들기」(요약 확인) 단계 — 욕실 7단계(1~6 입력 + 7 도면 만들기), 주방·현관 6단계(1~5 입력 + 6 도면 만들기)
-  function mgStepsOf(space) { return space === 'bath' ? 7 : 6; }
-  const mg = { open: false, space: 'bath', step: 1, field: null, depthSplit: false, viewBeforeDoor: null, viewBeforeDir: null, kPillarWall: 'front', kWinRef: 'left', tileCustom: { bath: false, kitchen: false, entrance: false } };
+  // 마지막 단계는 입력이 아니라 「도면 만들기」(요약 확인) 단계 — 욕실 8단계(1~6 입력 + 7 메지라인·오프셋 + 8 도면 만들기), 주방·현관 7단계(1~5 입력 + 6 메지라인·오프셋 + 7 도면 만들기)
+  function mgStepsOf(space) { return space === 'bath' ? 8 : 7; }
+  // [시안] 「메지라인 · 오프셋 정하기」 단계 번호 (욕실 7 / 주방·현관 6)
+  function mgGroutStepOf(space) { return space === 'bath' ? 7 : 6; }
+  const mg = { open: false, space: 'bath', step: 1, field: null, depthSplit: false, viewBeforeDoor: null, viewBeforeDir: null, kPillarWall: 'front', kWinRef: 'left', tileCustom: { bath: false, kitchen: false, entrance: false }, groutMode: { bath: null, kitchen: null, entrance: null }, groutWall: { bath: 'front', kitchen: 'front' } };
 
   // =====================================================================
   // 📏 줄자 기준 안내 문구 — 키: 공간|단계|필드 (값이 함수면 state에 따라 바뀐다)
@@ -18144,6 +18297,8 @@
   function mgDefaultField(step) {
     // 마지막 「도면 만들기」 단계는 입력칸이 없다
     if (step >= mgStepsOf(mg.space)) return null;
+    // [시안] 「메지라인 · 오프셋 정하기」 단계는 선택 단계라 기본 입력칸이 없다
+    if (step === mgGroutStepOf(mg.space)) return null;
     if (mg.space === 'kitchen') {
       if (step === 1) return 'struct';
       if (step === 2) return 'tile';
@@ -18407,16 +18562,20 @@
     const top = st.getBoundingClientRect().top + (window.pageYOffset || 0);
     try { window.scrollTo({ top: Math.max(0, top), behavior: 'auto' }); } catch (e) { window.scrollTo(0, Math.max(0, top)); }
   }
-  function mgDoorView(on) {
-    if (on) {
-      if (state.viewMode !== 'plan') {
-        if (mg.viewBeforeDoor === null) mg.viewBeforeDoor = state.viewMode;
-        state.viewMode = 'plan'; resetOwnerZoom(); syncViewSwitchUI();
-      }
-    } else if (mg.viewBeforeDoor !== null) {
+  // [시안] 실측 가이드 단계별 보기 자동 전환 — 욕실 6단계(출입문 위치)만 평면도, 나머지 단계는 1점 투시.
+  // 가이드를 열기 전 보던 보기(viewBeforeDoor)는 × 닫기로 취소할 때 되돌린다.
+  function mgSetGuideView(target) {
+    if (mg.viewBeforeDoor === null) mg.viewBeforeDoor = state.viewMode;
+    if (state.viewMode !== target) { state.viewMode = target; resetOwnerZoom(); syncViewSwitchUI(); }
+  }
+  function mgRestoreGuideView() {
+    if (mg.viewBeforeDoor !== null) {
       const back = mg.viewBeforeDoor; mg.viewBeforeDoor = null;
-      if (state.viewMode === 'plan') { state.viewMode = back; resetOwnerZoom(); syncViewSwitchUI(); }
+      if (state.viewMode !== back) { state.viewMode = back; resetOwnerZoom(); syncViewSwitchUI(); }
     }
+  }
+  function mgGuideViewForStep(space, step) {
+    return (space === 'bath' && step === 6) ? 'plan' : 'persp';
   }
   // 현관 가이드 4단계: 현관문·게이트 항목은 현관문 보기, 중문 항목은 거실(디딤석) 보기로 자동 맞춤
   function mgEntViewFor(field) {
@@ -18437,18 +18596,318 @@
     if (mg.open && mg.space === 'entrance' && mg.step === 4) mgEntViewFor(field);
     if (!silent) redraw();
   }
+
+  // =====================================================================
+  // [시안] 실측 가이드 「메지라인 · 오프셋 정하기」 단계
+  //  · ① 아직 안 정함 → state.groutUnconfirmed = true, 다음(도면 만들기) 단계로 이동
+  //  · ② 지금 바로 맞추기 → 가이드 안에서 벽·바닥 출발/오프셋을 바로 조정 (groutUnconfirmed = false)
+  // =====================================================================
+  function mgGroutModeOf(space) { return (mg.groutMode && mg.groutMode[space]) || null; }
+  function mgGroutPanelHTML(space) {
+    if (space === 'entrance') {
+      return '' +
+        '<div><div class="mg-grout-label">출발 기준 (현관 바닥 타일)</div>' +
+        '<div class="mg-grout-chips g2" role="group" aria-label="현관 바닥 메지라인 출발 기준">' +
+          '<button type="button" class="mg-grout-chip" data-mg-gem="center">대칭(중앙)</button>' +
+          '<button type="button" class="mg-grout-chip" data-mg-gem="left">왼쪽 벽</button>' +
+          '<button type="button" class="mg-grout-chip" data-mg-gem="right">오른쪽 벽</button>' +
+          '<button type="button" class="mg-grout-chip" data-mg-gem="doorFront">현관문 기준(앞→뒤)</button>' +
+          '<button type="button" class="mg-grout-chip" data-mg-gem="didim">디딤석 기준(뒤→앞)</button>' +
+          '<button type="button" class="mg-grout-chip" data-mg-gem="doorBeam">현관문 보 기준</button>' +
+        '</div></div>' +
+        '<div><div class="mg-grout-label">가로(좌·우) 오프셋 ↔ · +오른쪽</div>' +
+        '<div class="mg-grout-row"><button type="button" class="mg-grout-nudge" data-mg-gnudge="-1" data-mg-gaxis="eOffX" aria-label="가로 1mm 줄이기">−1</button>' +
+          '<input type="range" data-mg-grange="eOffX" min="-600" max="600" step="1" value="0" aria-label="현관 바닥 가로 오프셋 (mm)">' +
+          '<button type="button" class="mg-grout-nudge" data-mg-gnudge="1" data-mg-gaxis="eOffX" aria-label="가로 1mm 늘리기">+1</button>' +
+          '<span class="mg-grout-val" data-mg-gval="eOffX">0mm</span></div></div>' +
+        '<div><div class="mg-grout-label">세로(앞·뒤) 오프셋 ↕ · +안쪽/뒤로</div>' +
+        '<div class="mg-grout-row"><button type="button" class="mg-grout-nudge" data-mg-gnudge="-1" data-mg-gaxis="eOffY" aria-label="세로 1mm 줄이기">−1</button>' +
+          '<input type="range" data-mg-grange="eOffY" min="-600" max="600" step="1" value="0" aria-label="현관 바닥 세로 오프셋 (mm)">' +
+          '<button type="button" class="mg-grout-nudge" data-mg-gnudge="1" data-mg-gaxis="eOffY" aria-label="세로 1mm 늘리기">+1</button>' +
+          '<span class="mg-grout-val" data-mg-gval="eOffY">0mm</span></div></div>' +
+        '<div class="mg-grout-cuts" data-mg-gcuts></div>' +
+        '<button type="button" class="mg-grout-reset" data-mg-greset="entrance">↺ 현관 메지라인 초기화 (대칭 · 0mm)</button>';
+    }
+    const isBath = space === 'bath';
+    const chips = '<button type="button" class="mg-grout-chip" data-mg-gw="front">정면</button>' +
+      '<button type="button" class="mg-grout-chip" data-mg-gw="left">왼쪽</button>' +
+      '<button type="button" class="mg-grout-chip" data-mg-gw="right">오른쪽</button>' +
+      '<button type="button" class="mg-grout-chip" data-mg-gw="both">좌·우 동시</button>' +
+      (isBath ? '<button type="button" class="mg-grout-chip" data-mg-gw="floor">바닥</button>' : '');
+    return '' +
+      '<div><div class="mg-grout-label">조절할 면</div>' +
+      '<div class="mg-grout-chips ' + (isBath ? 'g5' : 'g4') + '" role="group" aria-label="조절할 면">' + chips + '</div></div>' +
+      (space === 'kitchen' ?
+        '<div data-mg-gkstart><div class="mg-grout-label">정면 벽 출발 기준</div>' +
+        '<div class="mg-grout-chips g3" role="group" aria-label="주방 메지라인 출발 기준">' +
+          '<button type="button" class="mg-grout-chip" data-mg-gka="center">중앙 대칭</button>' +
+          '<button type="button" class="mg-grout-chip" data-mg-gka="left">좌측 출발</button>' +
+          '<button type="button" class="mg-grout-chip" data-mg-gka="right">우측 출발</button>' +
+        '</div></div>' : '') +
+      '<div data-mg-gwbox>' +
+        (isBath ?
+          '<div data-mg-gstartbox><div class="mg-grout-label" data-mg-gstart-label>출발 기준</div>' +
+          '<div class="mg-grout-chips g3" data-mg-gstart role="group" aria-label="메지라인 출발 기준">' +
+            '<button type="button" class="mg-grout-chip" data-mg-gh="left" data-mg-ghl>좌측 출발</button>' +
+            '<button type="button" class="mg-grout-chip" data-mg-gh="center">중앙 대칭</button>' +
+            '<button type="button" class="mg-grout-chip" data-mg-gh="right" data-mg-ghr>우측 출발</button>' +
+          '</div></div>' : '') +
+        '<div class="mg-grout-label" data-mg-gwall-label style="margin-top:8px;">정면 벽 미세 오프셋 ↔</div>' +
+        '<div class="mg-grout-row"><button type="button" class="mg-grout-nudge" data-mg-gnudge="-1" data-mg-gaxis="wall" aria-label="1mm 줄이기">−1</button>' +
+          '<input type="range" data-mg-grange="wall" min="-300" max="300" step="1" value="0" aria-label="벽면 미세 오프셋 (mm)">' +
+          '<button type="button" class="mg-grout-nudge" data-mg-gnudge="1" data-mg-gaxis="wall" aria-label="1mm 늘리기">+1</button>' +
+          '<span class="mg-grout-val" data-mg-gval="wall">0mm</span></div>' +
+        '<div style="display:flex; gap:8px; align-items:center; margin-top:6px;">' +
+          '<button type="button" class="mg-grout-reset" data-mg-greset="wall">↺ 이 면 오프셋 0mm로</button></div>' +
+        '<div class="mg-grout-cuts" data-mg-gcuts style="margin-top:6px;"></div>' +
+      '</div>' +
+      (isBath ?
+        '<div data-mg-gfloor hidden>' +
+          '<div class="mg-grout-label">바닥 가로 메지선 ↔</div>' +
+          '<div class="mg-grout-chips g2" role="group" aria-label="바닥 가로 메지선 맞춤">' +
+            '<button type="button" class="mg-grout-chip" data-mg-gfga="left">왼쪽 메지선 맞춤</button>' +
+            '<button type="button" class="mg-grout-chip" data-mg-gfga="right">오른쪽 메지선 맞춤</button>' +
+          '</div>' +
+          '<div class="mg-grout-label" style="margin-top:8px;">바닥 앞뒤 메지라인 출발 ↕</div>' +
+          '<div class="mg-grout-chips g2" role="group" aria-label="바닥 앞뒤 메지라인 출발">' +
+            '<button type="button" class="mg-grout-chip" data-mg-gfda="front">정면쪽 큰장</button>' +
+            '<button type="button" class="mg-grout-chip" data-mg-gfda="door">입구쪽 큰장</button>' +
+          '</div>' +
+          '<div class="mg-grout-label" style="margin-top:8px;">바닥 앞뒤 미세 오프셋 ↕ · +입구쪽</div>' +
+          '<div class="mg-grout-row"><button type="button" class="mg-grout-nudge" data-mg-gnudge="-1" data-mg-gaxis="floor" aria-label="바닥 오프셋 1mm 줄이기">−1</button>' +
+            '<input type="range" data-mg-grange="floor" min="-450" max="450" step="1" value="0" aria-label="바닥 앞뒤 미세 오프셋 (mm)">' +
+            '<button type="button" class="mg-grout-nudge" data-mg-gnudge="1" data-mg-gaxis="floor" aria-label="바닥 오프셋 1mm 늘리기">+1</button>' +
+            '<span class="mg-grout-val" data-mg-gval="floor">0mm</span></div>' +
+          '<button type="button" class="mg-grout-reset" data-mg-greset="floor" style="margin-top:6px;">↺ 바닥 오프셋 0mm로</button>' +
+          '<div class="mg-grout-cuts" data-mg-gcuts style="margin-top:6px;"></div>' +
+        '</div>' : '');
+  }
+  function mgGroutStepEl(space) {
+    const card = mgEl('measureGuide'); if (!card) return null;
+    return card.querySelector('.mg-step[data-mg-grout-step="' + space + '"]');
+  }
+  function mgWallGroutCutText(wall, isBoth) {
+    try {
+      const isKitchen = state.spaceType === 'kitchen';
+      const leftNames = isKitchen ? ['코너', '끝'] : ['문', '안'];
+      const rightNames = isKitchen ? ['코너', '끝'] : ['안', '문'];
+      if (isBoth) {
+        const offL = Math.round(Number(state.wallOffset.left) || 0), offR = Math.round(Number(state.wallOffset.right) || 0);
+        const lc = getWallCuts('left'), rc = getWallCuts('right');
+        return `좌벽 ${leftNames[0]} ${lc.leftMm}/${leftNames[1]} ${lc.rightMm}mm (${fmtSigned(offL)}) · 우벽 ${rightNames[0]} ${rc.leftMm}/${rightNames[1]} ${rc.rightMm}mm (${fmtSigned(offR)})`;
+      }
+      const off = Math.round(Number(state.wallOffset[wall]) || 0);
+      const c = getWallCuts(wall);
+      const base = wall === 'left' ? `${leftNames[0]} ${c.leftMm} / ${leftNames[1]} ${c.rightMm}mm`
+        : wall === 'right' ? `${rightNames[0]} ${c.leftMm} / ${rightNames[1]} ${c.rightMm}mm`
+        : `좌끝 ${c.leftMm} / 우끝 ${c.rightMm}mm`;
+      return `현재 쪽타일: ${base}${off ? ' · 기본 대비 ' + fmtSigned(off) + ' 이동' : ''}`;
+    } catch (e) { return ''; }
+  }
+  function mgEntranceGroutCutText(en) {
+    try {
+      const g = getEntranceGeom(en);
+      const gStart = getEntranceGroutLines(en, g, state.tileW, state.tileH, 0, 0);
+      const eWg = g.eW, eDg = g.eD;
+      const xb = [0].concat(gStart.xMain).concat([eWg]);
+      const yEndMain = (g.hasStep && !g.stepAtWing) ? g.stepEdgeY : eDg;
+      const yIn = gStart.yMain.filter(function (y) { return y > 0.5 && y < yEndMain - 0.5; });
+      const yb = [0].concat(yIn).concat([yEndMain]);
+      const xLeftCut = xb.length > 2 ? Math.round(xb[1]) : Math.round(eWg);
+      const xRightCut = xb.length > 2 ? Math.round(eWg - xb[xb.length - 2]) : Math.round(eWg);
+      const yFrontCut = yb.length > 2 ? Math.round(yb[1]) : Math.round(yEndMain);
+      const yBackCut = yb.length > 2 ? Math.round(yEndMain - yb[yb.length - 2]) : Math.round(yEndMain);
+      return `현재 쪽타일 · 가로 좌끝 ${xLeftCut} / 우끝 ${xRightCut}mm · 세로 문쪽 ${yFrontCut} / 디딤석쪽 ${yBackCut}mm`;
+    } catch (e) { return ''; }
+  }
+  function mgSyncGroutStepUI() {
+    const space = mg.space;
+    const stepEl = mgGroutStepEl(space); if (!stepEl) return;
+    const mode = mgGroutModeOf(space);
+    const unconf = !!state.groutUnconfirmed;
+    stepEl.querySelectorAll('[data-mg-grout-choice]').forEach(function (b) {
+      const v = b.dataset.mgGroutChoice;
+      const on = (v === 'later' && unconf) || (v === 'now' && mode === 'now' && !unconf);
+      b.classList.toggle('active', on);
+      b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const panel = stepEl.querySelector('[data-mg-grout-panel]');
+    const showPanel = mode === 'now';
+    if (panel && panel.hidden === showPanel) panel.hidden = !showPanel;
+    const st = stepEl.querySelector('[data-mg-grout-status]');
+    if (st) {
+      let txt, cls;
+      if (unconf) { txt = '⚠️ 메지라인 미확정 (타일메이트 협의 필요) — 이 상태로 도면을 완성하면 도면·공유 이미지·요약에 이 표시가 그대로 찍힙니다.'; cls = 'unconfirmed'; }
+      else if (mode === 'now') { txt = '✅ 메지라인 확정 — 아래에서 벽·바닥 출발·오프셋을 맞추면 도면에 바로 반영됩니다.'; cls = 'confirmed'; }
+      else { txt = '아직 선택 전이에요. 바쁘면 「① 아직 안 정함」을 눌러 미확정으로 넘기고, 지금 맞추려면 「② 지금 바로 맞추기」를 누르세요.'; cls = ''; }
+      if (st.textContent !== txt) st.textContent = txt;
+      const clsName = 'mg-grout-status' + (cls ? ' ' + cls : '');
+      if (st.className !== clsName) st.className = clsName;
+    }
+    if (showPanel) mgSyncGroutPanelUI(space, stepEl);
+  }
+  function mgSyncGroutPanelUI(space, stepEl) {
+    if (space === 'entrance') {
+      const en = normalizeEntranceState(state.entrance);
+      stepEl.querySelectorAll('[data-mg-gem]').forEach(function (b) {
+        const on = b.dataset.mgGem === en.align;
+        b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      ['eOffX', 'eOffY'].forEach(function (ax) {
+        const v = Math.max(-600, Math.min(600, Math.round(Number(en[ax]) || 0)));
+        const r = stepEl.querySelector('[data-mg-grange="' + ax + '"]');
+        if (r && document.activeElement !== r && String(r.value) !== String(v)) r.value = String(v);
+        const vv = stepEl.querySelector('[data-mg-gval="' + ax + '"]');
+        if (vv) vv.textContent = fmtSigned(v);
+      });
+      const cuts = stepEl.querySelector('[data-mg-gcuts]');
+      if (cuts) { const t = mgEntranceGroutCutText(en); if (cuts.textContent !== t) cuts.textContent = t; }
+      return;
+    }
+    const wall = (mg.groutWall && mg.groutWall[space]) || 'front';
+    stepEl.querySelectorAll('[data-mg-gw]').forEach(function (b) {
+      const on = b.dataset.mgGw === wall;
+      b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+    });
+    const wbox = stepEl.querySelector('[data-mg-gwbox]');
+    const fbox = stepEl.querySelector('[data-mg-gfloor]');
+    if (fbox && fbox.hidden !== (wall !== 'floor')) fbox.hidden = wall !== 'floor';
+    if (wbox) { const d = wall === 'floor' ? 'none' : ''; if (wbox.style.display !== d) wbox.style.display = d; }
+    if (space === 'kitchen') {
+      const gk = stepEl.querySelector('[data-mg-gkstart]');
+      if (gk) { const d = wall === 'floor' ? 'none' : ''; if (gk.style.display !== d) gk.style.display = d; }
+      const k = normalizeKitchenState(state.kitchen);
+      stepEl.querySelectorAll('[data-mg-gka]').forEach(function (b) {
+        const on = b.dataset.mgGka === (k.align || 'center');
+        b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+    }
+    if (wall === 'floor') {
+      stepEl.querySelectorAll('[data-mg-gfga]').forEach(function (b) {
+        const on = b.dataset.mgGfga === (state.floorGroutAlign === 'left' ? 'left' : 'right');
+        b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      stepEl.querySelectorAll('[data-mg-gfda]').forEach(function (b) {
+        const on = b.dataset.mgGfda === (state.floorDepthAlign === 'door' ? 'door' : 'front');
+        b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+      });
+      const off = Math.max(-450, Math.min(450, Math.round(Number(state.floorDepthOffset) || 0)));
+      const r = stepEl.querySelector('[data-mg-grange="floor"]');
+      if (r && document.activeElement !== r && String(r.value) !== String(off)) r.value = String(off);
+      const vv = stepEl.querySelector('[data-mg-gval="floor"]'); if (vv) vv.textContent = fmtSigned(off);
+      const rst = stepEl.querySelector('[data-mg-greset="floor"]'); if (rst) rst.disabled = off === 0;
+      const cuts = stepEl.querySelector('[data-mg-gfloor] [data-mg-gcuts]');
+      if (cuts) {
+        let t = '';
+        try {
+          const gmF = getBathGroutModel(false);
+          const dcF = getBathFloorDepthCuts(gmF), ccF = getBathFloorColCuts(gmF);
+          t = `바닥 좌끝 ${ccF.leftMm} / 우끝 ${ccF.rightMm}mm · 정면쪽 ${dcF.frontMm} / 입구쪽 ${dcF.backMm}mm · ${state.floorDepthAlign === 'door' ? '입구쪽 큰장' : '정면쪽 큰장'}${off ? ' (기본 대비 ' + fmtSigned(off) + ')' : ''}`;
+        } catch (e) { t = ''; }
+        if (cuts.textContent !== t) cuts.textContent = t;
+      }
+      return;
+    }
+    const isBoth = wall === 'both';
+    let offNow, lim = getWallTileLimit(), offL = Math.round(Number(state.wallOffset.left) || 0), offR = Math.round(Number(state.wallOffset.right) || 0);
+    const startBox = stepEl.querySelector('[data-mg-gstartbox]');
+    if (startBox) {
+      const showStart = space === 'bath' && !isBoth;
+      if (startBox.style.display !== (showStart ? '' : 'none')) startBox.style.display = showStart ? '' : 'none';
+      if (showStart) {
+        const cfg = state.wallAlign[wall] || { hAlign: 'right' };
+        const hl = stepEl.querySelector('[data-mg-ghl]'), hr = stepEl.querySelector('[data-mg-ghr]');
+        if (hl) hl.textContent = wall === 'front' ? '좌측 출발' : (wall === 'left' ? '앞(문쪽) 출발' : '안(코너) 출발');
+        if (hr) hr.textContent = wall === 'front' ? '우측 출발' : (wall === 'left' ? '안(코너) 출발' : '앞(문쪽) 출발');
+        stepEl.querySelectorAll('[data-mg-gh]').forEach(function (b) {
+          const on = b.dataset.mgGh === cfg.hAlign;
+          b.classList.toggle('active', on); b.setAttribute('aria-pressed', on ? 'true' : 'false');
+        });
+      }
+    }
+    if (isBoth) offNow = offL;
+    else offNow = Math.round(Number(state.wallOffset[wall]) || 0);
+    const r = stepEl.querySelector('[data-mg-grange="wall"]');
+    if (r) {
+      r.min = String(-lim); r.max = String(lim);
+      if (document.activeElement !== r && String(r.value) !== String(offNow)) r.value = String(offNow);
+    }
+    const vv = stepEl.querySelector('[data-mg-gval="wall"]');
+    if (vv) vv.textContent = isBoth ? ((offL === offR) ? fmtSigned(offL) : (fmtSigned(offL) + ' / ' + fmtSigned(offR))) : fmtSigned(offNow);
+    const wl = stepEl.querySelector('[data-mg-gwall-label]');
+    if (wl) wl.textContent = isBoth ? '좌·우 동시 미세 오프셋 ↔' : (WALL_LABELS[wall] + ' 미세 오프셋 ↔');
+    const rst = stepEl.querySelector('[data-mg-greset="wall"]');
+    if (rst) rst.disabled = isBoth ? (offL === 0 && offR === 0) : (offNow === 0);
+    const cuts = stepEl.querySelector('[data-mg-gwbox] [data-mg-gcuts]');
+    if (cuts) { const t = mgWallGroutCutText(wall, isBoth); if (cuts.textContent !== t) cuts.textContent = t; }
+  }
+  function mgGroutChoose(v) {
+    const space = mg.space;
+    if (v === 'later') {
+      state.groutUnconfirmed = true;
+      mg.groutMode[space] = 'later';
+      redraw();
+      if (mg.step === mgGroutStepOf(space)) mgGo(mg.step + 1); // 다음(도면 만들기) 단계로
+    } else if (v === 'now') {
+      mg.groutMode[space] = 'now';
+      state.groutUnconfirmed = false;
+      redraw();
+    }
+  }
+  function mgGroutNudge(axis, delta) {
+    if (!delta) return;
+    if (axis === 'wall') {
+      const wall = (mg.groutWall && mg.groutWall[mg.space]) || 'front';
+      const lim = getWallTileLimit();
+      const add = function (w) { state.wallOffset[w] = Math.max(-lim, Math.min(lim, (Number(state.wallOffset[w]) || 0) + delta)); };
+      if (wall === 'both') { add('left'); add('right'); } else add(wall);
+    } else if (axis === 'floor') {
+      state.floorDepthOffset = Math.max(-450, Math.min(450, (Number(state.floorDepthOffset) || 0) + delta));
+    } else if (axis === 'eOffX' || axis === 'eOffY') {
+      const en = normalizeEntranceState(state.entrance);
+      en[axis] = Math.max(-600, Math.min(600, Math.round(Number(en[axis]) || 0) + delta));
+    }
+    state.groutUnconfirmed = false;
+    redraw();
+  }
+  function mgGroutSetRange(axis, raw) {
+    const v = Math.round(Number(raw)); if (!isFinite(v)) return;
+    if (axis === 'wall') {
+      const wall = (mg.groutWall && mg.groutWall[mg.space]) || 'front';
+      const lim = getWallTileLimit();
+      const set = function (w) { state.wallOffset[w] = Math.max(-lim, Math.min(lim, v)); };
+      if (wall === 'both') { set('left'); set('right'); } else set(wall);
+    } else if (axis === 'floor') {
+      state.floorDepthOffset = Math.max(-450, Math.min(450, v));
+    } else if (axis === 'eOffX' || axis === 'eOffY') {
+      const en = normalizeEntranceState(state.entrance);
+      en[axis] = Math.max(-600, Math.min(600, v));
+    }
+    state.groutUnconfirmed = false;
+    redraw();
+  }
+  function mgGroutReset(which) {
+    if (which === 'wall') {
+      const wall = (mg.groutWall && mg.groutWall[mg.space]) || 'front';
+      if (wall === 'both') { state.wallOffset.left = 0; state.wallOffset.right = 0; } else state.wallOffset[wall] = 0;
+    } else if (which === 'floor') {
+      state.floorDepthOffset = 0;
+    } else if (which === 'entrance') {
+      const en = normalizeEntranceState(state.entrance);
+      en.align = 'center'; en.eOffX = 0; en.eOffY = 0;
+    }
+    state.groutUnconfirmed = false;
+    redraw();
+  }
   function mgGo(step) {
     const maxStep = mgStepsOf(mg.space);
     step = Math.max(1, Math.min(maxStep, step));
-    // 욕실 6단계(출입문 위치) 진입 시 평면도로 자동 전환, 5단계 이하로 돌아가면 원래 보던 뷰로 복귀 (7단계 도면 만들기는 그대로 평면도 유지)
-    const wasDoorZone = mg.space === 'bath' && mg.step >= 6;
-    const willDoorZone = mg.space === 'bath' && step >= 6;
-    if (wasDoorZone && !willDoorZone) mgDoorView(false);
     if (mg.space === 'entrance' && mg.step === 4 && step !== 4) mgEntViewRestore();
     mg.step = step;
     if (step === 2) mg.tileCustom[mg.space] = false; // 2단계에 들어오면 직접 입력은 접힌 상태로 시작(특이 사이즈만 자동 펼침)
     mg.field = mgDefaultField(step);
-    if (willDoorZone) mgDoorView(true);
+    // [시안] 단계 진입 시 보기 자동 전환: 욕실 6단계(출입문 위치)만 평면도, 나머지 단계는 1점 투시
+    mgSetGuideView(mgGuideViewForStep(mg.space, step));
     if (mg.space === 'entrance' && step === 4) mgEntViewFor(mg.field);
     redraw();
     mgScrollToCard();
@@ -18456,14 +18915,18 @@
   function mgOpen() {
     const sp = state.spaceType;
     if (sp !== 'bath' && sp !== 'kitchen' && sp !== 'entrance') return;
-    mg.open = true; mg.space = sp; mg.step = 1; mg.depthSplit = false; mg.viewBeforeDoor = null; mg.viewBeforeDir = null; mg.kWinRef = 'left';
+    mg.open = true; mg.space = sp; mg.step = 1; mg.depthSplit = false; mg.viewBeforeDoor = state.viewMode; mg.viewBeforeDir = null; mg.kWinRef = 'left';
     mg.tileCustom = { bath: false, kitchen: false, entrance: false };
+    mg.groutMode = { bath: null, kitchen: null, entrance: null };
+    mg.groutWall = { bath: 'front', kitchen: 'front' };
     mg.field = mgDefaultField(1);
+    mgSetGuideView('persp'); // [시안] 1단계 진입 시 항상 1점 투시로 (이전에 평면도가 저장돼 있어도)
     redraw();
     mgScrollToCard();
   }
   function mgCloseGuide(done) {
-    if (mg.space === 'bath') mgDoorView(false); else if (mg.space === 'entrance') mgEntViewRestore();
+    if (mg.space === 'entrance') mgEntViewRestore();
+    if (!done) mgRestoreGuideView(); else mg.viewBeforeDoor = null;
     mg.open = false; mg.field = null;
     if (done) {
       // ✅ 도면 만들기(완료): 욕실·주방·현관 모두 1점 투시로 전환하고 아래 패널 탭을 「오프셋」으로 열어
@@ -18481,8 +18944,9 @@
     const sp = (state.spaceType === 'veranda') ? 'veranda' : ((state.spaceType === 'kitchen' || state.spaceType === 'entrance') ? state.spaceType : 'bath');
     if (mg.open && sp !== mg.space) {
       // 공간을 바꾸면 가이드를 닫고 보던 시점을 되돌린다
-      if (mg.space === 'bath') mgDoorView(false); else if (mg.space === 'entrance') mgEntViewRestore();
-      mg.open = false; mg.field = null; mg.viewBeforeDoor = null; mg.viewBeforeDir = null;
+      if (mg.space === 'entrance') mgEntViewRestore();
+      mgRestoreGuideView();
+      mg.open = false; mg.field = null; mg.viewBeforeDir = null;
     }
     const isOpen = mg.open && sp === mg.space;
     const showEntry = !mg.open && sp !== 'veranda';
@@ -18530,6 +18994,8 @@
     card.querySelectorAll('.mg-step').forEach(function (el) { const spA = el.dataset.mgSpace || 'bath'; const h = !(spA === mg.space && Number(el.dataset.mgStep) === mg.step); if (el.hidden !== h) el.hidden = h; });
     card.querySelectorAll('.mg-field').forEach(function (el) { el.classList.toggle('active', el.dataset.mgField === mg.field); });
     mgRefreshTapeLines();
+    // [시안] 「메지라인 · 오프셋 정하기」 단계(욕실 7 / 주방·현관 6) UI 동기화
+    if (mg.step === mgGroutStepOf(mg.space)) mgSyncGroutStepUI();
 
     if (mg.space === 'kitchen') { mgGuideSyncKitchenUI(); return; }
     if (mg.space === 'entrance') { mgGuideSyncEntranceUI(); return; }
@@ -18715,6 +19181,26 @@
       rows.push(['걸레받이', (en.baseboardOn && en.baseboardPos !== 'none') ? ('높이 ' + Math.round(en.baseboardH) + 'mm') : '없음']);
       warns = getSpaceSanityWarnings('entrance');
     }
+    // [시안] 메지라인 확정/미확정 상태 요약
+    if (state.groutUnconfirmed) {
+      rows.push(['메지라인', '⚠️ 메지라인 미확정 (타일메이트 협의 필요)', 'warn']);
+    } else {
+      let gTxt;
+      if (sp === 'entrance') {
+        const en = normalizeEntranceState(state.entrance);
+        gTxt = entranceAlignLabel(en.align)
+          + (Math.round(Number(en.eOffX) || 0) ? ' · 가로 ' + fmtSigned(Math.round(Number(en.eOffX) || 0)) : '')
+          + (Math.round(Number(en.eOffY) || 0) ? ' · 세로 ' + fmtSigned(Math.round(Number(en.eOffY) || 0)) : '');
+      } else {
+        const gb = []; const o = state.wallOffset || {};
+        if (Math.round(Number(o.front) || 0)) gb.push('정면 ' + fmtSigned(Math.round(Number(o.front) || 0)));
+        if (Math.round(Number(o.left) || 0)) gb.push('좌 ' + fmtSigned(Math.round(Number(o.left) || 0)));
+        if (Math.round(Number(o.right) || 0)) gb.push('우 ' + fmtSigned(Math.round(Number(o.right) || 0)));
+        if (sp === 'bath' && Math.round(Number(state.floorDepthOffset) || 0)) gb.push('바닥 ' + fmtSigned(Math.round(Number(state.floorDepthOffset) || 0)));
+        gTxt = gb.length ? (gb.join(' · ') + ' 조정됨') : '기본 위치 그대로 (확정)';
+      }
+      rows.push(['메지라인', gTxt]);
+    }
     return { rows: rows, warns: warns };
   }
   function mgRenderSummary() {
@@ -18726,7 +19212,7 @@
       box.innerHTML = '';
       const list = document.createElement('div'); list.className = 'mg-sum-list';
       data.rows.forEach(function (r) {
-        const row = document.createElement('div'); row.className = 'mg-sum-row';
+        const row = document.createElement('div'); row.className = 'mg-sum-row' + (r[2] === 'warn' ? ' mg-sum-row-warn' : '');
         const k = document.createElement('span'); k.className = 'mg-sum-k'; k.textContent = r[0];
         const v = document.createElement('span'); v.className = 'mg-sum-v'; v.textContent = r[1];
         row.appendChild(k); row.appendChild(v); list.appendChild(row);
@@ -20450,8 +20936,8 @@
     // 베일·빨간 배지·줄자 화살표를 덮지 않아 선명한 도면 위 구조·메지선 변화가 그대로 보이게 한다.
     // (1단계에서도 실제 치수 입력칸에 포커스했을 때만 도면 줄자 가이드를 그린다.)
     if (mg.step < 3 && !(mg.step === 1 && MG_STEP1_FOCUS_FIELDS.indexOf(mg.field) >= 0)) return;
-    // 마지막 「도면 만들기」 단계는 완성된 도면을 베일·화살표 없이 그대로 보여준다
-    if (mg.step >= mgStepsOf(mg.space)) return;
+    // 마지막 「도면 만들기」 단계와 「메지라인 · 오프셋 정하기」 단계는 완성된 도면을 베일·화살표 없이 그대로 보여준다
+    if (mg.step >= mgGroutStepOf(mg.space)) return;
     // 가이드가 열렸을 때는 일반 치수 라벨을 살짝 죽여, 지금 재는 ●───→● 선이 또렷하게 보이게 함
     c.save();
     c.fillStyle = state.themeMode === 'white' ? 'rgba(248,250,252,0.58)' : 'rgba(17,19,24,0.52)';
@@ -21050,6 +21536,13 @@
   (function wireMeasureGuide() {
     const card = mgEl('measureGuide');
     mgInitTapeLines();
+    // [시안] 「메지라인 · 오프셋 정하기」 단계 패널 생성 (공간별)
+    if (card) {
+      ['bath', 'kitchen', 'entrance'].forEach(function (sp) {
+        const host = card.querySelector('.mg-grout-panel[data-mg-grout-panel="' + sp + '"]');
+        if (host && !host.querySelector('[data-mg-gw], [data-mg-gem]')) host.innerHTML = mgGroutPanelHTML(sp);
+      });
+    }
     const entryBtn = mgEl('btnMeasureGuide');
     if (entryBtn) entryBtn.addEventListener('click', mgOpen);
     const closeBtn = mgEl('mgClose'); if (closeBtn) closeBtn.addEventListener('click', function () { mgCloseGuide(false); });
@@ -21072,9 +21565,41 @@
       const f = e.target.closest && e.target.closest('.mg-field');
       if (f) mgSetField(f.dataset.mgField);
     }, true);
+    // [시안] 메지라인 · 오프셋 슬라이더 입력
+    card.addEventListener('input', function (e) {
+      const tg = e.target;
+      if (tg && tg.matches && tg.matches('[data-mg-grange]')) mgGroutSetRange(tg.dataset.mgGrange, tg.value);
+    });
 
     card.addEventListener('click', function (e) {
       const t = e.target;
+      // ===== [시안] 메지라인 · 오프셋 정하기 단계 =====
+      const groutChoice = t.closest && t.closest('[data-mg-grout-choice]');
+      if (groutChoice) { mgGroutChoose(groutChoice.dataset.mgGroutChoice); return; }
+      const gwBtn = t.closest && t.closest('[data-mg-gw]');
+      if (gwBtn) { mg.groutWall[mg.space] = gwBtn.dataset.mgGw; redraw(); return; }
+      const ghBtn = t.closest && t.closest('[data-mg-gh]');
+      if (ghBtn) {
+        const wallG = (mg.groutWall && mg.groutWall[mg.space]) || 'front';
+        if (state.wallAlign && state.wallAlign[wallG]) { state.wallAlign[wallG].hAlign = ghBtn.dataset.mgGh; state.wallAlign[wallG].startTileMm = ''; }
+        state.groutUnconfirmed = false; redraw(); return;
+      }
+      const gkaBtn = t.closest && t.closest('[data-mg-gka]');
+      if (gkaBtn) { const kkG = normalizeKitchenState(state.kitchen); kkG.align = gkaBtn.dataset.mgGka; state.groutUnconfirmed = false; redraw(); return; }
+      const gemBtn = t.closest && t.closest('[data-mg-gem]');
+      if (gemBtn) {
+        const enG = normalizeEntranceState(state.entrance);
+        enG.align = ENTRANCE_START_MODES.indexOf(gemBtn.dataset.mgGem) >= 0 ? gemBtn.dataset.mgGem : 'center';
+        state.groutUnconfirmed = false; redraw(); return;
+      }
+      const gfgaBtn = t.closest && t.closest('[data-mg-gfga]');
+      if (gfgaBtn) { state.floorGroutAlign = gfgaBtn.dataset.mgGfga === 'left' ? 'left' : 'right'; state.groutUnconfirmed = false; redraw(); return; }
+      const gfdaBtn = t.closest && t.closest('[data-mg-gfda]');
+      if (gfdaBtn) { state.floorDepthAlign = gfdaBtn.dataset.mgGfda === 'door' ? 'door' : 'front'; state.groutUnconfirmed = false; redraw(); return; }
+      const gNudge = t.closest && t.closest('[data-mg-gnudge]');
+      if (gNudge) { mgGroutNudge(gNudge.dataset.mgGaxis, Number(gNudge.dataset.mgGnudge) || 0); return; }
+      const gReset = t.closest && t.closest('[data-mg-greset]');
+      if (gReset) { mgGroutReset(gReset.dataset.mgGreset); return; }
       const tileCustomBtn = t.closest && t.closest('.mg-tile-custom-toggle');
       if (tileCustomBtn) {
         const spC = tileCustomBtn.dataset.mgTileCustom || mg.space;
@@ -21227,7 +21752,7 @@
   // 가이드 커버리지 검증용 훅 (화면 동작에는 영향 없음)
   if (typeof window !== 'undefined') {
     window.__mgDebug = function () {
-      return { open: mg.open, space: mg.space, step: mg.step, field: mg.field, view: state.viewMode, spaceType: state.spaceType, arrows: mgDbg.arrows.slice(), badges: mgDbg.badges };
+      return { open: mg.open, space: mg.space, step: mg.step, field: mg.field, view: state.viewMode, spaceType: state.spaceType, arrows: mgDbg.arrows.slice(), badges: mgDbg.badges, groutMode: (mg.groutMode && mg.groutMode[mg.space]) || null, groutWall: (mg.groutWall && mg.groutWall[mg.space]) || null };
     };
   }
 
