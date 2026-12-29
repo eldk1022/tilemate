@@ -825,6 +825,8 @@
   html.pm-mode #btnSaveABCompare, html.pm-mode #saveABHint, html.pm-mode #btnModalSaveAB { display: none; }
   html.pm-mode #consultSectionWrap { display: none; }
   html.pm-mode .bottom-panel #memoSection { gap: 8px; }
+  /* ?role=pm 실장님 화면: 실측 3단계 천장 높이 입력칸은 숨김 (대표님 기본 화면에는 그대로 표시) */
+  html.pm-mode .mg-field[data-mg-pm-hide] { display: none !important; }
 
   /* 컨펌 뷰 경고 박스 · 모달 경고 */
   .cv-hazard-box { display: flex; flex-direction: column; gap: 5px; background: #fef2f2; border: 1.5px solid #f87171; border-radius: 12px; padding: 9px 11px; font-size: 12.5px; font-weight: 800; color: #b91c1c; line-height: 1.45; word-break: keep-all; }
@@ -1112,7 +1114,7 @@
 
         <!-- 3단계 · 가로·깊이·천장 높이 -->
         <div class="mg-step" data-mg-step="3" hidden>
-          <div class="mg-label">3단계 · 욕실 가로·깊이·천장 높이 재기</div>
+          <div class="mg-label" data-mg-label-owner="3단계 · 욕실 가로·깊이·천장 높이 재기" data-mg-label-pm="3단계 · 욕실 가로·깊이 재기">3단계 · 욕실 가로·깊이·천장 높이 재기</div>
           <div class="mg-field" data-mg-field="w">
             <div class="mg-flabel"><span>정면 가로 폭 ↔</span><small>mm · 왼쪽→오른쪽</small></div>
             <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-50">−50</button><input type="number" id="mgWallWInput" min="600" max="10000" step="50" value="2200" aria-label="정면 가로 폭 (mm)"><button type="button" class="mg-step-btn" data-mg-step="50">+50</button></div>
@@ -1134,7 +1136,7 @@
               <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-50">−50</button><input type="number" id="mgRightDepthInput" min="600" max="5000" step="50" value="1500" aria-label="오른쪽 벽 깊이 (mm)"><button type="button" class="mg-step-btn" data-mg-step="50">+50</button></div>
             </div>
           </div>
-          <div class="mg-field" data-mg-field="h">
+          <div class="mg-field" data-mg-field="h" data-mg-pm-hide>
             <div class="mg-flabel"><span>천장 높이 ↕</span><small>mm · 바닥에서 천장까지</small></div>
             <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-50">−50</button><input type="number" id="mgCeilInput" min="1600" max="3500" step="50" value="2300" aria-label="천장 높이 (mm)"><button type="button" class="mg-step-btn" data-mg-step="50">+50</button></div>
             <input type="range" id="mgCeilRange" min="1600" max="3500" step="50" value="2300" aria-label="천장 높이 조절">
@@ -1321,7 +1323,7 @@
         </div>
 
         <div class="mg-step" data-mg-space="kitchen" data-mg-step="3" hidden>
-          <div class="mg-label">3단계 · 주방 가로·벽 길이·높이 재기</div>
+          <div class="mg-label" data-mg-label-owner="3단계 · 주방 가로·벽 길이·높이 재기" data-mg-label-pm="3단계 · 주방 가로·벽 길이 재기">3단계 · 주방 가로·벽 길이·높이 재기</div>
           <div class="mg-field" data-mg-field="w">
             <div class="mg-flabel"><span>정면 가로 폭 ↔</span><small>mm · 왼쪽→오른쪽</small></div>
             <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-50">−50</button><input type="number" id="mgKWidthInput" min="1200" max="6000" step="50" value="3000" aria-label="주방 정면 가로 폭 (mm)"><button type="button" class="mg-step-btn" data-mg-step="50">+50</button></div>
@@ -1362,7 +1364,7 @@
               <div class="mg-inline" style="margin-top:5px;"><button type="button" class="mg-quick" data-mg-kmh="500">500</button><button type="button" class="mg-quick" data-mg-kmh="600">600</button><button type="button" class="mg-quick" data-mg-kmh="650">650</button><button type="button" class="mg-quick" data-mg-kmh="700">700</button></div>
             </div>
           </div>
-          <div class="mg-field" data-mg-field="height">
+          <div class="mg-field" data-mg-field="height" data-mg-pm-hide>
             <div class="mg-flabel"><span>전체 벽 높이 ↕</span><small>mm · 바닥에서 천장까지</small></div>
             <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-50">−50</button><input type="number" id="mgKHeightInput" min="1800" max="3000" step="50" value="2300" aria-label="주방 전체 벽 높이 (mm)"><button type="button" class="mg-step-btn" data-mg-step="50">+50</button></div>
           </div>
@@ -1558,7 +1560,7 @@
         </div>
 
         <div class="mg-step" data-mg-space="entrance" data-mg-step="3" hidden>
-          <div class="mg-label">3단계 · 현관 폭·깊이·천장 높이 재기</div>
+          <div class="mg-label" data-mg-label-owner="3단계 · 현관 폭·깊이·천장 높이 재기" data-mg-label-pm="3단계 · 현관 폭·깊이 재기">3단계 · 현관 폭·깊이·천장 높이 재기</div>
           <div class="mg-field" data-mg-field="w">
             <div class="mg-flabel"><span>현관 가로 폭 ↔</span><small>mm · 왼쪽→오른쪽</small></div>
             <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-50">−50</button><input type="number" id="mgEWidthInput" min="800" max="4000" step="50" value="1400" aria-label="현관 가로 폭 (mm)"><button type="button" class="mg-step-btn" data-mg-step="50">+50</button></div>
@@ -1569,7 +1571,7 @@
             <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-50">−50</button><input type="number" id="mgEDepthInput" min="900" max="4500" step="50" value="1800" aria-label="현관 깊이 (mm)"><button type="button" class="mg-step-btn" data-mg-step="50">+50</button></div>
             <input type="range" id="mgEDepthRange" min="900" max="4500" step="50" value="1800" aria-label="현관 깊이 조절">
           </div>
-          <div class="mg-field" data-mg-field="h">
+          <div class="mg-field" data-mg-field="h" data-mg-pm-hide>
             <div class="mg-flabel"><span>천장 높이 ↕</span><small>mm · 바닥에서 천장까지</small></div>
             <div class="mg-inline"><button type="button" class="mg-step-btn" data-mg-step="-50">−50</button><input type="number" id="mgEHeightInput" min="1500" max="3500" step="50" value="2300" aria-label="현관 천장 높이 (mm)"><button type="button" class="mg-step-btn" data-mg-step="50">+50</button></div>
             <input type="range" id="mgEHeightRange" min="1500" max="3500" step="50" value="2300" aria-label="현관 천장 높이 조절">
@@ -18041,6 +18043,11 @@
   // 1단계 구조 → 2단계 타일 사이즈 → 3단계 가로·깊이·천장 높이 → 4단계 젠다이 → 5단계 샤워·변기·세면대
   // =====================================================================
   const MG_RED = '#ef4444';
+  // 🧍 줄자 가이드선 기준 높이 — 천장 모서리 대신 눈높이(벽 중간) 벽면에 그린다 (벽 높이의 65%, 최대 1500mm)
+  function mgEyeLevelMm(wallH) {
+    const h = Math.max(100, Number(wallH) || 2300);
+    return Math.max(h * 0.45, Math.min(1500, h * 0.65));
+  }
   const MG_ORANGE = '#fb923c';
   const MG_STEPS = {
     bath: {
@@ -18071,6 +18078,13 @@
       6: { name: '메지라인·오프셋 정하기', hint: '현관 바닥 메지라인의 출발 기준·가로·세로 오프셋을 지금 맞출지, 아니면 미확정으로 넘길지 고르세요.' },
       7: { name: '도면 만들기', hint: '지금까지 잰 내용을 한눈에 확인하고, 완성된 도면을 여세요.' }
     }
+  };
+  // [시안] 실장님 화면(?role=pm) 3단계는 천장 높이 입력칸 없이 가로·깊이만 잰다
+  function mgIsPmView() { return document.documentElement.classList.contains('pm-mode'); }
+  const MG_STEPS_PM = {
+    bath: { 3: { name: '가로·깊이', hint: '줄자로 두 치수를 재서 넣으세요. 지금 재는 곳을 도면에 빨간색으로 표시합니다.' } },
+    kitchen: { 3: { name: '가로·벽 길이', hint: '정면 가로 폭과 벽 길이, 타일 시작·시공 높이를 재서 넣으세요. 지금 재는 곳을 도면에 빨간색으로 표시합니다.' } },
+    entrance: { 3: { name: '폭·깊이', hint: '줄자로 두 치수를 재서 넣으세요. 지금 재는 곳을 도면에 빨간색으로 표시합니다.' } }
   };
   // 마지막 단계는 입력이 아니라 「도면 만들기」(요약 확인) 단계 — 욕실 8단계(1~6 입력 + 7 메지라인·오프셋 + 8 도면 만들기), 주방·현관 7단계(1~5 입력 + 6 메지라인·오프셋 + 7 도면 만들기)
   function mgStepsOf(space) { return space === 'bath' ? 8 : 7; }
@@ -18105,10 +18119,10 @@
     'bath|1|pillarPos': '줄자 0점 = 샤워장 구석 모서리 → 기둥 옆면까지. 맞춤을 끈 상태에서만 직접 잽니다.',
     'bath|2|tile': '타일 한 장의 가로(mm) — 포장 박스에 적힌 규격 그대로.',
     'bath|2|tileH': '타일 한 장의 세로(mm) — 600×1200이면 세로 1200.',
-    'bath|3|w': '줄자 0점 = 정면 벽 왼쪽 위 천장 모서리 → 오른쪽 위 천장 모서리 끝. 젠다이·욕조·파티션에 걸리지 않는 위쪽 빈 벽(천장선)에서 재세요. 타일 마감면 기준(문틀·몰딩 제외).',
-    'bath|3|d': '줄자 0점 = 천장 쪽 옆벽 모서리에서 정면 벽 면 → 입구(문) 끝까지. 젠다이·욕조 위쪽 빈 벽(천장선 아래)에서 재세요. 좌우 옆벽 깊이가 다르면 「좌·우 따로 입력」으로 각각 재세요.',
-    'bath|3|leftDepth': '줄자 0점 = 천장 쪽 왼쪽 벽 모서리(정면 벽 면) → 왼쪽 벽이 끝나는 입구 쪽 끝까지. 젠다이·욕조에 걸리지 않는 위쪽 빈 벽에서 재세요.',
-    'bath|3|rightDepth': '줄자 0점 = 천장 쪽 오른쪽 벽 모서리(정면 벽 면) → 오른쪽 벽이 끝나는 입구 쪽 끝까지. 젠다이·욕조에 걸리지 않는 위쪽 빈 벽에서 재세요.',
+    'bath|3|w': '줄자 0점 = 정면 벽 왼쪽 눈높이 모서리 → 오른쪽 눈높이 모서리 끝. 젠다이·욕조·파티션에 걸리지 않는 벽 중간(눈높이)에서 재세요. 타일 마감면 기준(문틀·몰딩 제외).',
+    'bath|3|d': '줄자 0점 = 옆벽 눈높이 모서리에서 정면 벽 면 → 입구(문) 끝까지. 젠다이·욕조에 걸리지 않는 벽 중간(눈높이)에서 재세요. 좌우 옆벽 깊이가 다르면 「좌·우 따로 입력」으로 각각 재세요.',
+    'bath|3|leftDepth': '줄자 0점 = 왼쪽 벽 눈높이 모서리(정면 벽 면) → 왼쪽 벽이 끝나는 입구 쪽 끝까지. 젠다이·욕조에 걸리지 않는 벽 중간(눈높이)에서 재세요.',
+    'bath|3|rightDepth': '줄자 0점 = 오른쪽 벽 눈높이 모서리(정면 벽 면) → 오른쪽 벽이 끝나는 입구 쪽 끝까지. 젠다이·욕조에 걸리지 않는 벽 중간(눈높이)에서 재세요.',
     'bath|3|h': '줄자 0점 = 바닥 → 천장 마감면(텍스·석고보드)까지. 젠다이 위가 아니라 바닥에서부터 잽니다.',
     'bath|4|shape': '젠다이 유무·형태를 고르면 아래 치수 입력칸이 그대로 바뀝니다. 프리셋 길이에서 어긋나면 4단계 길이로 미세 조정.',
     'bath|4|len': '줄자 0점 = 세면대 벽 왼쪽 모서리 → 젠다이 끝(파티션 안쪽 면·기둥 모서리)까지, 벽을 따라.',
@@ -18138,11 +18152,11 @@
     'kitchen|1|pillar': '튀어나온 기둥(PD)이 있으면 있음 — 4단계에서 기둥 있는 벽·위치·가로·깊이를 잽니다.',
     'kitchen|2|tile': '타일 한 장의 가로(mm) — 포장 박스에 적힌 규격 그대로.',
     'kitchen|2|tileH': '타일 한 장의 세로(mm) — 600×1200이면 세로 1200.',
-    'kitchen|3|w': '줄자 0점 = 정면 벽 왼쪽 위 천장 모서리 → 오른쪽 위 천장 모서리 끝까지(타일 마감면 기준). 하부장·상부장에 걸리지 않는 천장선에서 재세요.',
-    'kitchen|3|d': '일자형 깊이 — 줄자 0점 = 천장 쪽 왼쪽 벽 모서리(정면 벽면) → 입구 쪽 벽 끝까지. 하부장·상부장에 걸리지 않는 위쪽 빈 벽에서 재세요.',
-    'kitchen|3|sideLen': 'ㄱ자로 꺾인 벽 길이 — 줄자 0점 = 천장 쪽 정면 벽 모서리 → 꺾인 벽 끝(입구 쪽)까지, 하부장·상부장에 걸리지 않는 천장선을 따라.',
-    'kitchen|3|leftLen': '왼쪽 벽 길이 — 줄자 0점 = 천장 쪽 정면 벽 왼쪽 모서리 → 입구 쪽 벽 끝까지, 위쪽 빈 벽(천장선)을 따라.',
-    'kitchen|3|rightLen': '오른쪽 벽 길이 — 줄자 0점 = 천장 쪽 정면 벽 오른쪽 모서리 → 입구 쪽 벽 끝까지, 위쪽 빈 벽(천장선)을 따라.',
+    'kitchen|3|w': '줄자 0점 = 정면 벽 왼쪽 눈높이 모서리 → 오른쪽 눈높이 모서리 끝까지(타일 마감면 기준). 하부장·상부장에 걸리지 않는 벽 중간(눈높이)에서 재세요.',
+    'kitchen|3|d': '일자형 깊이 — 줄자 0점 = 왼쪽 벽 눈높이 모서리(정면 벽면) → 입구 쪽 벽 끝까지. 하부장·상부장에 걸리지 않는 벽 중간(눈높이)에서 재세요.',
+    'kitchen|3|sideLen': 'ㄱ자로 꺾인 벽 길이 — 줄자 0점 = 정면 벽 눈높이 모서리 → 꺾인 벽 끝(입구 쪽)까지, 하부장·상부장에 걸리지 않는 벽 중간(눈높이)을 따라.',
+    'kitchen|3|leftLen': '왼쪽 벽 길이 — 줄자 0점 = 정면 벽 왼쪽 눈높이 모서리 → 입구 쪽 벽 끝까지, 벽 중간(눈높이)을 따라.',
+    'kitchen|3|rightLen': '오른쪽 벽 길이 — 줄자 0점 = 정면 벽 오른쪽 눈높이 모서리 → 입구 쪽 벽 끝까지, 벽 중간(눈높이)을 따라.',
     'kitchen|3|startH': '줄자 0점 = 바닥 → 타일 시작선(하부장 상판 윗선)까지. 상판이 850이면 850.',
     'kitchen|3|upper': '상부장이 있으면 미드웨이(상판 850 위 → 타일 끝선), 없으면 천장까지 전체. 시공 높이는 상판 위부터 잽니다.',
     'kitchen|3|height': '줄자 0점 = 바닥 → 천장 마감면까지.',
@@ -18177,8 +18191,8 @@
     'entrance|1|didimEnd': 'ㄱ자에서 디딤석(단차)이 직진 끝에 있으면 ㄱ자(직진 끝), 거실 쪽 꺾인 끝에 있으면 ㄱ자(거실 쪽).',
     'entrance|2|tile': '타일 한 장의 가로(mm) — 포장 박스에 적힌 규격 그대로.',
     'entrance|2|tileH': '타일 한 장의 세로(mm) — 600×1200이면 세로 1200.',
-    'entrance|3|w': '줄자 0점 = 현관문 벽 왼쪽 위 천장 모서리(현관문 보기 기준) → 오른쪽 위 천장 모서리까지. 신발장·문틀에 걸리지 않는 천장선에서 재세요.',
-    'entrance|3|d': '줄자 0점 = 천장 쪽 왼쪽 벽 모서리(현관문 안쪽 면) → 거실 쪽 끝(디딤석·중문 경계)까지. 디딤석·신발장·중문에 걸리지 않는 위쪽 빈 벽에서 재세요.',
+    'entrance|3|w': '줄자 0점 = 현관문 벽 왼쪽 눈높이 모서리(현관문 보기 기준) → 오른쪽 눈높이 모서리까지. 신발장·문틀에 걸리지 않는 벽 중간(눈높이)에서 재세요.',
+    'entrance|3|d': '줄자 0점 = 왼쪽 벽 눈높이 모서리(현관문 안쪽 면) → 거실 쪽 끝(디딤석·중문 경계)까지. 디딤석·신발장·중문에 걸리지 않는 벽 중간(눈높이)에서 재세요.',
     'entrance|3|h': '줄자 0점 = 바닥 → 천장 마감면까지.',
     'entrance|4|doorW': '현관문 문틀 안쪽 왼쪽 → 오른쪽 가로 폭.',
     'entrance|4|doorOffset': '현관문 중심이 벽 중앙에서 좌우로 벗어난 거리 — 0=중앙, 오른쪽 +, 왼쪽 −.',
@@ -18965,7 +18979,7 @@
     if (!isOpen) return;
     const maxStep = mgStepsOf(mg.space);
     const isLastStep = mg.step >= maxStep;
-    const info = (MG_STEPS[mg.space] || MG_STEPS.bath)[mg.step] || MG_STEPS.bath[1];
+    const info = (mgIsPmView() && (MG_STEPS_PM[mg.space] || {})[mg.step]) || (MG_STEPS[mg.space] || MG_STEPS.bath)[mg.step] || MG_STEPS.bath[1];
     const cnt = mgEl('mgCount'); if (cnt) cnt.textContent = mg.step + '/' + maxStep;
     const nm = mgEl('mgName'); if (nm) nm.textContent = info.name;
     const segs = mgEl('mgSegs');
@@ -18992,6 +19006,12 @@
       const sw = mgEl('mgSanityWarn'); if (sw) sw.hidden = true; // 경고는 요약 안에 함께 표시
     }
     card.querySelectorAll('.mg-step').forEach(function (el) { const spA = el.dataset.mgSpace || 'bath'; const h = !(spA === mg.space && Number(el.dataset.mgStep) === mg.step); if (el.hidden !== h) el.hidden = h; });
+    // [시안] 실장님 화면(?role=pm) 3단계 제목은 천장 높이를 뺀 「가로·깊이」로, 대표님 화면은 원래 제목 그대로
+    const pmvLbl = mgIsPmView();
+    card.querySelectorAll('.mg-label[data-mg-label-pm]').forEach(function (el) {
+      const t = pmvLbl ? el.dataset.mgLabelPm : el.dataset.mgLabelOwner;
+      if (t && el.textContent !== t) el.textContent = t;
+    });
     card.querySelectorAll('.mg-field').forEach(function (el) { el.classList.toggle('active', el.dataset.mgField === mg.field); });
     mgRefreshTapeLines();
     // [시안] 「메지라인 · 오프셋 정하기」 단계(욕실 7 / 주방·현관 6) UI 동기화
@@ -19962,21 +19982,26 @@
       return;
     }
     if (step === 3) {
+      const eyeY = mgEyeLevelMm(kH);
       if (fld === 'd') {
-        // 바닥 깊이: 하부장·상부장에 걸리지 않는 천장 쪽 왼쪽 벽 모서리(천장선)를 따라 앞(0) → 방 뒤 끝
-        const a = sidePt(false, 0, kH), b = sidePt(false, G.roomD, kH);
-        mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 11);
+        // 바닥 깊이: 하부장·상부장에 걸리지 않는 눈높이(벽 중간) 왼쪽 벽을 따라 앞(0) → 방 뒤 끝
+        const a = sidePt(false, 0, eyeY), b = sidePt(false, G.roomD, eyeY);
         mgGlowLine(c, [a, b], MG_ORANGE, 5, [16, 10]);
+        mgGlowLine(c, [a, sidePt(false, 0, 0)], MG_ORANGE, 5, [16, 10]);
+        mgGlowLine(c, [b, sidePt(false, G.roomD, 0)], MG_ORANGE, 5, [16, 10]);
+        mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 11);
         mgBadge(c, W, H, (a.x + b.x) / 2 - 40, Math.max(a.y, b.y) + 56, '📍 지금 재는 곳', '바닥 깊이 ' + Math.round(k.depth) + 'mm');
       } else if (fld === 'sideLen' || fld === 'leftLen' || fld === 'rightLen') {
         const isR = fld === 'rightLen' ? true : (fld === 'leftLen' ? false : !!k.mirror);
         const len = fld === 'sideLen' ? k.sideLen : (fld === 'leftLen' ? k.leftLen : k.rightLen);
-        // 옆벽 길이: 그 옆벽의 천장 쪽 모서리(천장선)를 따라 앞(0) → 끝
-        const a = sidePt(isR, 0, kH), b = sidePt(isR, len, kH);
-        mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 11);
+        // 옆벽 길이: 그 옆벽의 눈높이(벽 중간) 모서리를 따라 앞(0) → 끝
+        const a = sidePt(isR, 0, eyeY), b = sidePt(isR, len, eyeY);
         mgGlowLine(c, [a, b], MG_ORANGE, 5, [16, 10]);
+        mgGlowLine(c, [a, sidePt(isR, 0, 0)], MG_ORANGE, 5, [16, 10]);
+        mgGlowLine(c, [b, sidePt(isR, len, 0)], MG_ORANGE, 5, [16, 10]);
         const band = [sidePt(isR, 0, zBot), sidePt(isR, len, zBot), sidePt(isR, len, zTop), sidePt(isR, 0, zTop)];
         mgGlowLine(c, [band[0], band[1], band[2], band[3], band[0]], MG_ORANGE, 6);
+        mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 11);
         mgBadge(c, W, H, (a.x + b.x) / 2 + (isR ? 54 : -54), Math.max(a.y, b.y) + 54, '📍 지금 재는 곳', (isR ? '오른쪽' : '왼쪽') + ' 벽 길이 ' + Math.round(len) + 'mm');
       } else if (fld === 'startH') {
         // 타일 시작 높이: 정면 벽 왼쪽 모서리선(바닥→하부장 위)에 딱 붙여서
@@ -19998,12 +20023,16 @@
         mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 11);
         mgBadge(c, W, H, W / 2, F(dims.width / 2, kH).y + 62, '📍 지금 재는 곳', '전체 벽 높이 ' + Math.round(kH) + 'mm');
       } else {
-        // 정면 가로 폭: 하부장·상부장에 걸리지 않는 천장 쪽 정면 벽 모서리(천장선)를 따라 왼쪽 모서리 → 오른쪽 모서리
-        const a = F(0, kH), b = F(dims.width, kH);
+        // 정면 가로 폭: 하부장·상부장에 걸리지 않는 눈높이(벽 중간) 벽면을 따라 왼쪽 모서리 → 오른쪽 모서리
+        const a = F(0, eyeY), b = F(dims.width, eyeY);
+        // 양쪽 수직 점선 안내: 눈높이 → 바닥 (천장선까지 올리지 않는다)
+        mgGlowLine(c, [a, F(0, 0)], MG_ORANGE, 5, [16, 10]);
+        mgGlowLine(c, [b, F(dims.width, 0)], MG_ORANGE, 5, [16, 10]);
         mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 12);
-        mgGlowLine(c, [F(0, 0), F(0, kH)], MG_ORANGE, 5, [16, 10]);
-        mgGlowLine(c, [F(dims.width, 0), F(dims.width, kH)], MG_ORANGE, 5, [16, 10]);
-        mgBadge(c, W, H, W / 2, a.y + 70, '📍 지금 재는 곳', '정면 가로 폭 ' + Math.round(dims.width) + 'mm');
+        const wTxt = '정면 가로 폭 ' + Math.round(dims.width) + 'mm';
+        const wsz = mgBadgeSize(c, '📍 지금 재는 곳', wTxt);
+        // 배지: 천장선 바로 아래 — 눈높이 선·창문 폭 글씨를 가리지 않는 자리
+        mgBadge(c, W, H, W / 2, F(0, kH).y + 8 + wsz.h / 2, '📍 지금 재는 곳', wTxt);
       }
       return;
     }
@@ -20424,24 +20453,33 @@
       return;
     }
     if (step === 3) {
+      const eyeY = mgEyeLevelMm(eH);
       if (fld === 'd') {
-        // 현관 깊이: 디딤석·신발장·중문에 걸리지 않는 천장 쪽 왼쪽 벽 모서리(천장선)를 따라 문 쪽(0) → 거실 쪽
+        // 현관 깊이: 디딤석·신발장·중문에 걸리지 않는 눈높이(벽 중간) 왼쪽 벽을 따라 문 쪽(0) → 거실 쪽
         const yEnd = g.isL && g.wingLeft ? g.wingY0 : eD;
-        const a = S(0, 0, eH), b = S(0, yEnd, eH);
-        mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 11);
+        const a = S(0, 0, eyeY), b = S(0, yEnd, eyeY);
         mgGlowLine(c, [a, b], MG_ORANGE, 5, [16, 10]);
-        mgBadge(c, W, H, W / 2, BOT - 70, '📍 지금 재는 곳', '현관 깊이 ' + Math.round(eD) + 'mm');
+        mgGlowLine(c, [a, S(0, 0, 0)], MG_ORANGE, 5, [16, 10]);
+        mgGlowLine(c, [b, S(0, yEnd, 0)], MG_ORANGE, 5, [16, 10]);
+        mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 11);
+        const dTxt = '현관 깊이 ' + Math.round(eD) + 'mm';
+        const dsz = mgBadgeSize(c, '📍 지금 재는 곳', dTxt);
+        mgBadge(c, W, H, W / 2, a.y - 14 - dsz.h / 2, '📍 지금 재는 곳', dTxt);
       } else if (fld === 'h') {
         // 천장 높이: 현관문 벽 오른쪽 모서리선(바닥 → 천장)에 딱 붙여서
         const a = S(eW, 0, 0), b = S(eW, 0, eH);
         mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 11);
         mgBadge(c, W, H, W / 2, BOT - 70, '📍 지금 재는 곳', '천장 높이 ' + Math.round(eH) + 'mm');
       } else {
-        // 현관 가로 폭: 신발장·문틀에 걸리지 않는 천장 쪽 현관문 벽 모서리(천장선)를 따라 왼쪽 모서리 → 오른쪽 모서리
-        const a = S(0, 0, eH), b = S(eW, 0, eH);
+        // 현관 가로 폭: 신발장·문틀에 걸리지 않는 눈높이(벽 중간) 현관문 벽을 따라 왼쪽 모서리 → 오른쪽 모서리
+        const a = S(0, 0, eyeY), b = S(eW, 0, eyeY);
+        // 양쪽 수직 점선 안내: 눈높이 → 바닥 (천장선까지 올리지 않는다)
+        mgGlowLine(c, [a, S(0, 0, 0)], MG_ORANGE, 5, [16, 10]);
+        mgGlowLine(c, [b, S(eW, 0, 0)], MG_ORANGE, 5, [16, 10]);
         mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 11);
-        mgGlowLine(c, [a, b], MG_ORANGE, 5, [16, 10]);
-        mgBadge(c, W, H, W / 2, BOT - 70, '📍 지금 재는 곳', '현관 가로 폭 ' + Math.round(eW) + 'mm');
+        const wTxt = '현관 가로 폭 ' + Math.round(eW) + 'mm';
+        const wsz = mgBadgeSize(c, '📍 지금 재는 곳', wTxt);
+        mgBadge(c, W, H, W / 2, a.y - 14 - wsz.h / 2, '📍 지금 재는 곳', wTxt);
       }
       return;
     }
@@ -21093,18 +21131,22 @@
     }
     if (step === 3) {
       if (fld === 'd') {
-        // 옆벽 깊이: 젠다이·욕조가 막지 않는 천장 쪽 옆벽 모서리(천장선 아래 200mm)를 따라 정면 벽 면 → 입구 끝까지
-        const yHi = Math.max(0, wallH - Math.min(200, wallH * 0.1));
-        const aL = P.left(0, yHi), bL = P.left(leftD, yHi);
+        // 옆벽 깊이: 젠다이·욕조가 막지 않는 눈높이(벽 중간) 옆벽을 따라 정면 벽 면 → 입구 끝까지
+        const eyeYd = mgEyeLevelMm(wallH);
+        const aL = P.left(0, eyeYd), bL = P.left(leftD, eyeYd);
+        const aR = P.right(0, eyeYd), bR = P.right(rightD, eyeYd);
+        // 양쪽 끝 수직 점선 안내: 눈높이 → 바닥 (천장선까지 올리지 않는다)
+        mgGlowLine(c, [aL, P.left(0, 0)], MG_ORANGE, 5, [16, 10]);
+        mgGlowLine(c, [bL, P.left(leftD, 0)], MG_ORANGE, 5, [16, 10]);
+        mgGlowLine(c, [aR, P.right(0, 0)], MG_ORANGE, 5, [16, 10]);
+        mgGlowLine(c, [bR, P.right(rightD, 0)], MG_ORANGE, 5, [16, 10]);
         mgArrow(c, aL.x, aL.y, bL.x, bL.y, MG_RED, 12);
-        const aR = P.right(0, yHi), bR = P.right(rightD, yHi);
         mgArrow(c, aR.x, aR.y, bR.x, bR.y, MG_RED, 12);
-        mgGlowLine(c, [P.left(0, wallH), P.left(leftD, wallH)], MG_ORANGE, 5, [16, 10]);
-        mgGlowLine(c, [P.right(0, wallH), P.right(rightD, wallH)], MG_ORANGE, 5, [16, 10]);
         const dTxt = Math.round(leftD) === Math.round(rightD)
           ? ('옆벽 깊이 ' + Math.round(leftD) + 'mm')
           : ('왼쪽 ' + Math.round(leftD) + ' / 오른쪽 ' + Math.round(rightD) + 'mm');
-        mgBadge(c, W, H, (aL.x + bL.x) / 2, Math.max(aL.y, bL.y) + 58, '📍 지금 재는 곳', dTxt);
+        const dsz = mgBadgeSize(c, '📍 지금 재는 곳', dTxt);
+        mgBadge(c, W, H, W / 2, Math.min(aL.y, aR.y) + 160, '📍 지금 재는 곳', dTxt);
       } else if (fld === 'h') {
         // 천장 높이: 정면 벽 오른쪽 모서리선(천장→바닥)에 딱 붙여서
         const top = project(hF, 1, 0), bot = project(hF, 1, 1);
@@ -21112,12 +21154,18 @@
         mgGlowLine(c, [project(hF, 0, 0), project(hF, 1, 0)], MG_ORANGE, 8, [20, 12]);
         mgBadge(c, W, H, top.x - 110, (top.y + bot.y) / 2, '📍 지금 재는 곳', '천장 높이 ' + Math.round(wallH) + 'mm');
       } else {
-        // 정면 가로 폭: 젠다이·욕조·파티션에 걸리지 않는 천장 쪽 정면 벽 모서리(천장선)를 따라 왼쪽 → 오른쪽 모서리
-        const a = project(hF, 0, 0), b = project(hF, 1, 0);
+        // 정면 가로 폭: 젠다이·욕조·파티션에 걸리지 않는 눈높이(벽 중간) 벽면을 따라 왼쪽 → 오른쪽 모서리
+        const eyeY = mgEyeLevelMm(wallH);
+        const eyeV = 1 - eyeY / wallH;
+        const a = project(hF, 0, eyeV), b = project(hF, 1, eyeV);
+        // 양쪽 수직 점선 안내: 눈높이 → 바닥 (천장선까지 올리지 않는다)
+        mgGlowLine(c, [a, project(hF, 0, 1)], MG_ORANGE, 5, [16, 10]);
+        mgGlowLine(c, [b, project(hF, 1, 1)], MG_ORANGE, 5, [16, 10]);
         mgArrow(c, a.x, a.y, b.x, b.y, MG_RED, 12);
-        mgGlowLine(c, [project(hF, 0, 0), project(hF, 0, 1)], MG_ORANGE, 5, [16, 10]);
-        mgGlowLine(c, [project(hF, 1, 0), project(hF, 1, 1)], MG_ORANGE, 5, [16, 10]);
-        mgBadge(c, W, H, (a.x + b.x) / 2, a.y + 100, '📍 지금 재는 곳', '정면 가로 폭 ' + Math.round(wallW) + 'mm');
+        const wTxt = '정면 가로 폭 ' + Math.round(wallW) + 'mm';
+        const wsz = mgBadgeSize(c, '📍 지금 재는 곳', wTxt);
+        // 배지: 화살표 아래쪽 빈 벽면(그룹 안내) — 위쪽은 쪽타일 치수·파티션 글씨가 있다
+        mgBadge(c, W, H, (a.x + b.x) / 2, a.y + 160, '📍 지금 재는 곳', wTxt);
       }
       return;
     }
