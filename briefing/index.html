@@ -256,6 +256,27 @@
   .cv-comment { width: 100%; min-height: 62px; padding: 10px 12px; border-radius: 11px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f2744; font-family: var(--font); font-size: 15px; line-height: 1.5; resize: vertical; }
   .cv-confirm-btn { width: 100%; min-height: 54px; border: none; border-radius: 12px; background: #0f2744; color: #ffffff; font-size: 17px; font-weight: 800; cursor: pointer; font-family: var(--font); }
   .cv-confirm-btn:active { background: #173a61; }
+  .cv-confirm-btn:disabled { background: #475569; color: #e2e8f0; cursor: not-allowed; }
+  /* ===== [시안] 컨펌 1개 확정 잠금 · 확정자 이름 · 새 버전 링크 분리 ===== */
+  .cv-lock-banner { background: #ecfdf5; border-bottom: 3px solid #16a34a; padding: 14px 16px 13px; display: flex; flex-direction: column; gap: 8px; flex-shrink: 0; }
+  .cv-lock-banner[hidden] { display: none; }
+  .cv-lock-title { font-size: 17px; font-weight: 800; color: #14532d; letter-spacing: -0.02em; }
+  .cv-lock-grid { display: grid; grid-template-columns: 1fr; gap: 5px; background: #ffffff; border: 1px solid #86efac; border-radius: 11px; padding: 9px 11px; }
+  .cv-lock-row { display: flex; align-items: baseline; justify-content: space-between; gap: 10px; font-size: 13.5px; line-height: 1.5; }
+  .cv-lock-row span { color: #475569; font-weight: 700; flex-shrink: 0; }
+  .cv-lock-row b { color: #0f2744; font-weight: 800; text-align: right; word-break: keep-all; }
+  .cv-lock-guide { font-size: 13px; line-height: 1.5; color: #166534; font-weight: 700; word-break: keep-all; }
+  .cv-lock-newver { display: flex; align-items: center; justify-content: center; min-height: 46px; border-radius: 10px; background: #0f2744; color: #ffffff; font-size: 14px; font-weight: 800; text-decoration: none; }
+  .cv-lock-preview-note { font-size: 12px; color: #64748b; line-height: 1.45; }
+  .cv-lock-preview-note[hidden] { display: none; }
+  .cv-plan-tab:disabled { cursor: not-allowed; }
+  #confirmView.cv-locked .cv-plan-tab:not(.active):disabled { opacity: 0.4; }
+  #confirmView.cv-locked .cv-plan-tab.active:disabled { opacity: 0.9; cursor: default; }
+  .cv-name-field { display: flex; flex-direction: column; gap: 4px; }
+  .cv-name-field[hidden] { display: none; }
+  .cv-name-input { width: 100%; min-height: 46px; padding: 10px 12px; border-radius: 11px; border: 1px solid #cbd5e1; background: #f8fafc; color: #0f2744; font-family: var(--font); font-size: 15px; }
+  .cv-name-input:disabled { opacity: 0.75; background: #eef2f7; }
+  .cv-comment:disabled { opacity: 0.75; background: #eef2f7; }
   .cv-modal-box { max-width: 460px; gap: 12px; }
   .cv-modal-title { font-size: 17px; font-weight: 800; color: #0f2744; }
   .cv-modal-summary { background: #f1f5f9; border-radius: 10px; padding: 10px 12px; font-size: 13.5px; line-height: 1.6; color: #0f2744; display: flex; flex-direction: column; gap: 3px; word-break: break-word; }
@@ -2788,6 +2809,19 @@
   </div>
   <div class="cv-restrict cv-restrict-top" id="cvRestrictTop">TILEMATE 시공 전용 · 외부 공유 금지</div>
 
+  <!-- [시안] 1개 확정 잠금 배너: 이 ?c= 링크로 이미 확정한 경우에만 표시 -->
+  <div class="cv-lock-banner" id="cvLockBanner" hidden role="status" aria-live="polite">
+    <div class="cv-lock-title">🔒 확정 완료 (잠금)</div>
+    <div class="cv-lock-grid">
+      <div class="cv-lock-row"><span>선택한 안</span><b id="cvLockChoice">-</b></div>
+      <div class="cv-lock-row"><span>확정자</span><b id="cvLockBy">-</b></div>
+      <div class="cv-lock-row"><span>확정 일시</span><b id="cvLockAt">-</b></div>
+    </div>
+    <div class="cv-lock-guide">수정이 필요하면 기존 확정을 풀지 말고 새 버전 링크로 다시 공유해 주세요.</div>
+    <a class="cv-lock-newver" id="cvLockNewVer" href="https://tilemate.co.kr/briefing/">✏️ 새 버전 링크 만들기 (/briefing/)</a>
+    <div class="cv-lock-preview-note" id="cvLockPreviewNote" hidden>미리보기 화면입니다 — 여기서 확정해도 잠금은 저장되지 않습니다.</div>
+  </div>
+
   <div class="cv-banner">
     <div class="cv-banner-site" id="cvSite">현장명</div>
     <div class="cv-banner-row">
@@ -2888,7 +2922,7 @@
       <div class="cv-result-meta" id="cvResultMeta"></div>
       <img id="cvResultImg" alt="시공 확정 이미지">
       <a id="cvResultDownload" class="cv-dl-btn" download="tilemate-confirm.png">확정 이미지 저장 · 공유 (카톡 전송용)</a>
-      <div class="cv-result-note">카톡 방에 이 이미지를 바로 올리면 <b>확정 일시 · 현장명 · 선택 도면 · 코멘트 · 치수 요약</b>이 한 장에 남습니다. 자동 저장이 안 뜨면 위 이미지를 길게 눌러 저장하거나 위 버튼을 눌러 주세요.</div>
+      <div class="cv-result-note">카톡 방에 이 이미지를 바로 올리면 <b>확정 일시 · 확정자 · 현장명 · 선택 도면 · 코멘트 · 치수 요약</b>이 한 장에 남습니다. 자동 저장이 안 뜨면 위 이미지를 길게 눌러 저장하거나 위 버튼을 눌러 주세요.</div>
     </div>
     <div class="cv-restrict cv-restrict-foot" id="cvRestrictFoot">TILEMATE 시공 전용 · 외부 공유 금지</div>
   </div>
@@ -2898,6 +2932,10 @@
       <div class="cv-shift-note" id="cvShiftNote"></div>
       <label for="cvComment" id="cvCommentLabel">실장님 확인 코멘트</label>
       <textarea class="cv-comment" id="cvComment" placeholder="예: 좌측 쪽타일이 100mm가 되게 옆으로 15mm만 옮겨주세요"></textarea>
+      <div class="cv-name-field" id="cvNameField">
+        <label for="cvConfirmerName" id="cvConfirmerLabel">확인자 이름 (미입력 시 '실장님')</label>
+        <input type="text" class="cv-name-input" id="cvConfirmerName" placeholder="예: 김실장님 / 홍길동 소장님" maxlength="20" autocomplete="name" enterkeyhint="done">
+      </div>
       <div class="cv-hazard-box" id="cvHazardBox" hidden aria-live="polite"></div>
       <button type="button" class="cv-confirm-btn" id="cvConfirmBtn">이 도면대로 시공 확정하기</button>
     </div>
@@ -15254,6 +15292,62 @@
   let confirmFromPreview = false;
   let confirmResultBlob = null, confirmResultFileName = '';
 
+  // ===== [시안] 컨펌 1개 확정 잠금 · 확정자 이름 · 새 버전 링크 분리 =====
+  // 같은 ?c= 링크(같은 URL 코드) → 같은 잠금 키. 다른 코드(새 버전 링크)는 별도 키라 잠기지 않는다.
+  const CONFIRM_LOCK_PREFIX = 'tm_cv_lock_v1:';
+  function confirmUrlCode() {
+    try {
+      const qs = String(location.search || '').replace(/^\?/, '');
+      if (!qs) return '';
+      const parts = qs.split('&');
+      for (let i = 0; i < parts.length; i++) {
+        const eq = parts[i].indexOf('=');
+        if (eq <= 0) continue;
+        const key = parts[i].slice(0, eq);
+        if (key === 'c' || key === 'd') return decodeURIComponent(parts[i].slice(eq + 1).replace(/\+/g, ' '));
+      }
+    } catch (err) { /* noop */ }
+    return '';
+  }
+  function hashConfirmCode(str) {
+    const s = String(str || '');
+    let h1 = 2166136261 >>> 0, h2 = 5381 >>> 0;
+    for (let i = 0; i < s.length; i++) {
+      const c = s.charCodeAt(i);
+      h1 ^= c; h1 = Math.imul(h1, 16777619) >>> 0;
+      h2 = ((Math.imul(h2, 33) >>> 0) + c) >>> 0;
+    }
+    return ('00000000' + h1.toString(16)).slice(-8) + ('00000000' + h2.toString(16)).slice(-8);
+  }
+  function confirmLockKey() {
+    const code = confirmUrlCode();
+    if (code) return CONFIRM_LOCK_PREFIX + hashConfirmCode(code);
+    return ''; // URL 코드가 없는 미리보기는 저장하지 않는다(같은 기기에서 시안 확인용)
+  }
+  function readConfirmLock() {
+    const key = confirmLockKey();
+    if (!key) return null;
+    try {
+      const raw = localStorage.getItem(key);
+      if (!raw) return null;
+      const rec = JSON.parse(raw);
+      if (!rec || typeof rec !== 'object') return null;
+      if (rec.choice !== 'A' && rec.choice !== 'B') return null;
+      if (!rec.confirmedAt) return null;
+      return rec;
+    } catch (err) { return null; }
+  }
+  function writeConfirmLock(rec) {
+    const key = confirmLockKey();
+    if (!key) return false;
+    try { localStorage.setItem(key, JSON.stringify(rec)); return true; } catch (err) { return false; }
+  }
+  function defaultConfirmerName() { return '실장님'; }
+  function normalizeConfirmerName(v) {
+    const s = String(v == null ? '' : v).replace(/[\r\n\t]+/g, ' ').trim().slice(0, 20);
+    return s || defaultConfirmerName();
+  }
+
   // ---- URL 초압축 인코딩: UTF-8 → LZW(9~12bit, LSB-first) → base64url ----
   const B64_CHARS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZabcdefghijklmnopqrstuvwxyz0123456789-_';
   function utf8Encode(str) {
@@ -15899,7 +15993,7 @@
   }
   // B안 좌우·상하 이동값을 적용하고 화면·메모·도면을 즉시 갱신 (A안 기준 0mm)
   function applyConfirmShift(x, y, keepPlan) {
-    if (!confirmData) return;
+    if (!confirmData || confirmData.locked) return;
     confirmData.shift.x = clampConfirmShiftX(x);
     confirmData.shift.y = clampConfirmShiftY(y);
     if (!keepPlan && confirmData.plan !== 'B') confirmData.plan = 'B';
@@ -15934,15 +16028,108 @@
     card.style.display = '';
   }
 
+  // [시안] 잠금 상태 UI: 배너 표시 · 다른 안 선택/재확정/코멘트/이름칸 잠금
+  function applyConfirmLockUI() {
+    const view = cvEl('confirmView');
+    const rec = (confirmData && confirmData.locked) || null;
+    const locked = !!rec;
+    if (view) view.classList.toggle('cv-locked', locked);
+    const banner = cvEl('cvLockBanner');
+    if (banner) banner.hidden = !locked;
+    const tabBtns = document.querySelectorAll('#cvPlanTabs .cv-plan-tab');
+    for (let i = 0; i < tabBtns.length; i++) tabBtns[i].disabled = locked;
+    const cBtn = cvEl('cvConfirmBtn');
+    const ta = cvEl('cvComment');
+    const nameEl = cvEl('cvConfirmerName');
+    const boxB = cvEl('cvBOffsetBox');
+    const cmp = cvEl('cvCompareNote');
+    if (ta) ta.disabled = locked;
+    if (nameEl) nameEl.disabled = locked;
+    if (!locked) {
+      if (cBtn) cBtn.disabled = false;
+      const prev0 = cvEl('cvLockPreviewNote'); if (prev0) prev0.hidden = true;
+      return;
+    }
+    if (cBtn) { cBtn.disabled = true; cBtn.textContent = '🔒 확정 완료 (잠금)'; }
+    if (boxB) boxB.style.display = 'none';
+    if (cmp) cmp.style.display = 'none';
+    const setT = function (id, t) { const el = cvEl(id); if (el) el.textContent = t; };
+    const chosen = rec.choice === 'B' ? 'B' : 'A';
+    setT('cvLockChoice', rec.label || (chosen === 'B' ? 'B안' : 'A안'));
+    setT('cvLockBy', rec.confirmedBy || defaultConfirmerName());
+    setT('cvLockAt', rec.confirmedAt || '-');
+    const prevNote = cvEl('cvLockPreviewNote');
+    if (prevNote) prevNote.hidden = (confirmLockKey() !== ''); // URL 코드가 있는 실제 링크에서만 저장됨
+    if (nameEl) nameEl.value = rec.confirmedBy || defaultConfirmerName();
+    if (ta) ta.value = rec.comment || '';
+    const gd = cvEl('cvGuide');
+    if (gd) gd.innerHTML = '이 링크는 <b>확정 완료되어 잠겨 있습니다</b>. 위 초록 배너에서 선택한 안 · 확정자 · 확정 일시를 확인할 수 있습니다.';
+  }
+
+  // [시안] 확정 결과 카드(메타 + 확정서 이미지 + 다운로드) 채우기 — 확정 직후와 잠금 재방문에서 공용
+  function fillConfirmResultCard(info, opts) {
+    const planLabel = confirmPlanLabel();
+    const confirmer = info.confirmedBy || defaultConfirmerName();
+    generateConfirmImage(info, function (url, fileName, blob) {
+      if (!confirmData) return;
+      confirmData.resultUrl = url;
+      const meta = cvEl('cvResultMeta');
+      meta.innerHTML = '';
+      const rows = [
+        ['확정 일시', info.ts],
+        ['확정자', confirmer],
+        ['현장명', info.site || '-'],
+        ['공간명', info.space || '-'],
+        ['선택 도면', planLabel]
+      ];
+      if (info.plan === 'B' && !info.dual) rows.push(['B안 조정', confirmShiftDetail(info.shift)]);
+      rows.push([confirmRole() === 'director' ? '타일메이트 메모' : '실장님 코멘트', info.comment || '(코멘트 없음)']);
+      if (info.specialNote) rows.push(['기타 특이사항', info.specialNote]);
+      for (let i = 0; i < rows.length; i++) {
+        const div = document.createElement('div');
+        const b = document.createElement('b');
+        b.textContent = rows[i][0] + ': ';
+        div.appendChild(b);
+        div.appendChild(document.createTextNode(rows[i][1]));
+        meta.appendChild(div);
+      }
+      cvEl('cvResultImg').src = url;
+      const dl = cvEl('cvResultDownload');
+      dl.href = url; dl.download = fileName;
+      cvEl('cvResultCard').style.display = 'flex';
+      confirmResultBlob = blob || null; confirmResultFileName = fileName;
+      if (opts && typeof opts.after === 'function') opts.after(blob, fileName, url);
+    });
+  }
+
+  // 잠금 기록으로 확정서 이미지를 다시 만들 때 쓰는 info (확정 당시 선택·조정값 그대로)
+  function buildLockConfirmInfo(rec) {
+    const planState = (confirmData.dual && confirmData.plan === 'B' && confirmData.stB) ? confirmData.stB : confirmData.st;
+    return {
+      ts: rec.confirmedAt,
+      site: confirmData.site,
+      space: confirmData.space,
+      tel: confirmData.tel,
+      role: confirmRole(),
+      ownerTel: confirmData.ownerTel || '',
+      confirmedBy: rec.confirmedBy || defaultConfirmerName(),
+      plan: confirmData.plan,
+      dual: !!confirmData.dual,
+      shift: { x: confirmData.shift.x, y: confirmData.shift.y },
+      comment: String(rec.comment || '').trim(),
+      specialNote: String((planState || {}).specialNote || '').trim()
+    };
+  }
+
   function refreshConfirmUi() {
     if (!confirmData) return;
     const plan = confirmData.plan;
     const dual = !!confirmData.dual;
     const tabBtns = document.querySelectorAll('#cvPlanTabs .cv-plan-tab');
     for (let i = 0; i < tabBtns.length; i++) tabBtns[i].classList.toggle('active', tabBtns[i].dataset.plan === plan);
-    cvEl('cvBOffsetBox').style.display = (plan === 'B' && !dual && !(confirmData.st && confirmData.st.spaceType === 'veranda')) ? 'flex' : 'none';
+    cvEl('cvBOffsetBox').style.display = (!confirmData.locked && plan === 'B' && !dual && !(confirmData.st && confirmData.st.spaceType === 'veranda')) ? 'flex' : 'none';
     const cmpNote = cvEl('cvCompareNote');
-    if (cmpNote) cmpNote.style.display = dual ? 'block' : 'none';
+    if (cmpNote) cmpNote.style.display = (dual && !confirmData.locked) ? 'block' : 'none';
     cvEl('cvShiftX').value = String(confirmData.shift.x);
     cvEl('cvShiftY').value = String(confirmData.shift.y);
     cvEl('cvShiftXVal').textContent = fmtSigned(confirmData.shift.x);
@@ -15999,6 +16186,15 @@
       plan: 'A', view: 'persp', shift: { x: 0, y: 0 }, showA: true, comment: '', resultUrl: null
     };
     confirmFromPreview = !!fromPreview;
+    // [시안] 같은 ?c= 링크로 이미 확정한 기록이 있으면 잠금 상태로 연다 (미리보기는 저장하지 않음)
+    const lockRec = fromPreview ? null : readConfirmLock();
+    if (lockRec) {
+      confirmData.locked = lockRec;
+      confirmData.confirmedBy = lockRec.confirmedBy || defaultConfirmerName();
+      confirmData.confirmedAt = lockRec.confirmedAt;
+      confirmData.plan = lockRec.choice === 'B' ? 'B' : 'A';
+      confirmData.comment = String(lockRec.comment || '');
+    }
 
     cvEl('cvSite').textContent = site || '현장명 미입력';
     cvEl('cvSpace').textContent = space || '공간명';
@@ -16050,7 +16246,13 @@
     cvEl('cvShiftX').min = String(-maxX); cvEl('cvShiftX').max = String(maxX);
     cvEl('cvShiftY').min = String(-maxY); cvEl('cvShiftY').max = String(maxY);
     cvEl('cvShiftYLabel').textContent = base.spaceType === 'entrance' ? '앞뒤 이동 (+ 위쪽)' : '상하 이동 (+ 위쪽)';
-    cvEl('cvComment').value = '';
+    if (lockRec && lockRec.shift && !confirmData.dual && confirmData.plan === 'B') {
+      confirmData.shift.x = clampConfirmShiftX(lockRec.shift.x || 0);
+      confirmData.shift.y = clampConfirmShiftY(lockRec.shift.y || 0);
+    }
+    cvEl('cvComment').value = confirmData.comment || '';
+    const cvNameIn = cvEl('cvConfirmerName');
+    if (cvNameIn) cvNameIn.value = lockRec ? (lockRec.confirmedBy || defaultConfirmerName()) : '';
     cvEl('cvResultCard').style.display = 'none';
     cvEl('cvConfirmModal').classList.remove('open');
     cvEl('btnBackOwner').style.display = fromPreview ? '' : 'none';
@@ -16059,10 +16261,12 @@
     cv.iso.yaw = ISO_DEFAULT.yaw; cv.iso.pitch = ISO_DEFAULT.pitch;
     syncConfirmViewTabs();
     refreshConfirmUi();
+    applyConfirmLockUI();
     renderConfirmCanvas();
     document.body.classList.add('cv-lock');
     cvEl('confirmView').classList.add('open');
     cvEl('confirmView').scrollTop = 0;
+    if (lockRec) fillConfirmResultCard(buildLockConfirmInfo(lockRec));
   }
 
   function closeConfirmView() {
@@ -16075,7 +16279,7 @@
   }
 
   function openConfirmModal() {
-    if (!confirmData) return;
+    if (!confirmData || confirmData.locked) return; // 잠긴 링크는 재확정 불가
     // [시안] 경고 항목이 있으면 모달에 빨간 경고를 띄우고, 확인 체크 전까지 확정 버튼을 잠근다
     let hzModal = [];
     try { hzModal = getConfirmViewHazards(); } catch (err) { hzModal = []; }
@@ -16112,6 +16316,7 @@
       ['선택 도면', confirmPlanLabel()]
     ];
     if (confirmData.plan === 'B' && !confirmData.dual) rows.push(['B안 조정', confirmShiftDetail(confirmData.shift)]);
+    rows.push(['확인자', normalizeConfirmerName((cvEl('cvConfirmerName') || {}).value)]);
     rows.push([confirmRole() === 'director' ? '타일메이트 메모' : '실장님 코멘트', comment || '(코멘트 없음)']);
     const snModal = String((confirmData.st && confirmData.st.specialNote) || '').trim();
     if (snModal) rows.push(['기타 특이사항', snModal]);
@@ -16127,7 +16332,7 @@
   }
 
   function runConfirm() {
-    if (!confirmData) return;
+    if (!confirmData || confirmData.locked) return; // 잠긴 링크는 재확정 불가
     // [시안] 경고가 남아 있으면 모달의 '확인' 체크 없이는 확정 금지
     let hzRun = [];
     try { hzRun = getConfirmViewHazards(); } catch (err) { hzRun = []; }
@@ -16138,52 +16343,46 @@
     cvEl('cvConfirmModal').classList.remove('open');
     const ts = stampNow(new Date());
     const comment = (confirmData.comment || '').trim();
+    const confirmedBy = normalizeConfirmerName((cvEl('cvConfirmerName') || {}).value);
     const info = {
       ts: ts, site: confirmData.site, space: confirmData.space, tel: confirmData.tel,
-      role: confirmRole(), ownerTel: confirmData.ownerTel || '',
+      role: confirmRole(), ownerTel: confirmData.ownerTel || '', confirmedBy: confirmedBy,
       plan: confirmData.plan, dual: !!confirmData.dual,
       shift: { x: confirmData.shift.x, y: confirmData.shift.y }, comment: comment,
       specialNote: String(((confirmData.dual && confirmData.plan === 'B' && confirmData.stB ? confirmData.stB : confirmData.st) || {}).specialNote || '').trim()
     };
     const planLabel = confirmPlanLabel();
-    generateConfirmImage(info, function (url, fileName, blob) {
-      if (!confirmData) return;
-      confirmData.resultUrl = url;
-      const meta = cvEl('cvResultMeta');
-      meta.innerHTML = '';
-      const rows = [
-        ['확정 일시', ts],
-        ['현장명', info.site || '-'],
-        ['공간명', info.space || '-'],
-        ['선택 도면', planLabel]
-      ];
-      if (info.plan === 'B' && !info.dual) rows.push(['B안 조정', confirmShiftDetail(info.shift)]);
-      rows.push([confirmRole() === 'director' ? '타일메이트 메모' : '실장님 코멘트', comment || '(코멘트 없음)']);
-      if (info.specialNote) rows.push(['기타 특이사항', info.specialNote]);
-      for (let i = 0; i < rows.length; i++) {
-        const div = document.createElement('div');
-        const b = document.createElement('b');
-        b.textContent = rows[i][0] + ': ';
-        div.appendChild(b);
-        div.appendChild(document.createTextNode(rows[i][1]));
-        meta.appendChild(div);
+    fillConfirmResultCard(info, {
+      after: function (blob, fileName, url) {
+        if (!confirmData) return;
+        // [시안] 1개 확정 잠금: 이 ?c= 링크의 고유 키로 확정 기록 저장 → 잠금 상태 전환
+        const rec = {
+          choice: confirmData.plan === 'B' ? 'B' : 'A',
+          confirmedBy: confirmedBy,
+          confirmedAt: ts,
+          label: planLabel,
+          shift: { x: confirmData.shift.x, y: confirmData.shift.y },
+          comment: comment,
+          site: info.site || '',
+          space: info.space || ''
+        };
+        confirmData.confirmedBy = confirmedBy;
+        confirmData.confirmedAt = ts;
+        confirmData.locked = rec;
+        writeConfirmLock(rec); // 미리보기(URL 코드 없음)는 저장되지 않고 이 화면에서만 잠금
+        applyConfirmLockUI();
+        // 모바일 공유 시트(카톡 등) 우선 → 미지원·실패 시 파일 저장으로 폴백 (공유 창을 닫으면 다운로드 안 함)
+        if (blob) {
+          shareOrSavePngBlob(blob, fileName, '타일메이트 시공 확정서');
+        } else {
+          try {
+            const a = document.createElement('a');
+            a.href = url; a.download = fileName;
+            document.body.appendChild(a); a.click(); document.body.removeChild(a);
+          } catch (err) { /* 사용자가 저장 버튼으로 다시 저장 가능 */ }
+        }
+        try { cvEl('cvResultCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { /* noop */ }
       }
-      cvEl('cvResultImg').src = url;
-      const dl = cvEl('cvResultDownload');
-      dl.href = url; dl.download = fileName;
-      cvEl('cvResultCard').style.display = 'flex';
-      confirmResultBlob = blob || null; confirmResultFileName = fileName;
-      // 모바일 공유 시트(카톡 등) 우선 → 미지원·실패 시 파일 저장으로 폴백 (공유 창을 닫으면 다운로드 안 함)
-      if (blob) {
-        shareOrSavePngBlob(blob, fileName, '타일메이트 시공 확정서');
-      } else {
-        try {
-          const a = document.createElement('a');
-          a.href = url; a.download = fileName;
-          document.body.appendChild(a); a.click(); document.body.removeChild(a);
-        } catch (err) { /* 사용자가 저장 버튼으로 다시 저장 가능 */ }
-      }
-      try { cvEl('cvResultCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { /* noop */ }
     });
   }
 
@@ -16193,6 +16392,7 @@
     const pad = 40;
     const isB = info.plan === 'B';
     const isDirector = info.role === 'director';
+    const confirmer = info.confirmedBy || defaultConfirmerName();
     const dual = !!(info.dual || (confirmData && confirmData.dual));
     const shift = (isB && !dual) ? { x: info.shift.x, y: info.shift.y } : { x: 0, y: 0 };
 
@@ -16235,7 +16435,7 @@
     const specialText = String(info.specialNote || '').trim();
     const specialLines = specialText ? wrapText(measureCtx, specialText, outW - pad * 2 - 36) : [];
 
-    const headerH = 150;
+    const headerH = 178;
     const planSummary = dual
       ? (isB ? 'B안 (비교안)' : 'A안 (기준안)')
       : (isB
@@ -16243,6 +16443,7 @@
         : (isDirector ? 'A안 (실장님 전달안)' : 'A안 (시공팀 기본 제안)'));
     const metaRows = [
       ['확정 일시', info.ts],
+      ['확정자', confirmer],
       ['현장명', info.site || '현장명 미입력'],
       ['공간명', info.space || '-'],
       ['선택 도면', planSummary]
@@ -16285,9 +16486,12 @@
     octx.fillStyle = g; octx.fillRect(0, 0, outW, headerH);
     octx.textAlign = 'left'; octx.textBaseline = 'alphabetic';
     octx.fillStyle = '#ffffff'; octx.font = '800 38px Pretendard, sans-serif';
-    octx.fillText(isDirector ? '타일 시공 협의 확정서' : '타일 시공 확정서', pad, 70);
+    octx.fillText(isDirector ? '타일 시공 협의 확정서' : '타일 시공 확정서', pad, 64);
     octx.fillStyle = '#a9c3e0'; octx.font = '500 20px Pretendard, sans-serif';
-    octx.fillText(isDirector ? 'TILEMATE 타일브리핑 · 실장님 전달 도면 협의 확인' : 'TILEMATE 타일브리핑 · 비대면 브리핑 및 시공 확정', pad, 110);
+    octx.fillText(isDirector ? 'TILEMATE 타일브리핑 · 실장님 전달 도면 협의 확인' : 'TILEMATE 타일브리핑 · 비대면 브리핑 및 시공 확정', pad, 100);
+    // [시안] 확정 날짜·시각과 확정자 이름을 헤더에 함께 찍는다
+    octx.fillStyle = '#dbe9f8';
+    fillTextFit(octx, '확정자 ' + confirmer + ' · 확정 ' + info.ts, pad, 142, outW - pad * 2, 20, '700');
     octx.font = '800 30px Pretendard, sans-serif';
     octx.textAlign = 'center'; octx.textBaseline = 'middle';
     const badgeTxt = dual ? (isB ? 'B안 · 비교안' : 'A안 · 기준안')
@@ -16417,7 +16621,7 @@
     });
     cvEl('cvPlanTabs').addEventListener('click', function (e) {
       const btn = e.target.closest('.cv-plan-tab');
-      if (!btn || !confirmData) return;
+      if (!btn || !confirmData || confirmData.locked) return; // 1개 확정 잠금 후에는 다른 안 선택 불가
       confirmData.plan = btn.dataset.plan === 'B' ? 'B' : 'A';
       refreshConfirmUi();
       renderConfirmCanvas();
@@ -16880,6 +17084,7 @@
   function syncConfirmHazardsUI() {
     const box = cvEl('cvHazardBox');
     if (!box) return;
+    if (confirmData && confirmData.locked) { box.hidden = true; box.innerHTML = ''; box.dataset.sig = ''; return; } // 잠긴 링크는 경고 재표시 안 함
     let hz = [];
     try { hz = getConfirmViewHazards(); } catch (err) { hz = []; }
     if (!hz.length) {
@@ -20998,6 +21203,10 @@
       renderConfirmCanvas: renderConfirmCanvas,
       generateConfirmImage: generateConfirmImage,
       getConfirmData: function () { return confirmData; },
+      getConfirmLockRecord: function () { return confirmData ? (confirmData.locked || null) : null; },
+      confirmLockKey: confirmLockKey,
+      readConfirmLock: readConfirmLock,
+      applyConfirmLockUI: applyConfirmLockUI,
       renderPlan: renderPlan,
       // 시공 협의 목록 · 협의 질문 문구 · 오프셋 대칭 헬퍼
       getWallOffsetShift: getWallOffsetShift,
