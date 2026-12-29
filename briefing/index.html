@@ -143,6 +143,9 @@
     display: flex; flex-direction: column; gap: 10px; max-height: 90dvh; overflow: auto;
   }
   .modal-box img { width: 100%; border-radius: 10px; border: 1px solid var(--line); }
+  .modal-box [hidden] { display: none !important; }
+  .export-loading { min-height: 180px; display: flex; align-items: center; justify-content: center; border-radius: 10px; border: 1px dashed var(--line); background: var(--surface-sub); color: var(--ink-muted); font-size: 14px; font-weight: 700; text-align: center; padding: 16px; }
+  .export-modal-tip { font-size: 12.5px; line-height: 1.5; color: var(--ink-muted); }
 
   /* ===== 사장님(팀장) 측: 실장님 컨펌 링크/미리보기 ===== */
   .confirm-block { border-top: 1px dashed var(--line); padding-top: 12px; display: flex; flex-direction: column; gap: 8px; }
@@ -251,11 +254,15 @@
   .cv-card-title { font-size: 13px; font-weight: 800; color: #5b6b80; }
   .cv-memo-tags { font-size: 13.5px; font-weight: 700; color: #163b63; }
   .cv-memo-text { font-size: 14.5px; line-height: 1.6; color: #0f2744; white-space: pre-wrap; word-break: break-word; }
-  .cv-result-card { background: #ffffff; border: 2px solid #15803d; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; }
+  .cv-result-card { background: #ffffff; border: 2px solid #15803d; border-radius: 14px; padding: 14px; display: flex; flex-direction: column; gap: 10px; scroll-margin-top: 76px; }
   .cv-result-title { font-size: 17px; font-weight: 800; color: #15803d; }
   .cv-result-meta { font-size: 13.5px; color: #334155; line-height: 1.6; word-break: break-word; }
   .cv-result-card img { width: 100%; border-radius: 10px; border: 1px solid #d5deea; display: block; }
   .cv-dl-btn { display: flex; align-items: center; justify-content: center; min-height: 52px; border-radius: 12px; background: #0f2744; color: #ffffff; font-size: 16px; font-weight: 800; text-decoration: none; }
+  .cv-dl-btn.cv-share-btn { background: #d97706; border: none; cursor: pointer; font-family: var(--font); width: 100%; }
+  .cv-dl-btn.cv-share-btn:active { filter: brightness(0.94); }
+  .cv-dl-btn.cv-save-link { background: #ffffff; color: #0f2744; border: 1.5px solid #0f2744; }
+  .cv-result-card [hidden] { display: none !important; }
   .cv-result-note { font-size: 12.5px; color: #475569; line-height: 1.55; }
   .cv-bottom-bar { position: sticky; bottom: 0; z-index: 35; width: 100%; background: #ffffff; border-top: 1px solid #cfd9e6; box-shadow: 0 -4px 16px rgba(15,39,68,0.08); padding: 10px 12px calc(12px + env(safe-area-inset-bottom)); }
   .cv-bottom-inner { max-width: 860px; margin: 0 auto; display: flex; flex-direction: column; gap: 8px; }
@@ -2799,9 +2806,11 @@
       <strong id="exportModalTitle">브리핑 이미지 완성</strong>
       <button type="button" class="mini-btn" id="btnCloseModal">닫기</button>
     </div>
-    <img id="exportPreviewImg" alt="브리핑 결과">
-    <div style="font-size:12.5px; color:var(--ink-muted);">자동 저장이 안 뜰 때는 위 이미지를 길게 눌러 저장해 주세요.</div>
-    <a id="exportDownloadLink" class="save-btn" style="text-decoration:none;">다시 저장하기</a>
+    <div class="export-loading" id="exportLoading">이미지 준비 중...</div>
+    <button type="button" class="save-btn" id="btnExportShare" hidden>📤 카톡/앱으로 공유하기</button>
+    <a id="exportDownloadLink" class="save-btn compare" style="text-decoration:none;" hidden>💾 저장하기</a>
+    <div class="export-modal-tip" id="exportModalTip">자동 저장이 안 뜰 때는 아래 이미지를 길게 눌러 저장해 주세요.</div>
+    <img id="exportPreviewImg" alt="브리핑 결과" hidden>
     <button type="button" class="mini-btn" id="btnModalSaveAB" style="min-height:46px; font-weight:700;">📤⚖️ A·B안 비교 1장 공유 / 저장</button>
   </div>
 </div>
@@ -2927,9 +2936,10 @@
     <div class="cv-result-card" id="cvResultCard" style="display:none;">
       <div class="cv-result-title" id="cvResultTitle">✔ 시공 확정 완료</div>
       <div class="cv-result-meta" id="cvResultMeta"></div>
+      <button type="button" id="cvResultShare" class="cv-dl-btn cv-share-btn" hidden>📤 카톡/앱으로 공유하기</button>
+      <a id="cvResultDownload" class="cv-dl-btn cv-save-link" download="tilemate-confirm.jpg">💾 확정 이미지 저장 (JPG)</a>
       <img id="cvResultImg" alt="시공 확정 이미지">
-      <a id="cvResultDownload" class="cv-dl-btn" download="tilemate-confirm.png">확정 이미지 저장 · 공유 (카톡 전송용)</a>
-      <div class="cv-result-note">카톡 방에 이 이미지를 바로 올리면 <b>확정 일시 · 확정자 · 현장명 · 선택 도면 · 코멘트 · 치수 요약</b>이 한 장에 남습니다. 자동 저장이 안 뜨면 위 이미지를 길게 눌러 저장하거나 위 버튼을 눌러 주세요.</div>
+      <div class="cv-result-note">카톡 방에 이 이미지를 바로 올리면 <b>확정 일시 · 확정자 · 현장명 · 선택 도면 · 코멘트 · 치수 요약</b>이 한 장에 남습니다. 자동 저장이 안 뜨면 아래 이미지를 길게 눌러 저장하거나 위 버튼을 눌러 주세요.</div>
     </div>
     <div class="cv-restrict cv-restrict-foot" id="cvRestrictFoot">TILEMATE 시공 전용 · 외부 공유 금지</div>
   </div>
@@ -14815,8 +14825,25 @@
     return { canvas: outCanvas, outW: outW, outH: outCanvas.height, photoH: photoH, viewsH: viewsH, bandH: bandH, footerH: footerH, sumH: sumH, viewDefs: viewDefs.map(function (d) { return d.label; }) };
   }
 
-  // ===== PNG 내보내기 공통: 모바일 공유 시트(카톡 등) 우선 → 미지원·실패 시 파일 저장 폴백 =====
-  function canSharePngFile(file) {
+  // ===== 이미지 내보내기 공통: 고화질 JPEG(0.92) 인코딩 → 모바일 공유 시트(카톡 등) 우선 → 미지원 환경은 파일 저장 =====
+  const EXPORT_IMAGE_MIME = 'image/jpeg';
+  const EXPORT_JPEG_QUALITY = 0.92;
+  // canvas → JPEG Blob (PNG 인코딩보다 수 배 빠르다)
+  function canvasToExportBlob(canvas) {
+    return new Promise(function (resolve) {
+      if (!canvas || typeof canvas.toBlob !== 'function') { resolve(null); return; }
+      let settled = false;
+      const finish = function (b) { if (!settled) { settled = true; resolve(b); } };
+      try {
+        canvas.toBlob(function (blob) { finish(blob); }, EXPORT_IMAGE_MIME, EXPORT_JPEG_QUALITY);
+      } catch (err) { finish(null); }
+    });
+  }
+  function makeExportFile(blob, fileName) {
+    if (!blob) return null;
+    try { return new File([blob], fileName, { type: blob.type || EXPORT_IMAGE_MIME }); } catch (err) { return null; }
+  }
+  function canShareImageFile(file) {
     try {
       return !!(file && typeof navigator !== 'undefined' && typeof navigator.share === 'function'
         && typeof navigator.canShare === 'function' && navigator.canShare({ files: [file] }));
@@ -14830,45 +14857,127 @@
       return true;
     } catch (err) { return false; }
   }
-  // 반환: 'shared' 공유 완료 | 'aborted' 사용자가 공유 창을 닫음(다운로드 안 함) | 'downloaded' 파일 저장 폴백
-  async function shareOrSavePngBlob(blob, fileName, title) {
-    if (!blob) return 'aborted';
-    let file = null;
-    try { file = new File([blob], fileName, { type: 'image/png' }); } catch (err) { file = null; }
-    if (canSharePngFile(file)) {
-      try {
-        await navigator.share({ files: [file], title: title || '타일메이트 도면' });
-        return 'shared';
-      } catch (err) {
-        if (err && err.name === 'AbortError') return 'aborted'; // 공유 창을 닫으면 불필요한 다운로드 생략
-        // 그 밖의 공유 실패는 아래 저장으로 폴백
-      }
+  // 지금 손에 든 File 로 지연 없이 공유 시트를 띄운다. 반환: 'shared' | 'aborted' | 'unsupported' | 'failed'
+  async function tryShareImageFile(file, title) {
+    if (!canShareImageFile(file)) return 'unsupported';
+    try {
+      await navigator.share({ files: [file], title: title || '타일메이트 도면' });
+      return 'shared';
+    } catch (err) {
+      if (err && err.name === 'AbortError') return 'aborted'; // 사용자가 공유 창을 닫음
+      return 'failed'; // 제스처 만료(NotAllowedError) 등
     }
-    saveBlobViaDownload(blob, fileName);
-    return 'downloaded';
+  }
+  // 자동 시도용: 반환 'shared' 공유 완료 | 'aborted' 공유 창 닫음 | 'downloaded' 저장(공유 미지원 환경) | 'manual' 자동 공유 실패 → 모달/카드의 📤 공유하기 버튼으로 사용자가 직접
+  async function shareOrSaveImageBlob(blob, fileName, title) {
+    if (!blob) return 'aborted';
+    const how = await tryShareImageFile(makeExportFile(blob, fileName), title);
+    if (how === 'shared' || how === 'aborted') return how;
+    if (how === 'unsupported') { saveBlobViaDownload(blob, fileName); return 'downloaded'; }
+    return 'manual'; // 실패 시 중복 다운로드 없이 화면의 버튼으로 넘긴다
+  }
+  const shareOrSavePngBlob = shareOrSaveImageBlob; // 기존 이름 호환
+
+  function nextPaintFrame() {
+    return new Promise(function (resolve) {
+      if (typeof requestAnimationFrame !== 'function') { setTimeout(resolve, 0); return; }
+      requestAnimationFrame(function () { requestAnimationFrame(function () { resolve(); }); });
+    });
   }
 
-  // Combined 1-image PNG export (Top: Field Photo + Multi-view tile plan + Dynamic Full Footer Memo)
-  document.getElementById('btnSavePng').addEventListener('click', () => {
-    const built = buildBriefingCanvas();
-    const outCanvas = built.canvas;
-    outCanvas.toBlob(async (blob) => {
-      if (!blob) return;
-      const fileName = 'tilemate-briefing.png';
-      const url = URL.createObjectURL(blob);
-      const modal = document.getElementById('exportModal');
-      const mTitle = document.getElementById('exportModalTitle');
-      if (mTitle) mTitle.textContent = '브리핑 이미지 완성';
-      document.getElementById('exportPreviewImg').src = url;
-      const dl = document.getElementById('exportDownloadLink'); dl.href = url; dl.download = fileName;
-      modal.classList.add('open');
-      const how = await shareOrSavePngBlob(blob, fileName, '타일메이트 브리핑 도면');
-      if (mTitle) mTitle.textContent = how === 'shared' ? '브리핑 이미지 공유 완료' : (how === 'downloaded' ? '브리핑 이미지 저장 완료' : '브리핑 이미지 완성');
-    }, 'image/png');
+  // ===== 완성 미리보기 모달(exportModal): 누르자마자 열고 → 생성되면 채운다 =====
+  let exportPreviewUrl = null;
+  let exportPending = null; // { blob, fileName, title, subject, canShare }
+  function setExportModalTitle(txt) { const el = document.getElementById('exportModalTitle'); if (el && txt) el.textContent = txt; }
+  function openExportModalLoading(heading) {
+    exportPending = null;
+    setExportModalTitle(heading || '이미지 준비 중...');
+    const loading = document.getElementById('exportLoading');
+    if (loading) { loading.hidden = false; loading.textContent = '이미지 준비 중...'; }
+    const img = document.getElementById('exportPreviewImg');
+    if (img) { img.hidden = true; img.removeAttribute('src'); }
+    const share = document.getElementById('btnExportShare');
+    if (share) { share.hidden = true; share.disabled = true; }
+    const dl = document.getElementById('exportDownloadLink');
+    if (dl) { dl.hidden = true; dl.removeAttribute('href'); }
+    const tip = document.getElementById('exportModalTip');
+    if (tip) tip.textContent = '';
+    document.getElementById('exportModal').classList.add('open');
+  }
+  function setExportModalError(msg) {
+    setExportModalTitle('이미지 생성 실패');
+    const loading = document.getElementById('exportLoading');
+    if (loading) { loading.hidden = false; loading.textContent = msg || '이미지를 만들지 못했어요. 다시 시도해 주세요.'; }
+    const tip = document.getElementById('exportModalTip');
+    if (tip) tip.textContent = '';
+  }
+  function showExportResult(opts) {
+    const blob = opts.blob, fileName = opts.fileName, subject = opts.subject || '이미지';
+    exportPending = { blob: blob, fileName: fileName, title: opts.title || '타일메이트 도면', subject: subject };
+    if (exportPreviewUrl) { try { URL.revokeObjectURL(exportPreviewUrl); } catch (err) { /* noop */ } exportPreviewUrl = null; }
+    const url = URL.createObjectURL(blob); exportPreviewUrl = url;
+    setExportModalTitle(opts.heading || '이미지 완성');
+    const loading = document.getElementById('exportLoading');
+    if (loading) loading.hidden = true;
+    const img = document.getElementById('exportPreviewImg');
+    if (img) { img.hidden = false; img.src = url; }
+    const dl = document.getElementById('exportDownloadLink');
+    if (dl) { dl.hidden = false; dl.href = url; dl.download = fileName; }
+    const shareable = canShareImageFile(makeExportFile(blob, fileName));
+    exportPending.canShare = shareable;
+    const share = document.getElementById('btnExportShare');
+    if (share) { share.hidden = !shareable; share.disabled = !shareable; share.textContent = '📤 카톡/앱으로 공유하기'; }
+    const tip = document.getElementById('exportModalTip');
+    if (tip) tip.textContent = shareable
+      ? '📤 버튼을 누르면 카톡·문자 등 앱 공유창이 바로 열려요. 저장만 하려면 💾 저장하기.'
+      : '이 브라우저는 앱 공유가 지원되지 않아 JPG로 저장했어요. 아래 이미지를 길게 눌러 저장할 수도 있어요.';
+    document.getElementById('exportModal').classList.add('open');
+  }
+  function applyExportShareOutcome(how, subject) {
+    if (how === 'shared') setExportModalTitle(subject + ' 공유 완료');
+    else if (how === 'downloaded') setExportModalTitle(subject + ' 저장 완료');
+    else if (how === 'manual') {
+      const tip = document.getElementById('exportModalTip');
+      if (tip) tip.textContent = '자동 공유가 막혔어요. 위 📤 버튼을 누르면 카톡·앱 공유창이 바로 열려요.';
+    }
+  }
+
+  // Combined 1-image JPG export (Top: Field Photo + Multi-view tile plan + Dynamic Full Footer Memo)
+  document.getElementById('btnSavePng').addEventListener('click', async () => {
+    const btn = document.getElementById('btnSavePng');
+    const origLabel = btn ? btn.textContent : '';
+    if (btn) { btn.disabled = true; btn.textContent = '이미지 준비 중...'; }
+    openExportModalLoading('브리핑 이미지 준비 중...');
+    let blob = null;
+    try {
+      await nextPaintFrame(); // 로딩 표시가 먼저 그려지게 한 뒤 생성
+      const built = buildBriefingCanvas();
+      blob = await canvasToExportBlob(built.canvas);
+    } catch (err) { blob = null; }
+    if (btn) { btn.disabled = false; btn.textContent = origLabel; }
+    if (!blob) { setExportModalError('브리핑 이미지를 만들지 못했어요. 다시 한 번 눌러 주세요.'); return; }
+    const fileName = 'tilemate-briefing.jpg';
+    showExportResult({ blob: blob, fileName: fileName, heading: '브리핑 이미지 완성', subject: '브리핑 이미지', title: '타일메이트 브리핑 도면' });
+    const how = await shareOrSaveImageBlob(blob, fileName, '타일메이트 브리핑 도면');
+    applyExportShareOutcome(how, '브리핑 이미지');
   });
 
   document.getElementById('btnCloseModal').addEventListener('click', () => {
     document.getElementById('exportModal').classList.remove('open');
+  });
+
+  // 모달 안 즉시 공유 버튼: 완성된 File 을 들고 있어 탭 즉시 navigator.share (제스처 만료 없음)
+  const btnExportShareEl = document.getElementById('btnExportShare');
+  if (btnExportShareEl) btnExportShareEl.addEventListener('click', async function () {
+    if (!exportPending || !exportPending.blob) return;
+    const file = makeExportFile(exportPending.blob, exportPending.fileName);
+    const how = await tryShareImageFile(file, exportPending.title);
+    if (how === 'shared') setExportModalTitle(exportPending.subject + ' 공유 완료');
+    else if (how === 'unsupported') { saveBlobViaDownload(exportPending.blob, exportPending.fileName); setExportModalTitle(exportPending.subject + ' 저장 완료'); }
+    else if (how === 'failed') {
+      const tip = document.getElementById('exportModalTip');
+      if (tip) tip.textContent = '공유창을 열지 못했어요. 잠시 후 다시 눌러 주세요. 💾 저장하기로 JPG 저장도 돼요.';
+    }
   });
 
   // =====================================================================
@@ -15251,35 +15360,33 @@
     return outCanvas;
   }
 
-  function exportPlanACompare(triggerDownload) {
+  async function exportPlanACompare(triggerDownload) {
     if (!savedPlanA || !savedPlanB) return;
+    const cmpBtn = document.getElementById('btnSaveABCompare');
+    const cmpLabel = cmpBtn ? cmpBtn.textContent : '';
+    if (triggerDownload && cmpBtn) { cmpBtn.disabled = true; cmpBtn.textContent = '이미지 준비 중...'; }
+    openExportModalLoading('A·B안 비교 이미지 준비 중...');
     saveActivePlanSnapshot();
     const snapA = savedPlanA, snapB = savedPlanB;
-    let outCanvas;
+    let outCanvas = null;
     try {
+      await nextPaintFrame(); // 로딩 표시가 먼저 그려지게 한 뒤 생성
       // 각 안이 마지막으로 보던 뷰(스냅샷의 viewMode)로 그린다 — 밴드의 뷰 라벨과 그림이 어긋나지 않게
       const imgA = withStateSnapshot(snapA.stateSnapshot, function () { return renderViewToCanvas(snapA.viewMode || state.viewMode, 1080, 780); });
       const imgB = withStateSnapshot(snapB.stateSnapshot, function () { return renderViewToCanvas(snapB.viewMode || state.viewMode, 1080, 780); });
       const aSummary = withStateSnapshot(snapA.stateSnapshot, function () { return buildCompareSummaryLines(); });
       const bSummary = withStateSnapshot(snapB.stateSnapshot, function () { return buildCompareSummaryLines(); });
       outCanvas = buildABCompareCanvas(imgA, imgB, aSummary, bSummary, snapA, snapB);
-    } catch (err) { return; }
-    outCanvas.toBlob(async function (blob) {
-      if (!blob) return;
-      const fileName = 'tilemate-A-B-compare.png';
-      const url = URL.createObjectURL(blob);
-      const modal = document.getElementById('exportModal');
-      const title = document.getElementById('exportModalTitle');
-      if (title) title.textContent = 'A·B안 비교 이미지 완성';
-      document.getElementById('exportPreviewImg').src = url;
-      const dl = document.getElementById('exportDownloadLink');
-      dl.href = url; dl.download = fileName;
-      modal.classList.add('open');
-      if (triggerDownload) {
-        const how = await shareOrSavePngBlob(blob, fileName, '타일메이트 A·B안 비교 도면');
-        if (title) title.textContent = how === 'shared' ? 'A·B안 비교 이미지 공유 완료' : (how === 'downloaded' ? 'A·B안 비교 이미지 저장 완료' : 'A·B안 비교 이미지 완성');
-      }
-    }, 'image/png');
+    } catch (err) { outCanvas = null; }
+    if (cmpBtn) { cmpBtn.textContent = cmpLabel; cmpBtn.disabled = !(savedPlanA && savedPlanB); }
+    const blob = outCanvas ? await canvasToExportBlob(outCanvas) : null;
+    if (!blob) { setExportModalError('A·B안 비교 이미지를 만들지 못했어요. 다시 한 번 눌러 주세요.'); return; }
+    const fileName = 'tilemate-A-B-compare.jpg';
+    showExportResult({ blob: blob, fileName: fileName, heading: 'A·B안 비교 이미지 완성', subject: 'A·B안 비교 이미지', title: '타일메이트 A·B안 비교 도면' });
+    if (triggerDownload) {
+      const how = await shareOrSaveImageBlob(blob, fileName, '타일메이트 A·B안 비교 도면');
+      applyExportShareOutcome(how, 'A·B안 비교 이미지');
+    }
   }
 
   document.getElementById('abTabA').addEventListener('click', function () { switchActivePlan('A'); });
@@ -16104,8 +16211,17 @@
       cvEl('cvResultImg').src = url;
       const dl = cvEl('cvResultDownload');
       dl.href = url; dl.download = fileName;
+      // 즉시 공유 버튼: 완성된 blob 을 들고 있어 탭 즉시 navigator.share (지원 기기에서만 노출)
+      const sh = cvEl('cvResultShare');
+      const shareable = !!(blob && canShareImageFile(makeExportFile(blob, fileName)));
+      if (sh) { sh.hidden = !shareable; sh.disabled = !shareable; }
       cvEl('cvResultCard').style.display = 'flex';
       confirmResultBlob = blob || null; confirmResultFileName = fileName;
+      const cBtnIdle = cvEl('cvConfirmBtn');
+      if (cBtnIdle && confirmData && !confirmData.locked) {
+        cBtnIdle.disabled = false;
+        cBtnIdle.textContent = confirmRole() === 'director' ? '이 도면대로 시공 협의 확정하기' : '이 도면대로 시공 확정하기';
+      }
       if (opts && typeof opts.after === 'function') opts.after(blob, fileName, url);
     });
   }
@@ -16360,6 +16476,9 @@
       specialNote: String(((confirmData.dual && confirmData.plan === 'B' && confirmData.stB ? confirmData.stB : confirmData.st) || {}).specialNote || '').trim()
     };
     const planLabel = confirmPlanLabel();
+    // 확정서 이미지(캔버스 → JPEG)를 만드는 동안 버튼에 바로 표시
+    const cBtnBusy = cvEl('cvConfirmBtn');
+    if (cBtnBusy) { cBtnBusy.disabled = true; cBtnBusy.textContent = '확정서 이미지 준비 중...'; }
     fillConfirmResultCard(info, {
       after: function (blob, fileName, url) {
         if (!confirmData) return;
@@ -16379,9 +16498,9 @@
         confirmData.locked = rec;
         writeConfirmLock(rec); // 미리보기(URL 코드 없음)는 저장되지 않고 이 화면에서만 잠금
         applyConfirmLockUI();
-        // 모바일 공유 시트(카톡 등) 우선 → 미지원·실패 시 파일 저장으로 폴백 (공유 창을 닫으면 다운로드 안 함)
+        // 모바일 공유 시트(카톡 등) 자동 시도 → 제스처 만료 등으로 막히면 중복 다운로드 없이 확정 결과 카드의 📤 공유하기 버튼으로
         if (blob) {
-          shareOrSavePngBlob(blob, fileName, '타일메이트 시공 확정서');
+          shareOrSaveImageBlob(blob, fileName, '타일메이트 시공 확정서');
         } else {
           try {
             const a = document.createElement('a');
@@ -16389,7 +16508,7 @@
             document.body.appendChild(a); a.click(); document.body.removeChild(a);
           } catch (err) { /* 사용자가 저장 버튼으로 다시 저장 가능 */ }
         }
-        try { cvEl('cvResultCard').scrollIntoView({ behavior: 'smooth', block: 'center' }); } catch (err) { /* noop */ }
+        try { cvEl('cvResultCard').scrollIntoView({ behavior: 'smooth', block: 'start' }); } catch (err) { /* noop */ }
       }
     });
   }
@@ -16605,12 +16724,12 @@
     octx.textAlign = 'left';
 
     const compact = info.ts.replace(/[^0-9]/g, '');
-    const fileName = 'tilemate-confirm-' + compact.slice(0, 8) + '-' + compact.slice(8) + '.png';
+    const fileName = 'tilemate-confirm-' + compact.slice(0, 8) + '-' + compact.slice(8) + '.jpg';
     if (outCanvas.toBlob) {
       outCanvas.toBlob(function (blob) {
         if (!blob) return;
         done(URL.createObjectURL(blob), fileName, blob);
-      }, 'image/png');
+      }, EXPORT_IMAGE_MIME, EXPORT_JPEG_QUALITY);
     }
   }
 
@@ -16618,15 +16737,15 @@
     if (cv.wired) return;
     cv.wired = true;
     // 확정 이미지 저장·공유 버튼: 공유 지원 기기에서는 공유 시트를 먼저 띄운다
-    const cvDlEl = cvEl('cvResultDownload');
-    if (cvDlEl) cvDlEl.addEventListener('click', function (e) {
+    // 확정 결과 카드의 📤 공유하기 버튼: 완성된 blob 을 들고 있어 탭 즉시 navigator.share (지연·제스처 만료 없음)
+    const cvShareEl = cvEl('cvResultShare');
+    if (cvShareEl) cvShareEl.addEventListener('click', async function () {
       if (!confirmResultBlob) return;
-      let f = null;
-      try { f = new File([confirmResultBlob], confirmResultFileName || 'tilemate-confirm.png', { type: 'image/png' }); } catch (err) { f = null; }
-      if (!canSharePngFile(f)) return; // 미지원 기기는 기존 <a download> 로 저장
-      e.preventDefault();
-      shareOrSavePngBlob(confirmResultBlob, confirmResultFileName || 'tilemate-confirm.png', '타일메이트 시공 확정서');
+      const file = makeExportFile(confirmResultBlob, confirmResultFileName || 'tilemate-confirm.jpg');
+      const how = await tryShareImageFile(file, '타일메이트 시공 확정서');
+      if (how === 'unsupported') saveBlobViaDownload(confirmResultBlob, confirmResultFileName || 'tilemate-confirm.jpg');
     });
+    // cvResultDownload 는 순수 <a download> 저장 링크로 유지 (공유는 위 📤 버튼)
     cvEl('cvPlanTabs').addEventListener('click', function (e) {
       const btn = e.target.closest('.cv-plan-tab');
       if (!btn || !confirmData || confirmData.locked) return; // 1개 확정 잠금 후에는 다른 안 선택 불가
@@ -21305,7 +21424,10 @@
       computeLayoutSheetCount: computeLayoutSheetCount,
       syncFaceOrientUI: syncFaceOrientUI,
       entranceExtraSummary: entranceExtraSummary,
-      shareOrSavePngBlob: shareOrSavePngBlob,
+      shareOrSaveImageBlob: shareOrSaveImageBlob,
+      shareOrSavePngBlob: shareOrSaveImageBlob, // 기존 이름 호환
+      canShareImageFile: canShareImageFile,
+      getExportPending: function () { return exportPending; },
       kitchenLayoutLabel: kitchenLayoutLabel,
       entranceLayoutLabel: entranceLayoutLabel,
       getEffectiveSpecialNote: getEffectiveSpecialNote,
